@@ -1,12 +1,14 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Chart from '../../components/Chart.astro';
+import TradeBotTabs from '../../components/TradeBotTabs.astro';
 import Stat from '../../components/Stat.astro';
 import d from '../../data/tradebot.json';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const pct = (v: number) => `${v.toFixed(2)}%`;
 ---
 <Base title="Trade Bot 策略" description="TQQQ 趨勢追蹤機器人：SMA 200 + ATR、雙訊號一致、移動停損的策略簡介與回測表現。">
+  <TradeBotTabs />
   <header class="page-header">
     <span class="tag">量化交易 · <a href={d.source}>GitHub 原始碼</a></span>
     <h1>TQQQ Trend-Follower Bot</h1>

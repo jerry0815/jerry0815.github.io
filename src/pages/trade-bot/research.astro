@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Chart from '../../components/Chart.astro';
+import TradeBotTabs from '../../components/TradeBotTabs.astro';
 import d from '../../data/tradebot.json';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const pct = (v: number) => `${v.toFixed(2)}%`;
@@ -8,8 +9,9 @@ const t1 = d.table1_3x.rows;
 const se = d.smaVsEma;
 ---
 <Base title="研究：為什麼選 SMA" description="TQQQ 趨勢策略研究：SMA vs EMA vs VIX vs RSI、訊號來源、樣本外驗證與負面結果。">
+  <TradeBotTabs />
   <header class="page-header">
-    <span class="tag">研究 · <a href={`${base}/trade-bot/`}>← 回到策略簡介</a></span>
+    <span class="tag">Trade Bot · 研究</span>
     <h1>為什麼最後選 SMA？</h1>
     <p class="lead">
       在定案之前，我比較了四種訊號家族、三個槓桿層級、兩個訊號來源、44 組參數，並做了樣本外驗證，

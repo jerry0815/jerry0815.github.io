@@ -110,7 +110,7 @@ tr.best td:first-child::before { content: "★ "; color: var(--series-4); }
 
 .tag { display: inline-block; font-size: .75rem; padding: .1rem .55rem; border-radius: 999px; background: var(--surface-2); color: var(--text-secondary); border: 1px solid var(--border); }
 
-.page-header { padding: 3rem 0 1rem; }
+.page-header { padding: 1.5rem 0 1rem; }
 .toc { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
 .toc a { display: inline-block; padding: .3rem .75rem; border: 1px solid var(--border); border-radius: 999px; font-size: .85rem; color: var(--text-secondary); background: var(--surface-1); }
 .toc a:hover { color: var(--accent); text-decoration: none; border-color: var(--accent); }

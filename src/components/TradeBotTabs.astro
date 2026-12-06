@@ -1,0 +1,19 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const path = Astro.url.pathname.replace(base, '').replace(/\/?$/, '/');
+const tabs = [
+  { href: '/trade-bot/', label: '策略簡介' },
+  { href: '/trade-bot/research/', label: '研究：為什麼選 SMA' },
+];
+---
+<nav class="subnav" aria-label="Trade Bot 子頁面">
+  {tabs.map((t) => (
+    <a href={`${base}${t.href}`} class:list={{ active: path === t.href }} aria-current={path === t.href ? 'page' : undefined}>{t.label}</a>
+  ))}
+</nav>
+<style>
+  .subnav { display: flex; gap: 1.5rem; border-bottom: 1px solid var(--border); margin: 1.5rem 0 0; overflow-x: auto; }
+  .subnav a { padding: .6rem 0; color: var(--text-secondary); font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  .subnav a:hover { color: var(--text-primary); text-decoration: none; }
+  .subnav a.active { color: var(--text-primary); border-bottom-color: var(--series-1); font-weight: 600; }
+</style>

@@ -11,11 +11,10 @@ const path = Astro.url.pathname.replace(base, '') || '/';
 const nav = [
   { href: '/', label: '首頁' },
   { href: '/trade-bot/', label: 'Trade Bot 策略' },
-  { href: '/trade-bot/research/', label: '研究：為什麼選 SMA' },
   { href: '/fire/', label: 'FIRE 計畫研究' },
 ];
 const isActive = (href: string) =>
-  href === '/' ? path === '/' : path.replace(/\/?$/, '/') === href;
+  href === '/' ? path === '/' : path.replace(/\/?$/, '/').startsWith(href);
 ---
 <!doctype html>
 <html lang="zh-Hant-TW">
