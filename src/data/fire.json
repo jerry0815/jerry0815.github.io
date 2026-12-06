@@ -29,8 +29,8 @@
    "required": {
     "sp500_gross": {
      "capped_work_success_rate": {
-      "swr": 0.04,
-      "capital": 16175100
+      "swr": 0.042,
+      "capital": 15404857
      },
      "comfortable_success_rate": {
       "swr": 0.032,
@@ -43,8 +43,8 @@
     },
     "vt_gross": {
      "capped_work_success_rate": {
-      "swr": 0.04,
-      "capital": 16175100
+      "swr": 0.041,
+      "capital": 15780585
      },
      "comfortable_success_rate": {
       "swr": 0.035,
@@ -57,8 +57,8 @@
     },
     "vt_net": {
      "capped_work_success_rate": {
-      "swr": 0.034,
-      "capital": 19029529
+      "swr": 0.036,
+      "capital": 17972333
      },
      "comfortable_success_rate": {
       "swr": 0.031,
@@ -90,8 +90,8 @@
    "required": {
     "sp500_gross": {
      "capped_work_success_rate": {
-      "swr": 0.04,
-      "capital": 20049900
+      "swr": 0.041,
+      "capital": 19560878
      },
      "comfortable_success_rate": {
       "swr": 0.032,
@@ -118,8 +118,8 @@
     },
     "vt_net": {
      "capped_work_success_rate": {
-      "swr": 0.034,
-      "capital": 23588118
+      "swr": 0.036,
+      "capital": 22277667
      },
      "comfortable_success_rate": {
       "swr": 0.031,
@@ -165,8 +165,8 @@
     },
     "vt_gross": {
      "capped_work_success_rate": {
-      "swr": 0.039,
-      "capital": 31692308
+      "swr": 0.04,
+      "capital": 30900000
      },
      "comfortable_success_rate": {
       "swr": 0.035,
@@ -179,8 +179,8 @@
     },
     "vt_net": {
      "capped_work_success_rate": {
-      "swr": 0.034,
-      "capital": 36352941
+      "swr": 0.035,
+      "capital": 35314286
      },
      "comfortable_success_rate": {
       "swr": 0.031,
@@ -226,8 +226,8 @@
     },
     "vt_gross": {
      "capped_work_success_rate": {
-      "swr": 0.039,
-      "capital": 38461538
+      "swr": 0.04,
+      "capital": 37500000
      },
      "comfortable_success_rate": {
       "swr": 0.035,
@@ -240,8 +240,8 @@
     },
     "vt_net": {
      "capped_work_success_rate": {
-      "swr": 0.034,
-      "capital": 44117647
+      "swr": 0.035,
+      "capital": 42857143
      },
      "comfortable_success_rate": {
       "swr": 0.031,
@@ -312,8 +312,8 @@
     },
     "vt_net": {
      "capped_work_success_rate": {
-      "swr": 0.037,
-      "capital": 41189189
+      "swr": 0.038,
+      "capital": 40105263
      },
      "comfortable_success_rate": {
       "swr": 0.033,
@@ -356,8 +356,8 @@
    "required": {
     "sp500_gross": {
      "capped_work_success_rate": {
-      "swr": 0.039,
-      "capital": 47076923
+      "swr": 0.04,
+      "capital": 45900000
      },
      "comfortable_success_rate": {
       "swr": 0.032,
@@ -384,8 +384,8 @@
     },
     "vt_net": {
      "capped_work_success_rate": {
-      "swr": 0.037,
-      "capital": 49621622
+      "swr": 0.038,
+      "capital": 48315789
      },
      "comfortable_success_rate": {
       "swr": 0.033,
@@ -449,18 +449,18 @@
    1.0,
    1.0,
    1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
    0.9818,
    0.9818,
    0.9818,
-   0.9636,
-   0.9455,
-   0.8909,
-   0.8545,
-   0.7818,
-   0.7273,
-   0.6545,
-   0.6182,
-   0.5273
+   0.9636
   ],
   "capped_work_success_rate": [
    1.0,
@@ -469,21 +469,21 @@
    1.0,
    0.9818,
    0.9818,
+   0.9636,
    0.9455,
-   0.8909,
-   0.8,
-   0.6909,
-   0.6182,
-   0.4727,
-   0.4182,
-   0.2909,
+   0.8545,
+   0.7455,
+   0.6364,
+   0.5273,
+   0.4364,
+   0.3455,
    0.2727,
+   0.2545,
    0.2364,
    0.2364,
-   0.2364,
-   0.2,
+   0.2182,
    0.1818,
-   0.1091,
+   0.1273,
    0.0909,
    0.0727,
    0.0727,
@@ -548,86 +548,256 @@
    0.0727,
    0.2909,
    0.9455,
-   2.0545,
-   3.6364,
-   5.7636,
-   8.1273,
-   10.9091,
-   13.8,
-   17.2,
-   20.6,
-   24.0,
-   27.2909,
-   30.0182,
-   32.6727,
-   34.9273,
-   36.7818,
-   37.8364,
-   38.6727,
-   38.7818,
-   38.9091,
-   38.7636,
-   38.6909,
-   38.7273
+   2.0364,
+   3.5455,
+   5.5818,
+   7.9636,
+   10.4909,
+   13.0182,
+   15.8364,
+   18.5091,
+   21.3818,
+   23.8909,
+   26.2545,
+   28.6182,
+   30.6545,
+   32.7818,
+   34.4727,
+   36.0182,
+   36.8182,
+   38.0182,
+   38.9455,
+   39.9455,
+   40.9636
   ],
   "avg_years_tier2_worked": [
    0.0,
    0.0,
    0.0,
-   0.0727,
-   0.2182,
-   0.3273,
-   0.8,
-   1.5091,
-   2.6545,
-   3.9455,
-   5.6182,
-   7.5273,
-   9.0182,
-   11.0182,
-   12.9818,
-   15.4545,
-   17.9455,
-   20.6727,
-   23.3455,
-   25.3818,
-   27.8909,
-   29.6545,
-   30.8727,
-   31.6909,
-   32.0909
+   0.0545,
+   0.1636,
+   0.2727,
+   0.6364,
+   1.0727,
+   2.0545,
+   3.0909,
+   4.4727,
+   5.9273,
+   7.0545,
+   8.5455,
+   10.0182,
+   11.4364,
+   12.9636,
+   14.4909,
+   16.2545,
+   18.3091,
+   20.4364,
+   22.3818,
+   24.2,
+   26.0909,
+   28.1455
   ]
  },
  "sensitivity": [
   {
    "case": "基準（VT 扣成本 0.7%）",
-   "A": 0.034,
+   "A": 0.036,
    "B": 0.031,
    "C": 0.024
   },
   {
    "case": "1977 年報酬改為 MSCI World 公布值 +5.0%",
-   "A": 0.035,
+   "A": 0.037,
    "B": 0.031,
    "C": 0.025
   },
   {
    "case": "現金帳篷殖利率固定 1.5%（台幣定存水準）",
-   "A": 0.034,
+   "A": 0.035,
    "B": 0.031,
    "C": 0.024
   },
   {
    "case": "通膨每年少 1.5pp（接近台灣 CPI）",
-   "A": 0.044,
+   "A": 0.045,
    "B": 0.037,
    "C": 0.027
   },
   {
    "case": "兼職收入減半為 12 萬/年",
-   "A": 0.034,
+   "A": 0.035,
    "B": 0.031,
    "C": 0.024
   }
- ]
+ ],
+ "gk": {
+  "table": [
+   {
+    "method": "dual_trigger",
+    "initial_wr": 0.03,
+    "survival": 1.0,
+    "median_mean_spend": 1.0,
+    "p5_min_spend": 0.7,
+    "worst_min_spend": 0.7,
+    "avg_years_below_90": 2.0364,
+    "avg_years_below_75": 2.0364,
+    "avg_years_worked": 0.1636,
+    "median_end_real_multiple": 3.6443
+   },
+   {
+    "method": "guyton_klinger",
+    "initial_wr": 0.03,
+    "survival": 1.0,
+    "median_mean_spend": 1.4271,
+    "p5_min_spend": 0.6453,
+    "worst_min_spend": 0.5671,
+    "avg_years_below_90": 7.2,
+    "avg_years_below_75": 2.2545,
+    "avg_years_worked": 0.0,
+    "median_end_real_multiple": 2.4801
+   },
+   {
+    "method": "dual_trigger",
+    "initial_wr": 0.035,
+    "survival": 1.0,
+    "median_mean_spend": 1.0,
+    "p5_min_spend": 0.7,
+    "worst_min_spend": 0.7,
+    "avg_years_below_90": 5.5818,
+    "avg_years_below_75": 5.5818,
+    "avg_years_worked": 0.6364,
+    "median_end_real_multiple": 2.7375
+   },
+   {
+    "method": "guyton_klinger",
+    "initial_wr": 0.035,
+    "survival": 1.0,
+    "median_mean_spend": 1.242,
+    "p5_min_spend": 0.587,
+    "worst_min_spend": 0.4833,
+    "avg_years_below_90": 10.5273,
+    "avg_years_below_75": 3.9273,
+    "avg_years_worked": 0.0,
+    "median_end_real_multiple": 1.8037
+   },
+   {
+    "method": "dual_trigger",
+    "initial_wr": 0.04,
+    "survival": 1.0,
+    "median_mean_spend": 0.934,
+    "p5_min_spend": 0.7,
+    "worst_min_spend": 0.7,
+    "avg_years_below_90": 10.4909,
+    "avg_years_below_75": 10.4909,
+    "avg_years_worked": 2.0545,
+    "median_end_real_multiple": 1.9991
+   },
+   {
+    "method": "guyton_klinger",
+    "initial_wr": 0.04,
+    "survival": 1.0,
+    "median_mean_spend": 1.0937,
+    "p5_min_spend": 0.5135,
+    "worst_min_spend": 0.378,
+    "avg_years_below_90": 14.8,
+    "avg_years_below_75": 7.1455,
+    "avg_years_worked": 0.0,
+    "median_end_real_multiple": 1.3798
+   },
+   {
+    "method": "dual_trigger",
+    "initial_wr": 0.045,
+    "survival": 1.0,
+    "median_mean_spend": 0.922,
+    "p5_min_spend": 0.7,
+    "worst_min_spend": 0.7,
+    "avg_years_below_90": 15.8364,
+    "avg_years_below_75": 15.8364,
+    "avg_years_worked": 4.4727,
+    "median_end_real_multiple": 1.6994
+   },
+   {
+    "method": "guyton_klinger",
+    "initial_wr": 0.045,
+    "survival": 1.0,
+    "median_mean_spend": 0.9791,
+    "p5_min_spend": 0.4473,
+    "worst_min_spend": 0.3206,
+    "avg_years_below_90": 20.3091,
+    "avg_years_below_75": 11.4727,
+    "avg_years_worked": 0.0,
+    "median_end_real_multiple": 0.947
+   },
+   {
+    "method": "dual_trigger",
+    "initial_wr": 0.05,
+    "survival": 1.0,
+    "median_mean_spend": 0.886,
+    "p5_min_spend": 0.7,
+    "worst_min_spend": 0.7,
+    "avg_years_below_90": 21.3818,
+    "avg_years_below_75": 21.3818,
+    "avg_years_worked": 7.0545,
+    "median_end_real_multiple": 1.6122
+   },
+   {
+    "method": "guyton_klinger",
+    "initial_wr": 0.05,
+    "survival": 1.0,
+    "median_mean_spend": 0.8606,
+    "p5_min_spend": 0.3743,
+    "worst_min_spend": 0.2745,
+    "avg_years_below_90": 25.0,
+    "avg_years_below_75": 17.4545,
+    "avg_years_worked": 0.0,
+    "median_end_real_multiple": 0.6674
+   },
+   {
+    "method": "dual_trigger",
+    "initial_wr": 0.055,
+    "survival": 1.0,
+    "median_mean_spend": 0.85,
+    "p5_min_spend": 0.7,
+    "worst_min_spend": 0.7,
+    "avg_years_below_90": 26.2545,
+    "avg_years_below_75": 26.2545,
+    "avg_years_worked": 10.0182,
+    "median_end_real_multiple": 1.6088
+   },
+   {
+    "method": "guyton_klinger",
+    "initial_wr": 0.055,
+    "survival": 1.0,
+    "median_mean_spend": 0.7688,
+    "p5_min_spend": 0.2907,
+    "worst_min_spend": 0.2303,
+    "avg_years_below_90": 29.8909,
+    "avg_years_below_75": 22.1636,
+    "avg_years_worked": 0.0,
+    "median_end_real_multiple": 0.4373
+   }
+  ],
+  "safe": [
+   {
+    "min_spend_floor": 0.0,
+    "dual_trigger": 0.031,
+    "guyton_klinger": 0.064
+   },
+   {
+    "min_spend_floor": 0.7,
+    "dual_trigger": 0.031,
+    "guyton_klinger": null
+   },
+   {
+    "min_spend_floor": 0.8,
+    "dual_trigger": 0.024,
+    "guyton_klinger": null
+   },
+   {
+    "min_spend_floor": 0.9,
+    "dual_trigger": 0.024,
+    "guyton_klinger": null
+   }
+  ]
+ }
 }

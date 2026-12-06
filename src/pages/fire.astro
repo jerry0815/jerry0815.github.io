@@ -34,6 +34,10 @@ const datasets = [
   { key: 'vt_net', label: 'VT 拼接（扣 0.7% 成本）' },
 ];
 const sTP = S.single_taipei;
+const gk = (d as any).gk;
+const gkRows = (m: string) => gk.table.filter((r: any) => r.method === m);
+const gkWrs = gkRows('dual_trigger').map((r: any) => r.initial_wr);
+const pct0 = (v: number) => `${Math.round(v * 100)}%`;
 ---
 <Base title="FIRE 計畫研究" description="台灣 Lean FIRE 50 年歷史滾動回測：現金帳篷 + 雙觸發護欄 + 兼職備案，六種情境的安全提領率與所需本金，附資料驗證與參考來源。">
   <header class="page-header">
@@ -50,6 +54,7 @@ const sTP = S.single_taipei;
       <li><a href="#results">成功率</a></li>
       <li><a href="#capital">所需本金</a></li>
       <li><a href="#sensitivity">敏感度</a></li>
+      <li><a href="#gk">與 Guyton-Klinger 比較</a></li>
       <li><a href="#verify">資料驗證與參考</a></li>
       <li><a href="#caveats">限制</a></li>
     </ul>
@@ -70,7 +75,7 @@ const sTP = S.single_taipei;
     <div class="grid grid-3">
       <div class="card state"><span class="dot" style="background:var(--good)"></span><h3>A：安全</h3><p class="small">提領率 &lt; {p1(e.tier_1_wr_threshold)}</p><p class="muted small">照完整預算花費。</p></div>
       <div class="card state"><span class="dot" style="background:var(--series-4)"></span><h3>B：輕度威脅</h3><p class="small">{p1(e.tier_1_wr_threshold)} ≤ 提領率 &lt; {p1(e.tier_2_wr_threshold)}</p><p class="muted small">當年預算削減 {e.budget_cut_percentage * 100}%。</p></div>
-      <div class="card state"><span class="dot" style="background:var(--bad)"></span><h3>C：嚴重威脅</h3><p class="small">提領率 ≥ {p1(e.tier_2_wr_threshold)}</p><p class="muted small">削減 {e.budget_cut_percentage * 100}%，並回去兼職（年收 {ntd(e.barista_annual_income)} NTD）。</p></div>
+      <div class="card state"><span class="dot" style="background:var(--bad)"></span><h3>C：嚴重威脅</h3><p class="small">提領率 ≥ {p1(e.tier_2_wr_threshold)}</p><p class="muted small">削減 {e.budget_cut_percentage * 100}%，並回去兼職（年收 {ntd(e.barista_annual_income)} NTD，以今日幣值計、隨通膨調整）。</p></div>
     </div>
     <div class="grid grid-3" style="margin-top:1rem">
       <div class="card"><h3 style="margin-top:0">現金帳篷</h3><p class="muted small">退休時把 {e.cash_tent_size_years} 年生活費（含第一年育兒支出）放在現金，先花現金再賣股票，降低退休初期的報酬順序風險。</p></div>
@@ -200,6 +205,116 @@ const sTP = S.single_taipei;
     </div>
   </section>
 
+
+  <section id="gk">
+    <h2>我的護欄 vs Guyton-Klinger</h2>
+    <p>
+      把 <a href="https://www.financialplanningassociation.org/sites/default/files/2021-11/2006%20-%20Guyton%20and%20Klinger%20-%20Decision%20Rules%20and%20SWR%20(1).PDF">Guyton-Klinger (2006)</a> 的三條規則實作出來，
+      和雙觸發護欄跑同一組 50 年滾動視窗（單身・台北、VT 扣成本、相同現金帳篷）：
+    </p>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3 style="margin-top:0">雙觸發護欄（本計畫）</h3>
+        <ul class="small">
+          <li>固定門檻：提領率 ≥ 4.8% 削減 30%，≥ 7% 再加兼職</li>
+          <li><strong>削減只限當年</strong>，隔年提領率回落就恢復完整預算</li>
+          <li>沒有加薪規則</li>
+          <li>消費下限固定為目標的 70%</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Guyton-Klinger</h3>
+        <ul class="small">
+          <li>相對門檻：提領率比初始值高 20% → 削減 10%；低 20% → 加薪 10%</li>
+          <li>虧損年後若提領率高於初始值，<strong>當年不做通膨調整</strong></li>
+          <li><strong>削減會累積</strong>，直到加薪規則觸發才恢復</li>
+          <li>最後 15 年不再削減；沒有兼職收入</li>
+        </ul>
+      </div>
+    </div>
+
+    <Chart
+      title="最差情況的實質消費（第 5 百分位視窗中最低的一年）"
+      subtitle="以「依通膨調整後的目標預算」= 100%"
+      height={300}
+      spec={{
+        type: 'bar', format: 'pct', yMin: 0, yMax: 1, labels: gkWrs.map((w: number) => p1(w)), xTitle: '初始提領率',
+        datasets: [
+          { label: '雙觸發護欄', data: gkRows('dual_trigger').map((r: any) => r.p5_min_spend), color: 'series-1' },
+          { label: 'Guyton-Klinger', data: gkRows('guyton_klinger').map((r: any) => r.p5_min_spend), color: 'series-2' },
+        ],
+      }}
+    />
+    <Chart
+      title="典型的平均實質消費（各視窗平均消費的中位數）"
+      subtitle="超過 100% 代表因加薪規則花得比原預算多"
+      height={300}
+      spec={{
+        type: 'bar', format: 'pct', yMin: 0, labels: gkWrs.map((w: number) => p1(w)), xTitle: '初始提領率',
+        datasets: [
+          { label: '雙觸發護欄', data: gkRows('dual_trigger').map((r: any) => r.median_mean_spend), color: 'series-1' },
+          { label: 'Guyton-Klinger', data: gkRows('guyton_klinger').map((r: any) => r.median_mean_spend), color: 'series-2' },
+        ],
+      }}
+    />
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>初始提領率</th><th>方法</th><th>存活率</th><th>平均消費（中位數）</th><th>最低消費（P5）</th><th>最低消費（最差）</th><th>消費 &lt; 75% 年數</th><th>兼職年數</th><th>期末實質資產（倍數）</th></tr></thead>
+        <tbody>
+          {gk.table.map((r: any) => (
+            <tr>
+              <td>{p1(r.initial_wr)}</td><td>{r.method === 'dual_trigger' ? '雙觸發' : 'GK'}</td>
+              <td>{pct0(r.survival)}</td><td>{pct0(r.median_mean_spend)}</td>
+              <td>{pct0(r.p5_min_spend)}</td><td>{pct0(r.worst_min_spend)}</td>
+              <td>{r.avg_years_below_75.toFixed(1)}</td><td>{r.avg_years_worked.toFixed(1)}</td>
+              <td>{r.median_end_real_multiple.toFixed(2)}×</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">消費年數與兼職年數為 55 個視窗的平均；期末實質資產為「期末資產 ÷ 初始本金」的實質倍數中位數。</p>
+
+    <h3>結論：各自的優劣</h3>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3 style="margin-top:0">雙觸發護欄的優點</h3>
+        <ul class="small">
+          <li><strong>消費有明確下限</strong>：最差也只是 70% 預算；GK 在 4% 提領率時最差一年只剩約 38%。</li>
+          <li><strong>削減不會累積</strong>：市場回升就恢復原本的生活水準，GK 的削減與「凍結通膨調整」會一路累積（1970 年代高通膨期特別明顯）。</li>
+          <li>有兼職收入這個額外槓桿，規則簡單、容易執行。</li>
+        </ul>
+        <h3>缺點</h3>
+        <ul class="small">
+          <li><strong>沒有加薪規則，容易花太少</strong>：3% 提領率時期末實質資產中位數還有 3.6 倍，GK 同條件下平均可以多花約 40%。</li>
+          <li>門檻是絕對值，與初始提領率無關：從 3% 開始要跌很深才會觸發；從 4.5% 開始則幾乎一退休就觸發。</li>
+          <li>30% 的削減是「懸崖式」的；提領率在 4.8% 附近時，可能一年削減、一年恢復地來回切換。</li>
+          <li>初始提領率 ≥ 4% 時，平均要回去兼職 2 年以上。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Guyton-Klinger 的優點</h3>
+        <ul class="small">
+          <li><strong>幾乎不會破產</strong>：5.5% 初始提領率仍 100% 存活，也不需要兼職。</li>
+          <li><strong>好年會加薪</strong>：低提領率時能把多餘的錢花掉，而不是留下大筆遺產。</li>
+          <li>門檻與初始提領率連動，保護程度一致。</li>
+        </ul>
+        <h3>缺點</h3>
+        <ul class="small">
+          <li><strong>消費沒有下限</strong>：存活靠的是把支出砍到很低，4–5% 提領率時最差的一年只剩 27–38% 預算。</li>
+          <li>即使提領率只有 2%，仍有約 5% 的視窗某年消費低於 70%，主因是高通膨期的「凍結」累積。這也是 <a href="https://www.kitces.com/blog/guyton-klinger-guardrails-retirement-income-rules-risk-based/">Kitces</a> 對 GK 的主要批評。</li>
+          <li>以「存活 + 消費從不低於 70%」為標準，GK 在 2–7% 的範圍內找不到達到 95% 的提領率；雙觸發為 {p1(gk.safe.find((r: any) => r.min_spend_floor === 0.7).dual_trigger)}。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout">
+      <strong>適合誰：</strong>需要穩定的生活底線、願意必要時兼職 → 雙觸發護欄較適合。
+      生活支出彈性很大、討厭回去工作、希望好年多花一點 → GK 較適合。
+      一個可能的改良是在雙觸發護欄加入「加薪規則」（例如提領率低於 2.5–3% 時提高預算），保留 70% 下限，同時避免花太少。
+    </div>
+  </section>
+
   <section id="verify">
     <h2>資料驗證與參考來源</h2>
     <p>以下逐項核對模型使用的資料與假設。✅ 吻合、⚠️ 有落差或需注意。</p>
@@ -254,7 +369,7 @@ const sTP = S.single_taipei;
       <table class="verify">
         <thead><tr><th>項目</th><th>結果</th><th>參考</th></tr></thead>
         <tbody>
-          <tr><td>⚠️ 與 Guyton-Klinger 原始規則的差異</td><td>原始規則：提領率比「初始提領率」高 20% 時削減 10%，另有繁榮規則（提領率低時加薪）。本模型改用固定門檻（4.8% / 7.0%）、削減 30%、只削當年且沒有加薪規則，比原版更保守。稱為「GK 啟發的護欄」較精確。</td><td><a href="https://www.financialplanningassociation.org/sites/default/files/2021-11/2006%20-%20Guyton%20and%20Klinger%20-%20Decision%20Rules%20and%20SWR%20(1).PDF">Guyton &amp; Klinger (2006), JFP</a>、<a href="https://www.kitces.com/blog/guyton-klinger-guardrails-retirement-income-rules-risk-based/">Kitces</a></td></tr>
+          <tr><td>⚠️ 與 Guyton-Klinger 原始規則的差異</td><td>原始規則：提領率比「初始提領率」高 20% 時削減 10%，另有繁榮規則（提領率低時加薪）。本模型改用固定門檻（4.8% / 7.0%）、削減 30%、只削當年且沒有加薪規則。稱為「GK 啟發的護欄」較精確，詳細比較見<a href="#gk">上一節</a>。</td><td><a href="https://www.financialplanningassociation.org/sites/default/files/2021-11/2006%20-%20Guyton%20and%20Klinger%20-%20Decision%20Rules%20and%20SWR%20(1).PDF">Guyton &amp; Klinger (2006), JFP</a>、<a href="https://www.kitces.com/blog/guyton-klinger-guardrails-retirement-income-rules-risk-based/">Kitces</a></td></tr>
           <tr><td>✅ 長期退休安全提領率約 3.1–3.5%</td><td>ERN 的 SWR 系列指出 100% 股票、長期退休需把提領率降到約 3.25% 才有約 97% 成功率；Morningstar 估計 50 年退休期約 2.9%（股債 40/60、90% 成功率）。本模型 B 級 3.1–3.5% 落在同一區間。</td><td><a href="https://earlyretirementnow.com/2016/12/21/the-ultimate-guide-to-safe-withdrawal-rates-part-3-equity-valuation/">Early Retirement Now Part 3</a>、<a href="https://earlyretirementnow.com/2019/06/26/does-a-4-percent-withdrawal-rate-survive-a-60-year-retirement/">ERN：4% 能撐 60 年嗎？</a>、<a href="https://www.morningstar.com/retirement/how-much-can-you-safely-withdraw-if-you-retire-early">Morningstar</a></td></tr>
           <tr><td>✅ 循環接續（wraparound）回測</td><td>與 cFIREsim / FIRECalc 處理短歷史資料的方式相同。注意 55 個起點彼此高度重疊，不是獨立樣本。</td><td><a href="https://earlyretirementnow.com/2016/12/07/the-ultimate-guide-to-safe-withdrawal-rates-part-1/">ERN Part 1</a></td></tr>
         </tbody>
@@ -266,7 +381,6 @@ const sTP = S.single_taipei;
     <h2>限制與假設</h2>
     <ul class="muted">
       <li>報酬為美元計價，未模擬台幣匯率變動；支出與兼職收入是台幣。</li>
-      <li>兼職收入固定為名目 24 萬，沒有隨通膨調整；50 年後實質價值會明顯縮水（對 A 級結果影響小）。</li>
       <li>1988–2008 的 ACWI 數值未能逐年驗證，2009 年 VT 數值偏保守。</li>
       <li>只用 55 年的歷史資料，循環接續會重複使用同一段歷史，並不代表未來報酬分布。</li>
     </ul>
