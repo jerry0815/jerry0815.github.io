@@ -1,0 +1,199 @@
+---
+import Base from '../../layouts/Base.astro';
+import Chart from '../../components/Chart.astro';
+import Stat from '../../components/Stat.astro';
+import d from '../../data/tradebot.json';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const pct = (v: number) => `${v.toFixed(2)}%`;
+---
+<Base title="Trade Bot 策略" description="TQQQ 趨勢追蹤機器人：SMA 200 + ATR、雙訊號一致、移動停損的策略簡介與回測表現。">
+  <header class="page-header">
+    <span class="tag">量化交易 · <a href={d.source}>GitHub 原始碼</a></span>
+    <h1>TQQQ Trend-Follower Bot</h1>
+    <p class="lead">
+      只有在 <strong>NASDAQ-100 與 S&P 500 同時呈多頭趨勢</strong>時才持有 3 倍槓桿的 TQQQ，否則轉入防禦資產或現金；
+      免稅帳戶再加上 <strong>S&P 500 8% / 60 日移動停損</strong>做崩盤保護。每個交易日收盤後由 GitHub Actions 自動計算，並透過 Discord 推送建議。
+    </p>
+    <ul class="toc">
+      <li><a href="#perf">回測表現</a></li>
+      <li><a href="#how">三層架構</a></li>
+      <li><a href="#crash">崩盤保護</a></li>
+      <li><a href="#decade">10 年視窗</a></li>
+      <li><a href="#system">系統架構</a></li>
+      <li><a href={`${base}/trade-bot/research/`}>研究：為什麼選 SMA →</a></li>
+    </ul>
+  </header>
+
+  <section id="perf">
+    <h2>回測表現</h2>
+    <div class="grid grid-4">
+      <Stat label="平均年化報酬（推薦配置）" value="24.6%" note="26 年滾動視窗平均" tone="good" />
+      <Stat label="最差回撤" value="−65%" note="買進持有為 −100%" />
+      <Stat label="26 年交易次數" value="~18" note="平均每年不到 1 次" />
+      <Stat label="3× 買進持有" value="3.1%" note="同期平均年化" tone="bad" />
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>配置</th><th>平均年化</th><th>最差回撤</th><th>26 年交易數</th></tr></thead>
+        <tbody>
+          {d.headline.rows.map((r, i) => (
+            <tr class:list={{ best: i === 0 }}>
+              <td>{r.config}</td><td>{pct(r.avg)}</td><td class="neg">{pct(r.dd)}</td><td>{r.trades}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">
+      26 年滾動視窗（172 個，逐月起始）、隔日開盤成交、依年代的融資利率與現金殖利率。
+      單一連續路徑 1990–2026：年化約 {d.headline.singlePath.cagr}%、最大回撤約 {d.headline.singlePath.maxdd}%、Sharpe ≈ {d.headline.singlePath.sharpe}、Calmar ≈ {d.headline.singlePath.calmar}。
+    </p>
+    <div class="callout">
+      <strong>一句話總結：</strong>把一檔在網路泡沫與 2008 金融海嘯中被買進持有打到近乎歸零的 3 倍 ETF，變成年化約 25% 且可以「活下來」的複利工具——
+      代價是最差仍有約 −65% 的回撤，這是槓桿本身的結構性下限（改用 2 倍約可減半）。
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>三層架構</h2>
+    <p>每一層都在修補前一層的弱點；最終建議是三層的綜合判斷。</p>
+    <div class="grid grid-3">
+      <div class="card layer">
+        <span class="num">1</span>
+        <h3>核心趨勢訊號</h3>
+        <p class="muted small">SMA 200 + ATR 緩衝</p>
+        <ul class="small">
+          <li><strong>多頭</strong>：價格 &gt; SMA200 + 2.5×ATR</li>
+          <li><strong>空頭</strong>：價格 &lt; SMA200 − 2.5×ATR</li>
+          <li><strong>中性</strong>：介於兩者之間 → 維持原部位</li>
+        </ul>
+        <p class="small muted">ATR 緩衝在波動大時放寬、平靜時收窄，避免被小幅震盪洗出場。</p>
+      </div>
+      <div class="card layer">
+        <span class="num">2</span>
+        <h3>雜訊過濾</h3>
+        <p class="muted small">雙訊號一致</p>
+        <p class="small">只有在 <strong>^NDX 與 ^GSPC 兩個指數的趨勢訊號一致</strong>時才切換狀態；意見不同時維持前一個部位。</p>
+        <p class="small muted">交易的仍是 NDX（TQQQ）曝險，S&P 500 只是第二張確認票。過濾單一指數的假突破。</p>
+      </div>
+      <div class="card layer">
+        <span class="num">3</span>
+        <h3>崩盤保護</h3>
+        <p class="muted small">S&P 500 移動停損 8% / 60 日</p>
+        <p class="small">持有期間追蹤<strong>未槓桿 S&P 500</strong> 自進場以來的最高點；收盤跌破高點 8% 立即出場，並鎖定 60 個交易日不得再進場。</p>
+        <p class="small muted">趨勢訊號刻意很慢，停損補上快速崩盤時的保護。</p>
+      </div>
+    </div>
+
+    <div class="card flow">
+      <svg viewBox="0 0 720 170" role="img" aria-label="狀態機：現金、持有、冷卻期">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
+          </marker>
+        </defs>
+        <g class="node"><rect x="20" y="55" width="140" height="56" rx="28" /><text x="90" y="88">現金 / 防禦資產</text></g>
+        <g class="node hl"><rect x="290" y="55" width="140" height="56" rx="28" /><text x="360" y="88">持有 TQQQ</text></g>
+        <g class="node"><rect x="560" y="55" width="140" height="56" rx="28" /><text x="630" y="88">冷卻 60 日</text></g>
+        <path class="edge" d="M160 72 L288 72" marker-end="url(#arr)" />
+        <text class="lbl" x="224" y="62">兩指數皆多頭</text>
+        <path class="edge" d="M290 96 L162 96" marker-end="url(#arr)" />
+        <text class="lbl" x="224" y="116">趨勢轉空</text>
+        <path class="edge" d="M430 83 L558 83" marker-end="url(#arr)" />
+        <text class="lbl" x="494" y="73">S&P 跌 8%</text>
+        <path class="edge" d="M630 111 C630 160 90 160 90 113" marker-end="url(#arr)" />
+        <text class="lbl" x="360" y="152">60 日期滿</text>
+      </svg>
+    </div>
+
+    <p>
+      報告會分別給出<strong>免稅帳戶</strong>（含停損）與<strong>應稅帳戶</strong>（不含停損）兩種建議——因為停損帶來的額外週轉在課稅後反而是淨負報酬（雙訊號：無停損 23.61% vs 有停損 19.82% 稅後）。
+      不在市場時（約 30% 時間），另外建議以 126 日動能在 KMLM / TLT / GLD / SHY 中挑最強者持有，作為小幅的報酬加分項。
+    </p>
+  </section>
+
+  <section id="crash">
+    <h2>崩盤保護：五次重大崩跌的回撤</h2>
+    <p>移動停損在每一次崩盤中都是<strong>最大的回撤縮減來源</strong>，而且沒有任何一次變差。</p>
+    <Chart
+      title="各崩盤事件的峰谷回撤（3× NDX）"
+      subtitle="數值越接近 0 代表保護越好"
+      height={340}
+      spec={{
+        type: 'bar',
+        labels: d.crash.events,
+        format: 'pct1',
+        yMax: 0,
+        datasets: d.crash.series.map((s, i) => ({ label: s.name, data: s.values, color: ['series-2', 'series-4', 'series-1'][i] })),
+      }}
+    />
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>配置</th>{d.crash.events.map((e) => <th>{e}</th>)}</tr></thead>
+        <tbody>
+          {d.crash.series.map((s, i) => (
+            <tr class:list={{ best: i === 2 }}><td>{s.name}</td>{s.values.map((v) => <td class="neg">{pct(v)}</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="decade">
+    <h2>更細的視角：10 年滾動視窗</h2>
+    <p class="muted">{d.tenYear.note}</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>配置</th><th>平均 CAGR</th><th>最差視窗 CAGR</th><th>虧損視窗比例</th><th>平均 Sharpe</th><th>最差回撤</th></tr></thead>
+        <tbody>
+          {d.tenYear.rows.map((r) => (
+            <tr class:list={{ best: r.best }}>
+              <td><strong>{r.cfg}</strong>　{r.strategy}</td>
+              <td>{r.avg.toFixed(1)}%</td>
+              <td class="neg">{r.worst.toFixed(1)}%</td>
+              <td>{r.neg.toFixed(1)}%</td>
+              <td>{r.sharpe.toFixed(2)}</td>
+              <td class="neg">{r.dd.toFixed(1)}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div class="grid grid-2">
+      <div class="callout">3 倍槓桿讓 CAGR 幾乎翻倍（26.5% vs 13.6%），但 Sharpe 幾乎不變（0.72 vs 0.67）——換到的是更多絕對報酬，而不是更好的風險調整後報酬。</div>
+      <div class="callout">推薦配置 D 的最差回撤（−65%）甚至比單純持有 1 倍指數（−83%）還淺，因為趨勢規則 + 停損避開了網路泡沫與 2008 年的大部分跌幅。</div>
+    </div>
+  </section>
+
+  <section id="system">
+    <h2>系統架構</h2>
+    <div class="grid grid-3">
+      <div class="card"><h3>自動化</h3><p class="muted small">GitHub Actions 在每個交易日收盤後自動執行 <code>bot.py</code>。</p></div>
+      <div class="card"><h3>資料</h3><p class="muted small">以 <code>yfinance</code> 取得 ^NDX、^GSPC、TQQQ 與防禦資產價格。</p></div>
+      <div class="card"><h3>通知</h3><p class="muted small">透過 Discord Webhook 推送當日建議與各層訊號細節。</p></div>
+    </div>
+    <p style="margin-top:1.5rem">
+      想知道為什麼核心訊號選 SMA 而不是 EMA、RSI 或 VIX？以及哪些改良試過但失敗了？
+      → <a href={`${base}/trade-bot/research/`}><strong>閱讀研究篇</strong></a>
+    </p>
+  </section>
+
+  <p class="disclaimer">
+    本頁為個人研究紀錄，僅供教育用途，不構成投資建議。槓桿 ETF 波動極大，過去回測績效不代表未來結果；200 日 SMA 策略在盤整市場可能遭遇反覆停損（whipsaw）。
+  </p>
+</Base>
+
+<style>
+  .layer { position: relative; }
+  .layer h3 { margin-top: .25rem; margin-bottom: 0; }
+  .layer ul { padding-left: 1.1rem; }
+  .num { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--series-1); color: #fff; font-weight: 700; font-size: .9rem; }
+  .flow { margin: 1rem 0; color: var(--text-secondary); }
+  .flow svg { width: 100%; height: auto; max-height: 200px; }
+  .node rect { fill: var(--surface-2); stroke: var(--border); stroke-width: 1.5; }
+  .node.hl rect { fill: color-mix(in srgb, var(--series-1) 18%, var(--surface-1)); stroke: var(--series-1); }
+  .node text { fill: var(--text-primary); font-size: 15px; font-weight: 600; text-anchor: middle; }
+  .edge { fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .lbl { fill: var(--text-secondary); font-size: 13px; text-anchor: middle; }
+</style>

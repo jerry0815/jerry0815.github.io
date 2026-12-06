@@ -1,0 +1,90 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = 'Jerry 的個人網站：量化交易策略研究與 FIRE 財務自由規劃。' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const path = Astro.url.pathname.replace(base, '') || '/';
+const nav = [
+  { href: '/', label: '首頁' },
+  { href: '/trade-bot/', label: 'Trade Bot 策略' },
+  { href: '/trade-bot/research/', label: '研究：為什麼選 SMA' },
+  { href: '/fire/', label: 'FIRE 計畫研究' },
+];
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path.replace(/\/?$/, '/') === href;
+---
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title === 'Jerry' ? title : `${title} · Jerry`}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <script is:inline>
+      try {
+        const t = localStorage.getItem('theme');
+        if (t) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container bar">
+        <a class="brand" href={`${base}/`}>Jerry<span>.</span></a>
+        <nav>
+          {nav.map((n) => (
+            <a href={`${base}${n.href}`} class:list={{ active: isActive(n.href) }}>{n.label}</a>
+          ))}
+          <button id="theme-toggle" type="button" aria-label="切換深色 / 淺色模式">◐</button>
+        </nav>
+      </div>
+    </header>
+    <main class="container">
+      <slot />
+    </main>
+    <footer class="container site-footer">
+      <p class="muted small">
+        © {new Date().getFullYear()} Jerry ·
+        <a href="https://github.com/jerry0815">GitHub</a> ·
+        本站內容僅為個人研究紀錄，不構成任何投資建議。
+      </p>
+    </footer>
+    <script>
+      const btn = document.getElementById('theme-toggle');
+      btn?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme
+          ? root.dataset.theme === 'dark'
+          : matchMedia('(prefers-color-scheme: dark)').matches;
+        const next = dark ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch (e) {}
+        window.dispatchEvent(new Event('themechange'));
+      });
+    </script>
+    <style>
+      .site-header {
+        position: sticky; top: 0; z-index: 10;
+        background: color-mix(in srgb, var(--bg) 85%, transparent);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+      }
+      .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 60px; flex-wrap: wrap; }
+      .brand { font-weight: 800; font-size: 1.25rem; color: var(--text-primary); }
+      .brand span { color: var(--series-1); }
+      .brand:hover { text-decoration: none; }
+      nav { display: flex; gap: .25rem; align-items: center; flex-wrap: wrap; }
+      nav a { padding: .35rem .7rem; border-radius: 8px; color: var(--text-secondary); font-size: .9rem; }
+      nav a:hover { background: var(--surface-2); text-decoration: none; color: var(--text-primary); }
+      nav a.active { color: var(--text-primary); background: var(--surface-2); font-weight: 600; }
+      #theme-toggle { margin-left: .25rem; background: none; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 8px; width: 34px; height: 34px; cursor: pointer; font-size: 1rem; }
+      #theme-toggle:hover { color: var(--text-primary); }
+      .site-footer { padding: 2rem 1.25rem 3rem; }
+    </style>
+  </body>
+</html>

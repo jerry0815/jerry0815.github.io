@@ -1,0 +1,143 @@
+---
+/**
+ * Thin Chart.js wrapper. Colors are given as CSS-variable names (e.g. "series-1")
+ * and resolved at runtime, so charts re-theme with light/dark mode.
+ */
+export interface ChartSpec {
+  type: 'bar' | 'line';
+  labels: (string | number)[];
+  datasets: { label: string; data: (number | null)[]; color: string }[];
+  /** y-axis value format */
+  format?: 'pct' | 'pct1' | 'num' | 'years';
+  /** x-axis label format for numeric labels */
+  xFormat?: 'pct2';
+  horizontal?: boolean;
+  yMin?: number;
+  yMax?: number;
+  xTitle?: string;
+  yTitle?: string;
+}
+interface Props {
+  spec: ChartSpec;
+  title: string;
+  subtitle?: string;
+  height?: number;
+}
+const { spec, title, subtitle, height = 320 } = Astro.props;
+---
+<figure class="chart card">
+  <figcaption>
+    <strong>{title}</strong>
+    {subtitle && <span class="muted small">{subtitle}</span>}
+  </figcaption>
+  <div class="canvas-box" style={`height:${height}px`}>
+    <canvas data-chart={JSON.stringify(spec)} role="img" aria-label={title}></canvas>
+  </div>
+</figure>
+
+<style>
+  .chart { margin: 1rem 0; }
+  figcaption { display: flex; flex-direction: column; gap: .1rem; margin-bottom: .75rem; }
+  .canvas-box { position: relative; width: 100%; }
+</style>
+
+<script>
+  import {
+    Chart, BarController, BarElement, LineController, LineElement, PointElement,
+    CategoryScale, LinearScale, Tooltip, Legend,
+  } from 'chart.js';
+  Chart.register(BarController, BarElement, LineController, LineElement, PointElement,
+    CategoryScale, LinearScale, Tooltip, Legend);
+
+  const css = (name: string) =>
+    getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
+
+  const fmt = (f: string | undefined, v: number) => {
+    if (v === null || v === undefined) return '—';
+    switch (f) {
+      case 'pct': return `${Math.round(v * 100)}%`;
+      case 'pct1': return `${v.toFixed(1)}%`;
+      case 'years': return `${v.toFixed(1)} 年`;
+      default: return `${v}`;
+    }
+  };
+
+  const charts: Chart[] = [];
+
+  function build() {
+    charts.splice(0).forEach((c) => c.destroy());
+    document.querySelectorAll<HTMLCanvasElement>('canvas[data-chart]').forEach((el) => {
+      const spec = JSON.parse(el.dataset.chart!);
+      const text = css('text-secondary');
+      const grid = css('grid');
+      const surface = css('surface-1');
+      Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+      Chart.defaults.color = text;
+      const isLine = spec.type === 'line';
+      const horizontal = !!spec.horizontal;
+      const valueAxis = horizontal ? 'x' : 'y';
+      const catAxis = horizontal ? 'y' : 'x';
+      const labels = spec.xFormat === 'pct2'
+        ? spec.labels.map((l: number) => `${(l * 100).toFixed(2)}%`)
+        : spec.labels;
+
+      const datasets = spec.datasets.map((d: any) => {
+        const c = css(d.color);
+        return isLine
+          ? { label: d.label, data: d.data, borderColor: c, backgroundColor: c, borderWidth: 2,
+              pointRadius: 0, pointHoverRadius: 5, pointHoverBorderColor: surface, pointHoverBorderWidth: 2, tension: 0.15 }
+          : { label: d.label, data: d.data, backgroundColor: c, borderColor: surface, borderWidth: 0,
+              borderRadius: 4, borderSkipped: 'start', maxBarThickness: 36,
+              categoryPercentage: 0.75, barPercentage: 0.9 };
+      });
+
+      charts.push(new Chart(el, {
+        type: spec.type,
+        data: { labels, datasets },
+        options: {
+          indexAxis: horizontal ? 'y' : 'x',
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: isLine ? { mode: 'index', intersect: false } : { mode: 'nearest', intersect: true },
+          plugins: {
+            legend: {
+              display: spec.datasets.length > 1,
+              position: 'top', align: 'start',
+              labels: { boxWidth: 12, boxHeight: 12, useBorderRadius: true, borderRadius: 3, color: css('text-primary') },
+            },
+            tooltip: {
+              backgroundColor: css('surface-2'),
+              titleColor: css('text-primary'),
+              bodyColor: css('text-primary'),
+              borderColor: css('border'),
+              borderWidth: 1,
+              padding: 10,
+              callbacks: {
+                label: (ctx: any) => ` ${ctx.dataset.label}: ${fmt(spec.format, ctx.parsed[valueAxis])}`,
+              },
+            },
+          },
+          scales: {
+            [catAxis]: {
+              grid: { display: false },
+              border: { color: grid },
+              title: spec.xTitle ? { display: true, text: spec.xTitle } : undefined,
+              ticks: isLine ? { maxTicksLimit: 12, autoSkip: true } : {},
+            },
+            [valueAxis]: {
+              min: spec.yMin, max: spec.yMax,
+              grid: { color: grid },
+              border: { display: false },
+              title: spec.yTitle ? { display: true, text: spec.yTitle } : undefined,
+              ticks: { callback: (v: any) => fmt(spec.format, Number(v)) },
+            },
+          },
+        },
+      }));
+    });
+  }
+
+  build();
+  window.addEventListener('themechange', build);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', build);
+</script>

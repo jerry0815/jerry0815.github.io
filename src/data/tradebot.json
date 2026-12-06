@@ -1,0 +1,76 @@
+{
+  "source": "https://github.com/jerry0815/trade_bot",
+  "headline": {
+    "rows": [
+      { "config": "雙訊號 + 移動停損（免稅帳戶，推薦）", "avg": 24.59, "dd": -64.78, "trades": 18 },
+      { "config": "雙訊號，無停損（應稅帳戶）", "avg": 25.81, "dd": -84.95, "trades": 9 },
+      { "config": "3× 買進持有（基準）", "avg": 3.10, "dd": -99.98, "trades": 1 }
+    ],
+    "singlePath": { "cagr": 29, "maxdd": -61, "sharpe": 0.67, "calmar": 0.47 }
+  },
+  "table1_3x": {
+    "note": "^NDX，3× 槓桿，26 年滾動視窗（172 個），1986-04-29 ~ 2000-07-28 起始",
+    "rows": [
+      { "strategy": "買進持有", "avg": 3.10, "med": 3.84, "worst": -9.09, "dd": -99.98, "trades": 1 },
+      { "strategy": "SMA 200 (ATR×2.5, T+2)", "avg": 23.33, "med": 24.25, "worst": 11.21, "dd": -84.99, "trades": 13 },
+      { "strategy": "EMA 50/200", "avg": 23.52, "med": 25.05, "worst": 10.81, "dd": -90.41, "trades": 13 },
+      { "strategy": "VIX < 25", "avg": -1.84, "med": -1.10, "worst": -10.36, "dd": -99.85, "trades": 124 },
+      { "strategy": "RSI 30/70", "avg": -5.70, "med": -5.81, "worst": -12.73, "dd": -99.85, "trades": 22 }
+    ]
+  },
+  "smaVsEma": {
+    "note": "^NDX 自身訊號，各槓桿層級（Table 1）",
+    "tiers": ["1×", "2×", "3×"],
+    "sma": { "avg": [13.89, 20.57, 23.33], "dd": [-35.77, -66.80, -84.99] },
+    "ema": { "avg": [14.31, 21.04, 23.52], "dd": [-39.94, -73.90, -90.41] }
+  },
+  "signalSource": {
+    "note": "3× ^NDX，SMA 200 (ATR×2.5)，26 年滾動視窗（172 個）",
+    "rows": [
+      { "setup": "NDX 自身訊號", "avg": 23.53, "med": 24.25, "worst": 10.53, "dd": -81.38, "trades": 15 },
+      { "setup": "NDX 自身訊號 [T+2]", "avg": 23.33, "med": 24.25, "worst": 11.21, "dd": -84.99, "trades": 13 },
+      { "setup": "S&P 500 訊號", "avg": 23.56, "med": 23.95, "worst": 12.04, "dd": -83.79, "trades": 12 },
+      { "setup": "S&P 500 訊號 [T+2]", "avg": 21.77, "med": 22.13, "worst": 8.31, "dd": -83.40, "trades": 11 },
+      { "setup": "雙訊號一致", "avg": 25.81, "med": 26.68, "worst": 11.68, "dd": -84.95, "trades": 9, "best": true },
+      { "setup": "雙訊號一致 [T+2]", "avg": 24.16, "med": 25.24, "worst": 9.41, "dd": -85.50, "trades": 9 },
+      { "setup": "雙訊號 + 移動停損 8%/60d", "avg": 24.59, "med": 25.36, "worst": 12.92, "dd": -64.78, "trades": 18, "best": true }
+    ]
+  },
+  "crash": {
+    "events": ["1987 黑色星期一", "網路泡沫", "2008 金融海嘯", "COVID 崩盤", "2022 升息熊市"],
+    "series": [
+      { "name": "3× 買進持有", "values": [-83.66, -99.95, -94.57, -69.96, -80.15] },
+      { "name": "雙訊號（無停損）", "values": [-65.91, -83.65, -43.69, -69.96, -53.33] },
+      { "name": "雙訊號 + 移動停損", "values": [-19.55, -51.11, -23.88, -42.69, -38.06] }
+    ]
+  },
+  "tenYear": {
+    "note": "365 個逐月重疊的 10 年視窗（1986–2016 起始），隔日開盤成交，稅前",
+    "rows": [
+      { "cfg": "A", "strategy": "SMA + T+2（舊版基準）", "avg": 23.6, "worst": -4.5, "neg": 0.8, "sharpe": 0.66, "dd": -83.4 },
+      { "cfg": "B", "strategy": "A + S&P 停損 8%/60d", "avg": 25.3, "worst": -2.4, "neg": 0.8, "sharpe": 0.70, "dd": -64.8 },
+      { "cfg": "C", "strategy": "雙訊號（無 T+2）", "avg": 28.4, "worst": -6.7, "neg": 1.4, "sharpe": 0.71, "dd": -84.9 },
+      { "cfg": "D", "strategy": "雙訊號 + S&P 停損 8%/60d（推薦）", "avg": 26.5, "worst": -2.8, "neg": 0.8, "sharpe": 0.72, "dd": -64.8, "best": true },
+      { "cfg": "BH", "strategy": "NDX 1× 買進持有", "avg": 13.6, "worst": -8.4, "neg": 7.7, "sharpe": 0.67, "dd": -82.9 }
+    ]
+  },
+  "negative": [
+    { "idea": "選擇權疊加（Covered call / Collar / 保護性賣權）", "result": "Calmar：純趨勢 0.35–0.47 vs 所有疊加 ≤ 0.18；Collar 為負", "verdict": "放棄" },
+    { "idea": "EMA 50/200 取代 SMA 200", "result": "報酬幾乎相同，但回撤在各槓桿層級都較深", "verdict": "中性 → 保留 SMA" },
+    { "idea": "波動率目標部位調整", "result": "Sharpe 0.66–0.68 vs 0.67，與趨勢規則重複", "verdict": "中性" },
+    { "idea": "動態三檔槓桿（中間檔 1–2×）", "result": "Calmar 0.22–0.23 vs 0.31，回撤更深（-89% ~ -93%）", "verdict": "負面" },
+    { "idea": "波動率放大槓桿至 4×/5×", "result": "上限越高 Calmar / Sharpe 單調變差", "verdict": "否定" },
+    { "idea": "Velocity stop（固定視窗停損）", "result": "崩盤保護相當或更好，但報酬成本高 3–6 倍且交易更多", "verdict": "不採用" }
+  ],
+  "oos": {
+    "inSampleWinner": "SMA, ATR×1.5, S&P 訊號, T+2 開",
+    "inSampleTwr": 22.71,
+    "oosTwr": 27.91,
+    "oosRank": 30,
+    "variants": 44,
+    "oosBest": "SMA, ATR×1.5, S&P 訊號, T+2 關",
+    "oosBestTwr": 39.55,
+    "median": 30.0,
+    "min": 15.70
+  }
+}

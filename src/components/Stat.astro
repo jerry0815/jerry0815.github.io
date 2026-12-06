@@ -1,0 +1,20 @@
+---
+interface Props {
+  value: string;
+  label: string;
+  note?: string;
+  tone?: 'good' | 'bad';
+}
+const { value, label, note, tone } = Astro.props;
+---
+<div class="stat card">
+  <div class="label muted small">{label}</div>
+  <div class:list={['value', tone]}>{value}</div>
+  {note && <div class="note muted small">{note}</div>}
+</div>
+<style>
+  .stat { padding: 1rem 1.2rem; }
+  .value { font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; margin: .2rem 0; }
+  .value.good { color: var(--good); }
+  .value.bad { color: var(--bad); }
+</style>

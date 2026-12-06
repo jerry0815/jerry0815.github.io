@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const projects = [
+  {
+    href: '/trade-bot/',
+    tag: '量化交易',
+    title: 'TQQQ Trend-Follower Bot',
+    desc: '以 200 日 SMA + ATR 緩衝、雙指數一致訊號與 S&P 500 移動停損三層架構，管理 3 倍槓桿 ETF 的每日進出場建議。',
+    stats: ['26 年滾動回測', '平均年化 ~25%', '最大回撤 −65%'],
+  },
+  {
+    href: '/trade-bot/research/',
+    tag: '研究',
+    title: '為什麼最後選 SMA？',
+    desc: '比較 SMA、EMA、VIX、RSI 等訊號，訊號來源、T+2 確認、樣本外驗證，以及六個試過但沒採用的改良方向。',
+    stats: ['44 種參數組合', '樣本外驗證', '負面結果紀錄'],
+  },
+  {
+    href: '/fire/',
+    tag: '財務規劃',
+    title: 'FIRE 計畫研究',
+    desc: '以 1970–2024 年歷史資料滾動回測台灣 Lean FIRE：現金帳篷 + Guyton-Klinger 雙觸發護欄 + 兼職收入備案，找出安全提領率。',
+    stats: ['4 種生活情境', '40 年退休期', '安全提領率 3.25%–4%'],
+  },
+];
+---
+<Base title="Jerry">
+  <section class="hero">
+    <p class="tag">Hi, I'm Jerry 👋</p>
+    <h1>用資料做決策：<br />交易策略與財務自由的研究筆記</h1>
+    <p class="lead">
+      這裡整理了我的兩個長期個人專案：一個每天自動運作的槓桿 ETF 趨勢追蹤機器人，以及一套台灣 FIRE（財務獨立、提早退休）計畫的歷史回測模擬。
+      所有結論都來自可重現的回測程式碼。
+    </p>
+  </section>
+
+  <section class="grid grid-3 projects">
+    {projects.map((p) => (
+      <a class="card project" href={`${base}${p.href}`}>
+        <span class="tag">{p.tag}</span>
+        <h3>{p.title}</h3>
+        <p class="muted">{p.desc}</p>
+        <ul>{p.stats.map((s) => <li>{s}</li>)}</ul>
+        <span class="more">閱讀 →</span>
+      </a>
+    ))}
+  </section>
+
+  <section>
+    <h2>研究原則</h2>
+    <div class="grid grid-3">
+      <div class="card"><h3>滾動視窗，而非單一路徑</h3><p class="muted">每個策略都跑過數百個逐月滾動的歷史視窗，降低「剛好選到好時機」的運氣成分。</p></div>
+      <div class="card"><h3>樣本外驗證</h3><p class="muted">參數挑選與評估使用不同期間的資料，檢查結果是否只是過度擬合。</p></div>
+      <div class="card"><h3>記錄負面結果</h3><p class="muted">「沒有任何改良打敗基準」本身就是一個結論，寫下來避免重複探索。</p></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding: 4rem 0 2rem; }
+  .hero h1 { margin-top: .75rem; }
+  .projects { margin-top: 1rem; }
+  .project { display: flex; flex-direction: column; color: inherit; transition: border-color .15s, transform .15s; }
+  .project:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
+  .project h3 { margin: .75rem 0 .25rem; }
+  .project ul { margin: .5rem 0 1rem; padding-left: 1.1rem; font-size: .9rem; }
+  .project .more { margin-top: auto; color: var(--accent); font-weight: 600; font-size: .9rem; }
+</style>
