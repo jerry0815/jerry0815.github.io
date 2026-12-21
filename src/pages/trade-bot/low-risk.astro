@@ -4,66 +4,29 @@ import Chart from '../../components/Chart.astro';
 import Stat from '../../components/Stat.astro';
 import TradeBotTabs from '../../components/TradeBotTabs.astro';
 
-// Source: trade_bot docs/low-risk-sharpe-research-2026-12.md, docs/sharpe-improvement-research-2026-12.md
-const picks = [
-  { name: 'U2 美股版', rule: 'D 訊號 → S&P 500 1×；出場 → 動能閘中期美債', full: [9.4, 0.88, -14], oos: [8.1, 0.77, -14], best: true },
-  { name: 'G2 全球版', rule: 'VT 自身 SMA200 ±2.5·ATR 帶，不停損；出場 → 動能閘中期美債', full: [8.8, 0.82, -17], oos: [6.8, 0.62, -17], best: true },
-  { name: 'X1 混合', rule: '50% U1（D 訊號 → S&P，出場放現金）+ 50% G2', full: [8.6, 0.92, -14], oos: [7.1, 0.71, -14] },
-  { name: 'VT 買進持有', rule: '對照組', full: [7.8, 0.51, -57], oos: [6.9, 0.43, -54], bench: true },
-  { name: '60/40（VT / 總體債）', rule: '對照組', full: [6.2, 0.62, -38], oos: [5.0, 0.47, -37], bench: true },
-  { name: 'S&P 500 買進持有', rule: '對照組', full: [10.1, 0.62, -56], oos: [10.4, 0.60, -52], bench: true },
-];
-const glob = [
-  ['VT 買進持有', 7.8, 0.51, -57, -39, -19, -2.0, '6.9% / 0.43 / −54%'],
-  ['60/40 VT / 總體債', 6.2, 0.62, -38, -24, -17, 0.8, '5.0% / 0.47 / −37%'],
-  ['G1 VT 自身帶 → 現金', 7.4, 0.73, -19, -5, -3, 2.4, '5.8% / 0.55 / −19%'],
-  ['G2 VT 自身帶 → 美債（動能閘）', 8.8, 0.82, -17, 3, -3, 4.0, '6.8% / 0.62 / −17%', true],
-  ['G3 VT 10 個月均線 → 現金', 7.2, 0.67, -27, -7, -7, 1.6, '5.0% / 0.45 / −27%'],
-  ['G4 D 訊號 → VT，出場 → 美債', 7.7, 0.75, -16, 5, -3, 4.0, '5.5% / 0.52 / −16%'],
-  ['G5 GEM 雙動能（月）', 10.6, 0.76, -34, -7, -17, 5.3, '7.9% / 0.57 / −34%'],
-  ['G6 50% G2 + 50% GEM', 9.8, 0.91, -21, -2, -10, 4.8, '7.5% / 0.67 / −21%'],
-] as const;
-const us = [
-  ['S&P 500 買進持有', 10.1, 0.62, -56, -37, -19, -3.9, '10.4% / 0.60 / −52%'],
-  ['60/40 S&P / 總體債', 7.5, 0.73, -36, -23, -17, -0.4, '7.0% / 0.64 / −35%'],
-  ['U1 D 訊號 → S&P 1×，出場 → 現金', 8.3, 0.80, -14, -4, -5, 3.6, '7.3% / 0.72 / −14%'],
-  ['U2 D 訊號 → S&P 1×，出場 → 美債（動能閘）', 9.4, 0.88, -14, 4, -5, 5.6, '8.1% / 0.77 / −14%', true],
-  ['U3 S&P 自身帶（不停損）→ 現金', 8.6, 0.76, -22, 0, -17, 3.2, '8.1% / 0.72 / −22%'],
-  ['U4 D 訊號 → S&P 波動率目標 12%', 7.2, 0.80, -12, -2, -3, 3.3, '6.4% / 0.72 / −12%'],
-  ['U5 D 訊號 → NDX 1×，出場 → 現金', 12.5, 0.79, -24, -6, -9, 2.5, '9.2% / 0.71 / −20%'],
-  ['U6 ⅓ D（3×）+ ⅔ 美債（動能閘）', 11.7, 0.75, -28, -1, -9, 2.7, '9.1% / 0.72 / −20%'],
-  ['D 訊號 → S&P 2×（不採用）', 11.9, 0.64, -28, -8, -13, 2.9, '11.2% / 0.61 / −28%'],
-] as const;
-const chartRows = [
-  { l: 'VT 買進持有', s: 0.43, dd: -54 },
-  { l: '60/40', s: 0.47, dd: -37 },
-  { l: 'S&P 買進持有', s: 0.60, dd: -52 },
-  { l: 'G2 全球版', s: 0.62, dd: -17 },
-  { l: 'X1 混合', s: 0.71, dd: -14 },
-  { l: 'U2 美股版', s: 0.77, dd: -14 },
-];
-const tweaks = [
-  ['VIX > 30 / > 35 時出場', '0.60 / 0.64', '19.0% / 21.1%', '較差 / 持平：VIX 飆高時，趨勢規則或停損通常已經出場'],
-  ['VIX > 30 時降到 1.5×', '0.62', '20.3%', '較差'],
-  ['多週期均線組合（SMA 150/200/250 等）', '0.58–0.60', '18.0–19.2%', '較差：底部震盪時部分進場反覆虧損'],
-  ['信用利差濾網（Baa−10y 63 日擴大 50bp）', '0.64', '21.4%', '持平：最差 10 年視窗略改善，但不值得多一個資料來源'],
-];
-const sleeve = [
-  ['D：生產版（出場放現金）', '21.4%', '0.64', '−65%', '0.72', '−34%'],
-  ['D，出場 → 長天期美債', '23.8%', '0.68', '−63%', '0.77', '−51%'],
-  ['D，出場 → 美債（126 日動能 > 0 才持有）', '23.5%', '0.68', '−64%', '0.76', '−29%'],
-  ['80% [D，出場 → 美債動能閘] + 20% 2× 美債（動能閘）', '22.2%', '0.70', '−55%', '0.80', '−23%', true],
-  ['70% [同上] + 30% 2× 美債（動能閘）', '21.0%', '0.72', '−50%', '0.82', '−20%'],
-] as const;
-const fire = [
-  ['VT 買進持有', '50 萬', '54%', '−60%', '5,365 萬', '0'],
-  ['60/40', '50 萬', '26%', '−41%', '4,171 萬', '0'],
-  ['U1（D 訊號 → S&P）', '50 萬', '0%', '−17%', '6,706 萬', '285 萬'],
-  ['G2（VT 帶 → 美債）', '50 萬', '0%', '−20%', '7,446 萬', '387 萬'],
-  ['VT 買進持有', '100 萬', '81%', '−61%', '3,707 萬', '0'],
-  ['U1', '100 萬', '0%', '−21%', '4,892 萬', '109 萬'],
-  ['G2', '100 萬', '0%', '−23%', '5,687 萬', '239 萬'],
-];
+import d from '../../data/lowrisk.json';
+
+// Data: src/data/lowrisk.json, exported by trade_bot (scripts/sync-data.mjs at build time).
+const picks = d.picks.map((p) => ({ ...p, full: [p.full.cagr, p.full.sharpe, p.full.maxdd], oos: [p.oos.cagr, p.oos.sharpe, p.oos.maxdd] }));
+const oosStr = (o: { cagr: number; sharpe: number; maxdd: number }) => `${o.cagr.toFixed(1)}% / ${o.sharpe.toFixed(2)} / −${Math.abs(o.maxdd)}%`;
+const toRow = (r: any) => (r.best
+  ? [r.strategy, r.cagr, r.sharpe, r.maxdd, r.y2008, r.y2022, r.worst10y, oosStr(r.oos), true]
+  : [r.strategy, r.cagr, r.sharpe, r.maxdd, r.y2008, r.y2022, r.worst10y, oosStr(r.oos)]) as any[];
+const glob = d.global.map(toRow);
+const us = d.us.map(toRow);
+const shortName: Record<string, string> = { VT: 'VT 買進持有', '6040': '60/40', SPX: 'S&P 買進持有' };
+const chartRows = [...d.picks]
+  .sort((a, b) => a.oos.sharpe - b.oos.sharpe)
+  .map((p) => ({ l: shortName[p.key] ?? p.name, s: p.oos.sharpe, dd: p.oos.maxdd }));
+const tweaks = d.tweaks.map((t) => [t.tweak, t.sharpe, t.cagr, t.verdict]);
+const pc = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
+const sleeve = d.sleeve.map((r: any) => {
+  const row: any[] = [r.variant, pc(r.cagr), r.sharpe.toFixed(2), `−${Math.abs(r.maxdd)}%`, r.rolling10ySharpe.toFixed(2), `−${Math.abs(r.y2022)}%`];
+  if (r.best) row.push(true);
+  return row;
+});
+const wanStr = (v: number) => `${Math.round(v / 10000).toLocaleString('en-US')} 萬`;
+const fire = d.fire.map((r) => [r.strategy, wanStr(r.annualSpend), `${Math.round(r.pBelow20m * 100)}%`, `−${Math.abs(r.worstDd)}%`, wanStr(r.median20yReal), r.taxMedian === 0 ? '0' : wanStr(r.taxMedian)]);
 const f = (v: number) => `${v < 0 ? '−' : v > 0 ? '+' : ''}${Math.abs(v)}%`;
 const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
 ---
@@ -178,9 +141,7 @@ const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
       <table>
         <thead><tr><th>做法</th><th class="num">全期 Sharpe</th><th>2008+ 年化 / Sharpe</th><th>結論</th></tr></thead>
         <tbody>
-          <tr><td>VT 帶 + 8% VT 移動停損 → 美債</td><td class="num">0.79</td><td>4.4% / 0.45</td><td>2008 年前最好（Sharpe 1.29），之後最差</td></tr>
-          <tr><td>VT 帶 + 6% VT 停損 → 現金</td><td class="num">0.42</td><td>0.7% / 0.12</td><td>一般的回檔就被洗出場</td></tr>
-          <tr><td>VT 與 S&amp;P 雙訊號帶</td><td class="num">0.71</td><td>5.3% / 0.48</td><td>比較慢，沒有比較好</td></tr>
+          {d.rejectedVt.map((r) => (<tr><td>{r.variant}</td><td class="num">{r.sharpe.toFixed(2)}</td><td>{r.oos}</td><td>{r.verdict}</td></tr>))}
         </tbody>
       </table>
     </div>

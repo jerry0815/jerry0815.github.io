@@ -1,0 +1,124 @@
+{
+  "source": "https://github.com/jerry0815/fire_plan_simulation",
+  "dShare": [
+    {
+      "maxDd": "−25%",
+      "dShare": "10–20%",
+      "growthRaw": "2.9–5.0×",
+      "growthHaircut": "2.5–3.2×",
+      "best": false
+    },
+    {
+      "maxDd": "−35%",
+      "dShare": "約 30%",
+      "growthRaw": "5.8–6.9×",
+      "growthHaircut": "3.7–4.5×",
+      "best": true
+    },
+    {
+      "maxDd": "−45%",
+      "dShare": "約 50%（CPPI，底線 25 倍）",
+      "growthRaw": "9–10×",
+      "growthHaircut": "4–5×",
+      "best": false
+    },
+    {
+      "maxDd": "−70%（D 全倉的水準）",
+      "dShare": "80% 以上",
+      "growthRaw": "15–17×",
+      "growthHaircut": "約 4.5–5.3×",
+      "best": false
+    }
+  ],
+  "lowRisk": [
+    {
+      "name": "VT 買進持有",
+      "cagr": 8.1,
+      "sharpe": 0.43,
+      "dd": -58.6,
+      "post09": 0.58,
+      "y08": -40.7,
+      "y22": -18.5,
+      "below": 0.83,
+      "median": 1.26
+    },
+    {
+      "name": "60/40",
+      "cagr": 6.6,
+      "sharpe": 0.49,
+      "dd": -38.1,
+      "post09": 0.61,
+      "y08": -23.8,
+      "y22": -16.3,
+      "below": 0.63,
+      "median": 0.93
+    },
+    {
+      "name": "A1 + VTATR_bond",
+      "cagr": 8.4,
+      "sharpe": 0.67,
+      "dd": -14.1,
+      "post09": 0.62,
+      "y08": 0.9,
+      "y22": -6.1,
+      "below": 0.0,
+      "median": 1.81
+    },
+    {
+      "name": "VTATR_bond + 永久組合",
+      "cagr": 7.8,
+      "sharpe": 0.78,
+      "dd": -11.9,
+      "post09": 0.76,
+      "y08": -0.6,
+      "y22": -8.4,
+      "below": 0.0,
+      "median": 1.55,
+      "best": true
+    },
+    {
+      "name": "A1 + VTATR_bond + GTAA4",
+      "cagr": 7.9,
+      "sharpe": 0.72,
+      "dd": -11.1,
+      "post09": 0.66,
+      "y08": -0.5,
+      "y22": -6.9,
+      "below": 0.0,
+      "median": 1.56
+    },
+    {
+      "name": "VTATR_bond + 20% 黃金",
+      "cagr": 8.8,
+      "sharpe": 0.72,
+      "dd": -17.8,
+      "post09": 0.66,
+      "y08": 2.4,
+      "y22": -3.7,
+      "below": 0.0,
+      "median": 2.16
+    },
+    {
+      "name": "SPXATR_bond",
+      "cagr": 10.0,
+      "sharpe": 0.69,
+      "dd": -23.6,
+      "post09": 0.72,
+      "y08": 9.8,
+      "y22": -19.1,
+      "below": 0.0,
+      "median": 2.34
+    },
+    {
+      "name": "永久組合",
+      "cagr": 6.3,
+      "sharpe": 0.7,
+      "dd": -16.9,
+      "post09": 0.79,
+      "y08": -2.4,
+      "y22": -12.1,
+      "below": 0.0,
+      "median": 1.1
+    }
+  ]
+}

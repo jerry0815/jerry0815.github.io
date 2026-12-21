@@ -4,16 +4,10 @@ import Chart from '../components/Chart.astro';
 import Stat from '../components/Stat.astro';
 import d from '../data/fire.json';
 
-const lowRisk = [
-  { name: 'VT 買進持有', cagr: 8.1, sharpe: 0.43, dd: -58.6, post09: '0.58', y08: '−40.7%', y22: '−18.5%', below: '83%', median: '1.26×' },
-  { name: '60/40', cagr: 6.6, sharpe: 0.49, dd: -38.1, post09: '0.61', y08: '−23.8%', y22: '−16.3%', below: '63%', median: '0.93×' },
-  { name: 'A1 + VTATR_bond', cagr: 8.4, sharpe: 0.67, dd: -14.1, post09: '0.62', y08: '+0.9%', y22: '−6.1%', below: '0%', median: '1.81×' },
-  { name: 'VTATR_bond + 永久組合', cagr: 7.8, sharpe: 0.78, dd: -11.9, post09: '0.76', y08: '−0.6%', y22: '−8.4%', below: '0%', median: '1.55×', best: true },
-  { name: 'A1 + VTATR_bond + GTAA4', cagr: 7.9, sharpe: 0.72, dd: -11.1, post09: '0.66', y08: '−0.5%', y22: '−6.9%', below: '0%', median: '1.56×' },
-  { name: 'VTATR_bond + 20% 黃金', cagr: 8.8, sharpe: 0.72, dd: -17.8, post09: '0.66', y08: '+2.4%', y22: '−3.7%', below: '0%', median: '2.16×' },
-  { name: 'SPXATR_bond', cagr: 10.0, sharpe: 0.69, dd: -23.6, post09: '0.72', y08: '+9.8%', y22: '−19.1%', below: '0%', median: '2.34×' },
-  { name: '永久組合', cagr: 6.3, sharpe: 0.70, dd: -16.9, post09: '0.79', y08: '−2.4%', y22: '−12.1%', below: '0%', median: '1.10×' },
-];
+import fa from '../data/fire_allocation.json';
+const sgn = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
+const lowRisk = fa.lowRisk.map((r: any) => ({ ...r, post09: r.post09.toFixed(2), y08: sgn(r.y08), y22: sgn(r.y22),
+  below: `${Math.round(r.below * 100)}%`, median: `${r.median.toFixed(2)}×` }));
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const e = d.engine;
 const S = d.scenarios as Record<string, any>;
@@ -353,10 +347,9 @@ const pct0 = (v: number) => `${Math.round(v * 100)}%`;
       <table>
         <thead><tr><th>可承受的最大回撤</th><th>D 比重（其餘放低風險組合）</th><th class="num">20 年實質成長中位（原始 D）</th><th class="num">20 年實質成長中位（D 報酬打折）</th></tr></thead>
         <tbody>
-          <tr><td>−25%</td><td>10–20%</td><td class="num">2.9–5.0×</td><td class="num">2.5–3.2×</td></tr>
-          <tr class="best"><td>−35%</td><td>約 30%</td><td class="num">5.8–6.9×</td><td class="num">3.7–4.5×</td></tr>
-          <tr><td>−45%</td><td>約 50%（CPPI，底線 25 倍）</td><td class="num">9–10×</td><td class="num">4–5×</td></tr>
-          <tr><td>−70%（D 全倉的水準）</td><td>80% 以上</td><td class="num">15–17×</td><td class="num">約 4.5–5.3×</td></tr>
+          {fa.dShare.map((r) => (
+            <tr class:list={{ best: r.best }}><td>{r.maxDd}</td><td>{r.dShare}</td><td class="num">{r.growthRaw}</td><td class="num">{r.growthHaircut}</td></tr>
+          ))}
         </tbody>
       </table>
     </div>

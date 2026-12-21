@@ -1,0 +1,498 @@
+{
+  "source": "https://github.com/jerry0815/trade_bot",
+  "picks": [
+    {
+      "key": "U2",
+      "name": "U2 美股版",
+      "rule": "D 訊號 → S&P 500 1×；出場 → 動能閘中期美債",
+      "full": {
+        "cagr": 9.4,
+        "sharpe": 0.88,
+        "maxdd": -14
+      },
+      "oos": {
+        "cagr": 8.1,
+        "sharpe": 0.77,
+        "maxdd": -14
+      },
+      "best": true,
+      "bench": false
+    },
+    {
+      "key": "G2",
+      "name": "G2 全球版",
+      "rule": "VT 自身 SMA200 ±2.5·ATR 帶，不停損；出場 → 動能閘中期美債",
+      "full": {
+        "cagr": 8.8,
+        "sharpe": 0.82,
+        "maxdd": -17
+      },
+      "oos": {
+        "cagr": 6.8,
+        "sharpe": 0.62,
+        "maxdd": -17
+      },
+      "best": true,
+      "bench": false
+    },
+    {
+      "key": "X1",
+      "name": "X1 混合",
+      "rule": "50% U1（D 訊號 → S&P，出場放現金）+ 50% G2",
+      "full": {
+        "cagr": 8.6,
+        "sharpe": 0.92,
+        "maxdd": -14
+      },
+      "oos": {
+        "cagr": 7.1,
+        "sharpe": 0.71,
+        "maxdd": -14
+      },
+      "best": false,
+      "bench": false
+    },
+    {
+      "key": "VT",
+      "name": "VT 買進持有",
+      "rule": "對照組",
+      "full": {
+        "cagr": 7.8,
+        "sharpe": 0.51,
+        "maxdd": -57
+      },
+      "oos": {
+        "cagr": 6.9,
+        "sharpe": 0.43,
+        "maxdd": -54
+      },
+      "best": false,
+      "bench": true
+    },
+    {
+      "key": "6040",
+      "name": "60/40（VT / 總體債）",
+      "rule": "對照組",
+      "full": {
+        "cagr": 6.2,
+        "sharpe": 0.62,
+        "maxdd": -38
+      },
+      "oos": {
+        "cagr": 5.0,
+        "sharpe": 0.47,
+        "maxdd": -37
+      },
+      "best": false,
+      "bench": true
+    },
+    {
+      "key": "SPX",
+      "name": "S&P 500 買進持有",
+      "rule": "對照組",
+      "full": {
+        "cagr": 10.1,
+        "sharpe": 0.62,
+        "maxdd": -56
+      },
+      "oos": {
+        "cagr": 10.4,
+        "sharpe": 0.6,
+        "maxdd": -52
+      },
+      "best": false,
+      "bench": true
+    }
+  ],
+  "global": [
+    {
+      "strategy": "VT 買進持有",
+      "cagr": 7.8,
+      "sharpe": 0.51,
+      "maxdd": -57,
+      "y2008": -39,
+      "y2022": -19,
+      "worst10y": -2.0,
+      "oos": {
+        "cagr": 6.9,
+        "sharpe": 0.43,
+        "maxdd": -54.0
+      }
+    },
+    {
+      "strategy": "60/40 VT / 總體債",
+      "cagr": 6.2,
+      "sharpe": 0.62,
+      "maxdd": -38,
+      "y2008": -24,
+      "y2022": -17,
+      "worst10y": 0.8,
+      "oos": {
+        "cagr": 5.0,
+        "sharpe": 0.47,
+        "maxdd": -37.0
+      }
+    },
+    {
+      "strategy": "G1 VT 自身帶 → 現金",
+      "cagr": 7.4,
+      "sharpe": 0.73,
+      "maxdd": -19,
+      "y2008": -5,
+      "y2022": -3,
+      "worst10y": 2.4,
+      "oos": {
+        "cagr": 5.8,
+        "sharpe": 0.55,
+        "maxdd": -19.0
+      }
+    },
+    {
+      "strategy": "G2 VT 自身帶 → 美債（動能閘）",
+      "cagr": 8.8,
+      "sharpe": 0.82,
+      "maxdd": -17,
+      "y2008": 3,
+      "y2022": -3,
+      "worst10y": 4.0,
+      "oos": {
+        "cagr": 6.8,
+        "sharpe": 0.62,
+        "maxdd": -17.0
+      },
+      "best": true
+    },
+    {
+      "strategy": "G3 VT 10 個月均線 → 現金",
+      "cagr": 7.2,
+      "sharpe": 0.67,
+      "maxdd": -27,
+      "y2008": -7,
+      "y2022": -7,
+      "worst10y": 1.6,
+      "oos": {
+        "cagr": 5.0,
+        "sharpe": 0.45,
+        "maxdd": -27.0
+      }
+    },
+    {
+      "strategy": "G4 D 訊號 → VT，出場 → 美債",
+      "cagr": 7.7,
+      "sharpe": 0.75,
+      "maxdd": -16,
+      "y2008": 5,
+      "y2022": -3,
+      "worst10y": 4.0,
+      "oos": {
+        "cagr": 5.5,
+        "sharpe": 0.52,
+        "maxdd": -16.0
+      }
+    },
+    {
+      "strategy": "G5 GEM 雙動能（月）",
+      "cagr": 10.6,
+      "sharpe": 0.76,
+      "maxdd": -34,
+      "y2008": -7,
+      "y2022": -17,
+      "worst10y": 5.3,
+      "oos": {
+        "cagr": 7.9,
+        "sharpe": 0.57,
+        "maxdd": -34.0
+      }
+    },
+    {
+      "strategy": "G6 50% G2 + 50% GEM",
+      "cagr": 9.8,
+      "sharpe": 0.91,
+      "maxdd": -21,
+      "y2008": -2,
+      "y2022": -10,
+      "worst10y": 4.8,
+      "oos": {
+        "cagr": 7.5,
+        "sharpe": 0.67,
+        "maxdd": -21.0
+      }
+    }
+  ],
+  "us": [
+    {
+      "strategy": "S&P 500 買進持有",
+      "cagr": 10.1,
+      "sharpe": 0.62,
+      "maxdd": -56,
+      "y2008": -37,
+      "y2022": -19,
+      "worst10y": -3.9,
+      "oos": {
+        "cagr": 10.4,
+        "sharpe": 0.6,
+        "maxdd": -52.0
+      }
+    },
+    {
+      "strategy": "60/40 S&P / 總體債",
+      "cagr": 7.5,
+      "sharpe": 0.73,
+      "maxdd": -36,
+      "y2008": -23,
+      "y2022": -17,
+      "worst10y": -0.4,
+      "oos": {
+        "cagr": 7.0,
+        "sharpe": 0.64,
+        "maxdd": -35.0
+      }
+    },
+    {
+      "strategy": "U1 D 訊號 → S&P 1×，出場 → 現金",
+      "cagr": 8.3,
+      "sharpe": 0.8,
+      "maxdd": -14,
+      "y2008": -4,
+      "y2022": -5,
+      "worst10y": 3.6,
+      "oos": {
+        "cagr": 7.3,
+        "sharpe": 0.72,
+        "maxdd": -14.0
+      }
+    },
+    {
+      "strategy": "U2 D 訊號 → S&P 1×，出場 → 美債（動能閘）",
+      "cagr": 9.4,
+      "sharpe": 0.88,
+      "maxdd": -14,
+      "y2008": 4,
+      "y2022": -5,
+      "worst10y": 5.6,
+      "oos": {
+        "cagr": 8.1,
+        "sharpe": 0.77,
+        "maxdd": -14.0
+      },
+      "best": true
+    },
+    {
+      "strategy": "U3 S&P 自身帶（不停損）→ 現金",
+      "cagr": 8.6,
+      "sharpe": 0.76,
+      "maxdd": -22,
+      "y2008": 0,
+      "y2022": -17,
+      "worst10y": 3.2,
+      "oos": {
+        "cagr": 8.1,
+        "sharpe": 0.72,
+        "maxdd": -22.0
+      }
+    },
+    {
+      "strategy": "U4 D 訊號 → S&P 波動率目標 12%",
+      "cagr": 7.2,
+      "sharpe": 0.8,
+      "maxdd": -12,
+      "y2008": -2,
+      "y2022": -3,
+      "worst10y": 3.3,
+      "oos": {
+        "cagr": 6.4,
+        "sharpe": 0.72,
+        "maxdd": -12.0
+      }
+    },
+    {
+      "strategy": "U5 D 訊號 → NDX 1×，出場 → 現金",
+      "cagr": 12.5,
+      "sharpe": 0.79,
+      "maxdd": -24,
+      "y2008": -6,
+      "y2022": -9,
+      "worst10y": 2.5,
+      "oos": {
+        "cagr": 9.2,
+        "sharpe": 0.71,
+        "maxdd": -20.0
+      }
+    },
+    {
+      "strategy": "U6 ⅓ D（3×）+ ⅔ 美債（動能閘）",
+      "cagr": 11.7,
+      "sharpe": 0.75,
+      "maxdd": -28,
+      "y2008": -1,
+      "y2022": -9,
+      "worst10y": 2.7,
+      "oos": {
+        "cagr": 9.1,
+        "sharpe": 0.72,
+        "maxdd": -20.0
+      }
+    },
+    {
+      "strategy": "D 訊號 → S&P 2×（不採用）",
+      "cagr": 11.9,
+      "sharpe": 0.64,
+      "maxdd": -28,
+      "y2008": -8,
+      "y2022": -13,
+      "worst10y": 2.9,
+      "oos": {
+        "cagr": 11.2,
+        "sharpe": 0.61,
+        "maxdd": -28.0
+      }
+    }
+  ],
+  "rejectedVt": [
+    {
+      "variant": "VT 帶 + 8% VT 移動停損 → 美債",
+      "sharpe": 0.79,
+      "oos": "4.4% / 0.45",
+      "verdict": "2008 年前最好（Sharpe 1.29），之後最差"
+    },
+    {
+      "variant": "VT 帶 + 6% VT 停損 → 現金",
+      "sharpe": 0.42,
+      "oos": "0.7% / 0.12",
+      "verdict": "一般的回檔就被洗出場"
+    },
+    {
+      "variant": "VT 與 S&P 雙訊號帶",
+      "sharpe": 0.71,
+      "oos": "5.3% / 0.48",
+      "verdict": "比較慢，沒有比較好"
+    }
+  ],
+  "fire": [
+    {
+      "strategy": "VT 買進持有",
+      "annualSpend": 500000,
+      "pBelow20m": 0.54,
+      "worstDd": -60,
+      "median20yReal": 53650000,
+      "taxMedian": 0
+    },
+    {
+      "strategy": "60/40",
+      "annualSpend": 500000,
+      "pBelow20m": 0.26,
+      "worstDd": -41,
+      "median20yReal": 41710000,
+      "taxMedian": 0
+    },
+    {
+      "strategy": "U1（D 訊號 → S&P）",
+      "annualSpend": 500000,
+      "pBelow20m": 0.0,
+      "worstDd": -17,
+      "median20yReal": 67060000,
+      "taxMedian": 2850000
+    },
+    {
+      "strategy": "G2（VT 帶 → 美債）",
+      "annualSpend": 500000,
+      "pBelow20m": 0.0,
+      "worstDd": -20,
+      "median20yReal": 74460000,
+      "taxMedian": 3870000
+    },
+    {
+      "strategy": "VT 買進持有",
+      "annualSpend": 1000000,
+      "pBelow20m": 0.81,
+      "worstDd": -61,
+      "median20yReal": 37070000,
+      "taxMedian": 0
+    },
+    {
+      "strategy": "U1",
+      "annualSpend": 1000000,
+      "pBelow20m": 0.0,
+      "worstDd": -21,
+      "median20yReal": 48920000,
+      "taxMedian": 1090000
+    },
+    {
+      "strategy": "G2",
+      "annualSpend": 1000000,
+      "pBelow20m": 0.0,
+      "worstDd": -23,
+      "median20yReal": 56870000,
+      "taxMedian": 2390000
+    }
+  ],
+  "tweaks": [
+    {
+      "tweak": "VIX > 30 / > 35 時出場",
+      "sharpe": "0.60 / 0.64",
+      "cagr": "19.0% / 21.1%",
+      "verdict": "較差 / 持平：VIX 飆高時，趨勢規則或停損通常已經出場"
+    },
+    {
+      "tweak": "VIX > 30 時降到 1.5×",
+      "sharpe": "0.62",
+      "cagr": "20.3%",
+      "verdict": "較差"
+    },
+    {
+      "tweak": "多週期均線組合（SMA 150/200/250 等）",
+      "sharpe": "0.58–0.60",
+      "cagr": "18.0–19.2%",
+      "verdict": "較差：底部震盪時部分進場反覆虧損"
+    },
+    {
+      "tweak": "信用利差濾網（Baa−10y 63 日擴大 50bp）",
+      "sharpe": "0.64",
+      "cagr": "21.4%",
+      "verdict": "持平：最差 10 年視窗略改善，但不值得多一個資料來源"
+    }
+  ],
+  "sleeve": [
+    {
+      "variant": "D：生產版（出場放現金）",
+      "cagr": 21.4,
+      "sharpe": 0.64,
+      "maxdd": -65,
+      "rolling10ySharpe": 0.72,
+      "y2022": -34
+    },
+    {
+      "variant": "D，出場 → 長天期美債",
+      "cagr": 23.8,
+      "sharpe": 0.68,
+      "maxdd": -63,
+      "rolling10ySharpe": 0.77,
+      "y2022": -51
+    },
+    {
+      "variant": "D，出場 → 美債（126 日動能 > 0 才持有）",
+      "cagr": 23.5,
+      "sharpe": 0.68,
+      "maxdd": -64,
+      "rolling10ySharpe": 0.76,
+      "y2022": -29
+    },
+    {
+      "variant": "80% [D，出場 → 美債動能閘] + 20% 2× 美債（動能閘）",
+      "cagr": 22.2,
+      "sharpe": 0.7,
+      "maxdd": -55,
+      "rolling10ySharpe": 0.8,
+      "y2022": -23,
+      "best": true
+    },
+    {
+      "variant": "70% [同上] + 30% 2× 美債（動能閘）",
+      "cagr": 21.0,
+      "sharpe": 0.72,
+      "maxdd": -50,
+      "rolling10ySharpe": 0.82,
+      "y2022": -20
+    }
+  ]
+}

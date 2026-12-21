@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import sources from '../data/sources.json';
 
 interface Props {
   title: string;
@@ -15,6 +16,14 @@ const nav = [
 ];
 const isActive = (href: string) =>
   href === '/' ? path === '/' : path.replace(/\/?$/, '/').startsWith(href);
+type Src = { repo: string; commit: string; generated_at: string };
+const byRepo = new Map<string, Src>();
+for (const v of Object.values(sources) as Src[]) byRepo.set(v.repo, v);
+const dataSources = [...byRepo.values()].map((v) => ({
+  href: `https://github.com/${v.repo}/commit/${v.commit}`,
+  label: `${v.repo.split('/')[1]}@${v.commit.slice(0, 7)}`,
+  date: v.generated_at.slice(0, 10),
+}));
 ---
 <!doctype html>
 <html lang="zh-Hant-TW">
@@ -52,6 +61,11 @@ const isActive = (href: string) =>
         <a href="https://github.com/jerry0815">GitHub</a> ·
         本站內容僅為個人研究紀錄，不構成任何投資建議。
       </p>
+      {dataSources.length > 0 && (
+        <p class="muted small">
+          資料自動同步自：{dataSources.map((v) => (<span class="src"><a href={v.href}>{v.label}</a>（{v.date}）</span>))}
+        </p>
+      )}
     </footer>
     <script>
       const btn = document.getElementById('theme-toggle');
@@ -84,6 +98,7 @@ const isActive = (href: string) =>
       #theme-toggle { margin-left: .25rem; background: none; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 8px; width: 34px; height: 34px; cursor: pointer; font-size: 1rem; }
       #theme-toggle:hover { color: var(--text-primary); }
       .site-footer { padding: 2rem 1.25rem 3rem; }
+      .src + .src::before { content: '、'; }
     </style>
   </body>
 </html>

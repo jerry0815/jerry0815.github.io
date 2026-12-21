@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Sent by trade_bot / fire_plan_simulation when they are pushed (notify-site.yml).
+  repository_dispatch:
+    types: [source-updated]
+  # Fallback: pick up source changes even if a dispatch was missed.
+  schedule:
+    - cron: '17 3 * * *'
 
 permissions:
   contents: read
@@ -19,10 +25,35 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # Research repos (public): default branch, exported at build time. See DATA_CONTRACT.md.
+      - uses: actions/checkout@v4
+        with:
+          repository: jerry0815/trade_bot
+          path: external/trade_bot
+      - uses: actions/checkout@v4
+        with:
+          repository: jerry0815/fire_plan_simulation
+          path: external/fire_plan_simulation
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy pandas pyyaml
+      - name: Export trade_bot data
+        continue-on-error: true
+        working-directory: external/trade_bot
+        run: python scripts/export_site_data.py --out "$RUNNER_TEMP/export/trade_bot"
+      - name: Export fire_plan_simulation data
+        continue-on-error: true
+        working-directory: external/fire_plan_simulation
+        run: python scripts/export_site_data.py --out "$RUNNER_TEMP/export/fire_plan_simulation"
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+      - name: Sync exported data into src/data
+        run: node scripts/sync-data.mjs "$RUNNER_TEMP/export/trade_bot" "$RUNNER_TEMP/export/fire_plan_simulation"
       - id: pages
         uses: actions/configure-pages@v5
       - run: npm ci
