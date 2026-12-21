@@ -4,6 +4,17 @@ import Chart from '../components/Chart.astro';
 import Stat from '../components/Stat.astro';
 import d from '../data/fire.json';
 
+const lowRisk = [
+  { name: 'VT 買進持有', cagr: 8.1, sharpe: 0.43, dd: -58.6, post09: '0.58', y08: '−40.7%', y22: '−18.5%', below: '83%', median: '1.26×' },
+  { name: '60/40', cagr: 6.6, sharpe: 0.49, dd: -38.1, post09: '0.61', y08: '−23.8%', y22: '−16.3%', below: '63%', median: '0.93×' },
+  { name: 'A1 + VTATR_bond', cagr: 8.4, sharpe: 0.67, dd: -14.1, post09: '0.62', y08: '+0.9%', y22: '−6.1%', below: '0%', median: '1.81×' },
+  { name: 'VTATR_bond + 永久組合', cagr: 7.8, sharpe: 0.78, dd: -11.9, post09: '0.76', y08: '−0.6%', y22: '−8.4%', below: '0%', median: '1.55×', best: true },
+  { name: 'A1 + VTATR_bond + GTAA4', cagr: 7.9, sharpe: 0.72, dd: -11.1, post09: '0.66', y08: '−0.5%', y22: '−6.9%', below: '0%', median: '1.56×' },
+  { name: 'VTATR_bond + 20% 黃金', cagr: 8.8, sharpe: 0.72, dd: -17.8, post09: '0.66', y08: '+2.4%', y22: '−3.7%', below: '0%', median: '2.16×' },
+  { name: 'SPXATR_bond', cagr: 10.0, sharpe: 0.69, dd: -23.6, post09: '0.72', y08: '+9.8%', y22: '−19.1%', below: '0%', median: '2.34×' },
+  { name: '永久組合', cagr: 6.3, sharpe: 0.70, dd: -16.9, post09: '0.79', y08: '−2.4%', y22: '−12.1%', below: '0%', median: '1.10×' },
+];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const e = d.engine;
 const S = d.scenarios as Record<string, any>;
 const sc = d.order.map((k) => ({ key: k, ...S[k] }));
@@ -55,6 +66,7 @@ const pct0 = (v: number) => `${Math.round(v * 100)}%`;
       <li><a href="#capital">所需本金</a></li>
       <li><a href="#sensitivity">敏感度</a></li>
       <li><a href="#gk">與 Guyton-Klinger 比較</a></li>
+      <li><a href="#allocation">退休後的資產配置</a></li>
       <li><a href="#verify">資料驗證與參考</a></li>
       <li><a href="#caveats">限制</a></li>
     </ul>
@@ -311,8 +323,115 @@ const pct0 = (v: number) => `${Math.round(v * 100)}%`;
     <div class="callout">
       <strong>適合誰：</strong>需要穩定的生活底線、願意必要時兼職 → 雙觸發護欄較適合。
       生活支出彈性很大、討厭回去工作、希望好年多花一點 → GK 較適合。
-      一個可能的改良是在雙觸發護欄加入「加薪規則」（例如提領率低於 2.5–3% 時提高預算），保留 70% 下限，同時避免花太少。
+      我選擇維持雙觸發護欄、<strong>不加加薪規則</strong>：期末留下的多餘資產當作長壽、醫療與未知支出的緩衝。
     </div>
+  </section>
+
+  <section id="allocation">
+    <h2>退休後的資產配置：全部放 VT 嗎？</h2>
+    <p>
+      上面的模擬都假設資產 100% 放 VT。第二輪研究（2026-12）用新的<strong>日度引擎</strong>
+      （護欄與現金帳篷照舊，加上台灣最低稅負制、成本基礎追蹤、12 月獲利實現）回答兩個問題：
+      資產是開銷的幾倍時，可以放一部分 <a href={`${base}/trade-bot/`}>Trade Bot 的 D 策略</a>（3 倍 NDX）繼續成長？
+      以及有沒有比 VT 回撤更小、Sharpe 更高的低風險組合？
+      低風險組合用的是 <a href={`${base}/trade-bot/low-risk/`}>Trade Bot 低風險版本</a> 的訊號。
+    </p>
+    <div class="grid grid-4">
+      <Stat value="30×" label="可以放 D 的門檻" note="25× 是勉強，20× 第一年就觸發護欄" />
+      <Stat value="30%" label="建議 D 比重" note="其餘 70% 放低風險趨勢組合" />
+      <Stat value="−31～−34%" label="最差情況的最大回撤" note="100% D 約 −65～−70%" />
+      <Stat value="0%" label="低風險組合跌破 2/3 的機率" note="3000 萬起、20 年；VT 為 65–83%" tone="good" />
+    </div>
+
+    <h3>1. 幾倍開銷可以放 D？要看你能承受多大回撤</h3>
+    <p>
+      「穩定」的定義：不需兼職、砍預算機率 ≤ 5%、實質資產跌破起始 2/3 的機率 ≤ 5%、20 年期末實質不低於起始，
+      而且要在 20 年期、10 年期、2008 年後 10 年期三組窗口同時成立。
+      到了 30 倍以後，<strong>D 能放多少主要由回撤上限決定，倍數本身影響不大</strong>：D 的大回撤會打在整個組合上，30 倍到 60 倍可以放的比重幾乎一樣。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>可承受的最大回撤</th><th>D 比重（其餘放低風險組合）</th><th class="num">20 年實質成長中位（原始 D）</th><th class="num">20 年實質成長中位（D 報酬打折）</th></tr></thead>
+        <tbody>
+          <tr><td>−25%</td><td>10–20%</td><td class="num">2.9–5.0×</td><td class="num">2.5–3.2×</td></tr>
+          <tr class="best"><td>−35%</td><td>約 30%</td><td class="num">5.8–6.9×</td><td class="num">3.7–4.5×</td></tr>
+          <tr><td>−45%</td><td>約 50%（CPPI，底線 25 倍）</td><td class="num">9–10×</td><td class="num">4–5×</td></tr>
+          <tr><td>−70%（D 全倉的水準）</td><td>80% 以上</td><td class="num">15–17×</td><td class="num">約 4.5–5.3×</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">
+      對照：100% 低風險組合 20 年實質成長 1.8–2.4×，100% D 是 22–23×，但 100% D 實質資產跌破 2/3 的機率是 29–42%。
+      「D 報酬打折」是壓力測試：3 倍 NDX 每年多扣 10%，D 的年化從 22.5% 降到 14.6%，模擬 NDX 不再是最強指數、參數過度擬合的情況。
+      打折後，回撤上限放寬到 −45% 以上，報酬幾乎不再增加，所以<strong>靜態 30% D</strong> 是兩種情境下都通過的選擇。
+    </p>
+
+    <h3>2. 比 VT 更穩的低風險組合</h3>
+    <div class="grid grid-2">
+      <Chart
+        title="Sharpe（超額報酬，1993–2026）"
+        height={280}
+        spec={{ type: 'bar', horizontal: true, format: 'num', labels: lowRisk.map((r) => r.name),
+          datasets: [{ label: 'Sharpe', data: lowRisk.map((r) => r.sharpe), color: 'series-1' }] }}
+      />
+      <Chart
+        title="最大回撤"
+        subtitle="越接近 0 越好"
+        height={280}
+        spec={{ type: 'bar', horizontal: true, format: 'pct', yMax: 0, labels: lowRisk.map((r) => r.name),
+          datasets: [{ label: '最大回撤', data: lowRisk.map((r) => r.dd / 100), color: 'series-2' }] }}
+      />
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>策略</th><th class="num">年化</th><th class="num">Sharpe</th><th class="num">最大回撤</th><th class="num">2009 年後 Sharpe</th><th class="num">2008</th><th class="num">2022</th><th class="num">跌破 2/3*</th><th class="num">20 年實質中位*</th></tr></thead>
+        <tbody>
+          {lowRisk.map((r) => (
+            <tr class:list={{ best: r.best }}>
+              <td>{r.name}</td><td class="num">{r.cagr.toFixed(1)}%</td><td class="num">{r.sharpe.toFixed(2)}</td><td class="num neg">−{Math.abs(r.dd)}%</td>
+              <td class="num">{r.post09}</td><td class="num">{r.y08}</td><td class="num">{r.y22}</td>
+              <td class:list={['num', r.below === '0%' ? 'pos' : 'neg']}>{r.below}</td><td class="num">{r.median}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">* FIRE 模擬：起始 3000 萬、年開銷 100 萬（30 倍）、20 年，護欄 + 帳篷 + 最低稅負，168 個起點。「跌破 2/3」是實質資產曾低於起始的 2/3；「20 年實質中位」是期末實質資產 ÷ 起始。年化與 Sharpe 已扣費用和預扣稅、未扣最低稅負。</p>
+    <ul>
+      <li><strong>A1</strong> = D 的在場訊號 → S&amp;P 500 1×，出場放現金。<strong>VTATR_bond</strong> = VT 自身 SMA200 ±2.5·ATR 帶、不停損，出場放動能閘中期美債。<strong>永久組合</strong> = S&amp;P、長債、黃金、現金各 25%。<strong>GTAA4</strong> = S&amp;P、國際股、長債、黃金各 25%，低於 10 個月均線放現金。</li>
+      <li><strong>VTATR_bond + 永久組合</strong>是排名最穩定的一個：前後兩半樣本都排在前段，拔靴法跌破 2/3 的機率只有 0.1%。</li>
+      <li><strong>永久組合</strong>完全不用訊號、2009 年後 Sharpe 最高（0.79）、幾乎不產生最低稅負，但年化只有 6.3%，要 60 倍以上才夠用。</li>
+      <li><strong>不推薦</strong>：波動率目標、不加槓桿的風險平價、All Weather（長債太重，2022 年 −19%）、60/40。這些在年開銷 100 萬時都有 30% 以上的機率跌破 2/3。</li>
+      <li><strong>哪一個 Sharpe 最高並不穩定</strong>：前後兩半樣本的排名相關係數只有 −0.12。但「1 倍趨勢或多資產組合的回撤遠小於 VT」在每個子樣本、參數與拔靴法下都成立，所以建議<strong>組合兩到三套互相獨立的方法</strong>，不要押單一策略。</li>
+    </ul>
+
+    <h3>3. 依目前倍數的做法</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>資產 ÷ 年開銷</th><th>做法</th></tr></thead>
+        <tbody>
+          <tr><td>&lt; 25×（還在工作）</td><td>100% D 加速累積，要接受 −65～−70% 的回撤。1000 萬、年開銷 50 萬時，10 年內達到 3000 萬的機率約 82%。</td></tr>
+          <tr><td>25–30×</td><td>開始轉換：10–20% D + 80–90% 低風險組合。</td></tr>
+          <tr class="best"><td>≥ 30×</td><td><strong>30% D + 70% 低風險組合（A1 + VTATR_bond 各半，或 VTATR_bond + 永久組合），每月再平衡。</strong>最差回撤約 −31～−34%，20 年實質成長中位 3.7–6.5×。</td></tr>
+          <tr><td>≥ 30× 且能承受 −45%</td><td>CPPI：D 比重 = 1.5 ×（1 − 25 ÷ 目前倍數），上限 50%。只在相信 D 報酬維持原狀時才划算。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <strong>跟本文的連結：</strong>單身台北 B 級（不需兼職）的 {p1(req(S.single_taipei, 'vt_net', 'comfortable_success_rate').swr)} 提領率，
+      約等於 {(1 / req(S.single_taipei, 'vt_net', 'comfortable_success_rate').swr).toFixed(0)} 倍年開銷，剛好落在「可以放 30% D」的區間。
+      另外兩點：<strong>不要在某個倍數一次從 100% D 切到低風險</strong>——在 30 倍以前全放 D，實質資產跌破 2/3 的機率是 25–45%；
+      D 從 100% 降到 30% 的過程，建議分在 12 月和隔年 1 月兩個稅年，或趁 D 在場外時操作，以降低最低稅負。
+    </div>
+    <h3>這一輪的限制</h3>
+    <ul class="muted">
+      <li><strong>後見之明</strong>：原始 D 的成長來自 NDX 這 30 年的表現，「D 報酬打折」的數字比較接近保守規劃。</li>
+      <li><strong>起點樣本少</strong>：20 年期起點只有 1993–2006，最壞情況大多由 2000–02 和 2008 決定。</li>
+      <li><strong>資料拼接</strong>：VT 在 2008 年前是美國與國際基金拼接；黃金在 2001 年前是月度插值，含黃金的策略早期波動被低估。</li>
+      <li><strong>沒有模擬</strong>台幣匯率、美國遺產稅、最低稅負與一般所得稅取高者、滑價（只扣 5bp）。債券預扣稅用 30% 估計，非常保守，改用愛爾蘭 UCITS ETF 會更低。</li>
+      <li>日度引擎重建的 D 跟 trade_bot 的 D 有細節差異（年度報酬相關 0.977，平均每年低 3.3pp，主要在 2008 年）。</li>
+    </ul>
+    <p class="muted">資料來源：fire_plan_simulation repo 的 <code>docs/research/FIRE_research_round2.md</code>（日度引擎 <code>src/daily/</code>）、trade_bot repo 的 <code>docs/fire-handoff/FIRE_research_handoff.md</code>。</p>
   </section>
 
   <section id="verify">
