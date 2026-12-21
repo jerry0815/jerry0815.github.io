@@ -100,7 +100,8 @@ code { background: var(--surface-2); padding: .1em .35em; border-radius: 4px; fo
 .table-wrap { overflow-x: auto; margin: .75rem 0 1rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); }
 table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
 th, td { padding: .55rem .8rem; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
-th:first-child, td:first-child { text-align: left; white-space: normal; }
+th:first-child, td:first-child, th.text, td.text { text-align: left; white-space: normal; }
+th.num, td.num { text-align: right; white-space: nowrap; }
 thead th { background: var(--surface-2); font-weight: 600; color: var(--text-secondary); font-size: .8rem; }
 tbody tr:last-child td { border-bottom: none; }
 tr.best td { font-weight: 600; }

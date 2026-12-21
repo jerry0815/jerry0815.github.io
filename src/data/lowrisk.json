@@ -79,7 +79,7 @@
         "maxdd": -38
       },
       "oos": {
-        "cagr": 5.0,
+        "cagr": 5,
         "sharpe": 0.47,
         "maxdd": -37
       },
@@ -112,11 +112,11 @@
       "maxdd": -57,
       "y2008": -39,
       "y2022": -19,
-      "worst10y": -2.0,
+      "worst10y": -2,
       "oos": {
         "cagr": 6.9,
         "sharpe": 0.43,
-        "maxdd": -54.0
+        "maxdd": -54
       }
     },
     {
@@ -128,9 +128,9 @@
       "y2022": -17,
       "worst10y": 0.8,
       "oos": {
-        "cagr": 5.0,
+        "cagr": 5,
         "sharpe": 0.47,
-        "maxdd": -37.0
+        "maxdd": -37
       }
     },
     {
@@ -144,7 +144,7 @@
       "oos": {
         "cagr": 5.8,
         "sharpe": 0.55,
-        "maxdd": -19.0
+        "maxdd": -19
       }
     },
     {
@@ -154,11 +154,11 @@
       "maxdd": -17,
       "y2008": 3,
       "y2022": -3,
-      "worst10y": 4.0,
+      "worst10y": 4,
       "oos": {
         "cagr": 6.8,
         "sharpe": 0.62,
-        "maxdd": -17.0
+        "maxdd": -17
       },
       "best": true
     },
@@ -171,9 +171,9 @@
       "y2022": -7,
       "worst10y": 1.6,
       "oos": {
-        "cagr": 5.0,
+        "cagr": 5,
         "sharpe": 0.45,
-        "maxdd": -27.0
+        "maxdd": -27
       }
     },
     {
@@ -183,11 +183,11 @@
       "maxdd": -16,
       "y2008": 5,
       "y2022": -3,
-      "worst10y": 4.0,
+      "worst10y": 4,
       "oos": {
         "cagr": 5.5,
         "sharpe": 0.52,
-        "maxdd": -16.0
+        "maxdd": -16
       }
     },
     {
@@ -201,7 +201,7 @@
       "oos": {
         "cagr": 7.9,
         "sharpe": 0.57,
-        "maxdd": -34.0
+        "maxdd": -34
       }
     },
     {
@@ -215,7 +215,7 @@
       "oos": {
         "cagr": 7.5,
         "sharpe": 0.67,
-        "maxdd": -21.0
+        "maxdd": -21
       }
     }
   ],
@@ -231,7 +231,7 @@
       "oos": {
         "cagr": 10.4,
         "sharpe": 0.6,
-        "maxdd": -52.0
+        "maxdd": -52
       }
     },
     {
@@ -243,9 +243,9 @@
       "y2022": -17,
       "worst10y": -0.4,
       "oos": {
-        "cagr": 7.0,
+        "cagr": 7,
         "sharpe": 0.64,
-        "maxdd": -35.0
+        "maxdd": -35
       }
     },
     {
@@ -259,7 +259,7 @@
       "oos": {
         "cagr": 7.3,
         "sharpe": 0.72,
-        "maxdd": -14.0
+        "maxdd": -14
       }
     },
     {
@@ -273,7 +273,7 @@
       "oos": {
         "cagr": 8.1,
         "sharpe": 0.77,
-        "maxdd": -14.0
+        "maxdd": -14
       },
       "best": true
     },
@@ -288,7 +288,7 @@
       "oos": {
         "cagr": 8.1,
         "sharpe": 0.72,
-        "maxdd": -22.0
+        "maxdd": -22
       }
     },
     {
@@ -302,7 +302,7 @@
       "oos": {
         "cagr": 6.4,
         "sharpe": 0.72,
-        "maxdd": -12.0
+        "maxdd": -12
       }
     },
     {
@@ -316,7 +316,7 @@
       "oos": {
         "cagr": 9.2,
         "sharpe": 0.71,
-        "maxdd": -20.0
+        "maxdd": -20
       }
     },
     {
@@ -330,7 +330,7 @@
       "oos": {
         "cagr": 9.1,
         "sharpe": 0.72,
-        "maxdd": -20.0
+        "maxdd": -20
       }
     },
     {
@@ -344,7 +344,7 @@
       "oos": {
         "cagr": 11.2,
         "sharpe": 0.61,
-        "maxdd": -28.0
+        "maxdd": -28
       }
     }
   ],
@@ -388,7 +388,7 @@
     {
       "strategy": "U1（D 訊號 → S&P）",
       "annualSpend": 500000,
-      "pBelow20m": 0.0,
+      "pBelow20m": 0,
       "worstDd": -17,
       "median20yReal": 67060000,
       "taxMedian": 2850000
@@ -396,7 +396,7 @@
     {
       "strategy": "G2（VT 帶 → 美債）",
       "annualSpend": 500000,
-      "pBelow20m": 0.0,
+      "pBelow20m": 0,
       "worstDd": -20,
       "median20yReal": 74460000,
       "taxMedian": 3870000
@@ -412,7 +412,7 @@
     {
       "strategy": "U1",
       "annualSpend": 1000000,
-      "pBelow20m": 0.0,
+      "pBelow20m": 0,
       "worstDd": -21,
       "median20yReal": 48920000,
       "taxMedian": 1090000
@@ -420,7 +420,7 @@
     {
       "strategy": "G2",
       "annualSpend": 1000000,
-      "pBelow20m": 0.0,
+      "pBelow20m": 0,
       "worstDd": -23,
       "median20yReal": 56870000,
       "taxMedian": 2390000
@@ -488,7 +488,7 @@
     },
     {
       "variant": "70% [同上] + 30% 2× 美債（動能閘）",
-      "cagr": 21.0,
+      "cagr": 21,
       "sharpe": 0.72,
       "maxdd": -50,
       "rolling10ySharpe": 0.82,

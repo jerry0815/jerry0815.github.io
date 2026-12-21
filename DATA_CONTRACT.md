@@ -38,22 +38,27 @@ python scripts/export_site_data.py --out <dir>
 
 | `name` | Exported by | Site file | Used by |
 | :--- | :--- | :--- | :--- |
-| `tradebot` | trade_bot | `src/data/tradebot.json` | `/trade-bot/`, `/trade-bot/research/` |
-| `lowrisk` | trade_bot | `src/data/lowrisk.json` | `/trade-bot/low-risk/` |
+| `tradebot` | trade_bot | `src/data/tradebot.json` | `/trade-bot/`, `/trade-bot/research/`, `/trade-bot/scenarios/` |
+| `lowrisk` | trade_bot | `src/data/lowrisk.json` | `/trade-bot/low-risk/`, `/trade-bot/scenarios/` |
 | `fire` | fire_plan_simulation | `src/data/fire.json` | `/fire/` |
 | `fire_allocation` | fire_plan_simulation | `src/data/fire_allocation.json` | `/fire/#allocation` |
 
 `data` must have the same shape as the committed site file: every key the site
 file has, with the same JSON type (number / string / boolean / array / object).
-Extra keys are allowed and ignored. Arrays may change length; each element must
-match the shape of the site file's first element. A dataset that fails this
-check is skipped and the snapshot is kept, with a warning in the build summary.
+Extra keys are allowed and ignored. Non-empty arrays may change length; each
+element must match the intersection of keys present across all elements of the
+snapshot array (keys that are `null` in any snapshot element are treated as
+nullable). Empty arrays are rejected if the snapshot array is non-empty. Any
+dataset that fails validation or is missing from the export directories keeps
+the committed snapshot and emits a warning in the build summary (`--strict`
+exits non-zero).
 
 Conventions inside `data`:
 
 - Labels are Traditional Chinese, as shown on the site.
 - Percent values follow the existing file: `tradebot.json` and `lowrisk.json`
-  use percent numbers (`9.4` = 9.4%); `fire.json` uses fractions (`0.031`).
+  use percent numbers (`9.4` = 9.4%), except `lowrisk.json`'s `fire[].pBelow20m`
+  which is a fraction (`0.54`); `fire.json` uses fractions (`0.036`).
   `fire_allocation.json` uses percent numbers except `below` (fraction).
 - Money is NTD as a plain number.
 - Prose (explanations, conclusions) stays in the site pages, not in data.

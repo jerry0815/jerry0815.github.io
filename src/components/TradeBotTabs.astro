@@ -3,9 +3,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const path = Astro.url.pathname.replace(base, '').replace(/\/?$/, '/');
 const tabs = [
   { href: '/trade-bot/', label: '策略簡介' },
+  { href: '/trade-bot/scenarios/', label: '三種情境比較' },
   { href: '/trade-bot/research/', label: '研究：為什麼選 SMA' },
   { href: '/trade-bot/low-risk/', label: '低風險版本' },
-  { href: '/trade-bot/scenarios/', label: '三種情境比較' },
 ];
 ---
 <nav class="subnav" aria-label="Trade Bot 子頁面">

@@ -6,12 +6,19 @@ import TradeBotTabs from '../../components/TradeBotTabs.astro';
 
 import d from '../../data/lowrisk.json';
 
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // Data: src/data/lowrisk.json, exported by trade_bot (scripts/sync-data.mjs at build time).
+const byKey = (k: string) => d.picks.find((p) => p.key === k)!;
+const u2 = byKey('U2');
+const vtPick = byKey('VT');
+const spxPick = byKey('SPX');
+const dProd = d.sleeve[0];
 const picks = d.picks.map((p) => ({ ...p, full: [p.full.cagr, p.full.sharpe, p.full.maxdd], oos: [p.oos.cagr, p.oos.sharpe, p.oos.maxdd] }));
 const oosStr = (o: { cagr: number; sharpe: number; maxdd: number }) => `${o.cagr.toFixed(1)}% / ${o.sharpe.toFixed(2)} / −${Math.abs(o.maxdd)}%`;
-const toRow = (r: any) => (r.best
-  ? [r.strategy, r.cagr, r.sharpe, r.maxdd, r.y2008, r.y2022, r.worst10y, oosStr(r.oos), true]
-  : [r.strategy, r.cagr, r.sharpe, r.maxdd, r.y2008, r.y2022, r.worst10y, oosStr(r.oos)]) as any[];
+const toRow = (r: any) => ({
+  strategy: r.strategy, cagr: r.cagr, sharpe: r.sharpe, maxdd: r.maxdd,
+  y2008: r.y2008, y2022: r.y2022, worst10y: r.worst10y, oos: oosStr(r.oos), best: !!r.best,
+});
 const glob = d.global.map(toRow);
 const us = d.us.map(toRow);
 const shortName: Record<string, string> = { VT: 'VT 買進持有', '6040': '60/40', SPX: 'S&P 買進持有' };
@@ -20,13 +27,14 @@ const chartRows = [...d.picks]
   .map((p) => ({ l: shortName[p.key] ?? p.name, s: p.oos.sharpe, dd: p.oos.maxdd }));
 const tweaks = d.tweaks.map((t) => [t.tweak, t.sharpe, t.cagr, t.verdict]);
 const pc = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
-const sleeve = d.sleeve.map((r: any) => {
-  const row: any[] = [r.variant, pc(r.cagr), r.sharpe.toFixed(2), `−${Math.abs(r.maxdd)}%`, r.rolling10ySharpe.toFixed(2), `−${Math.abs(r.y2022)}%`];
-  if (r.best) row.push(true);
-  return row;
-});
+const sleeve = d.sleeve.map((r: any) => ({
+  variant: r.variant, cagr: pc(r.cagr), sharpe: r.sharpe.toFixed(2),
+  maxdd: `−${Math.abs(r.maxdd)}%`, rolling10ySharpe: r.rolling10ySharpe.toFixed(2),
+  y2022: `−${Math.abs(r.y2022)}%`, best: !!r.best,
+}));
 const wanStr = (v: number) => `${Math.round(v / 10000).toLocaleString('en-US')} 萬`;
 const fire = d.fire.map((r) => [r.strategy, wanStr(r.annualSpend), `${Math.round(r.pBelow20m * 100)}%`, `−${Math.abs(r.worstDd)}%`, wanStr(r.median20yReal), r.taxMedian === 0 ? '0' : wanStr(r.taxMedian)]);
+const vtFireRange = d.fire.filter((r) => r.strategy.startsWith('VT')).map((r) => Math.round(r.pBelow20m * 100));
 const f = (v: number) => `${v < 0 ? '−' : v > 0 ? '+' : ''}${Math.abs(v)}%`;
 const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
 ---
@@ -53,10 +61,10 @@ const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
 
   <section id="tldr">
     <div class="grid grid-4">
-      <Stat value="0.88" label="U2 的 Sharpe" note="VT 買進持有 0.51" tone="good" />
-      <Stat value="−14%" label="U2 最大回撤" note="S&P 買進持有 −56%" tone="good" />
-      <Stat value="8.1%" label="U2 2008 年後年化" note="S&P 買進持有 10.4%" />
-      <Stat value="0%" label="3000 萬起跌破 2000 萬的機率" note="VT 買進持有 54–81%" tone="good" />
+      <Stat value={u2.full.sharpe.toFixed(2)} label="U2 的 Sharpe" note={`VT 買進持有 ${vtPick.full.sharpe.toFixed(2)}`} tone="good" />
+      <Stat value={fs(u2.full.maxdd)} label="U2 最大回撤" note={`S&P 買進持有 ${fs(spxPick.full.maxdd)}`} tone="good" />
+      <Stat value={`${u2.oos.cagr.toFixed(1)}%`} label="U2 2008 年後年化" note={`S&P 買進持有 ${spxPick.oos.cagr.toFixed(1)}%`} />
+      <Stat value="0%" label="3000 萬起跌破 2000 萬的機率" note={`VT 買進持有 ${Math.min(...vtFireRange)}–${Math.max(...vtFireRange)}%（第一輪）`} tone="good" />
     </div>
     <div class="card tldr" style="margin-top:1rem">
       <h3 style="margin-top:0">結論先講</h3>
@@ -118,14 +126,14 @@ const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>策略</th><th class="num">年化</th><th class="num">Sharpe</th><th class="num">最大回撤</th><th class="num">2008</th><th class="num">2022</th><th class="num">最差 10 年年化</th><th>2008+ 年化 / Sharpe / 回撤</th></tr>
+          <tr><th>策略</th><th class="num">年化</th><th class="num">Sharpe</th><th class="num">最大回撤</th><th class="num">2008</th><th class="num">2022</th><th class="num">最差 10 年年化</th><th class="num">2008+ 年化 / Sharpe / 回撤</th></tr>
         </thead>
         <tbody>
           {glob.map((r) => (
-            <tr class:list={{ best: r.length > 8 }}>
-              <td>{r[0]}</td><td class="num">{r[1].toFixed(1)}%</td><td class="num">{r[2].toFixed(2)}</td><td class="num neg">{fs(r[3])}</td>
-              <td class:list={['num', r[4] < 0 ? 'neg' : 'pos']}>{f(r[4])}</td><td class:list={['num', r[5] < 0 ? 'neg' : 'pos']}>{f(r[5])}</td>
-              <td class="num">{r[6] < 0 ? '−' : ''}{Math.abs(r[6]).toFixed(1)}%</td><td>{r[7]}</td>
+            <tr class:list={{ best: r.best }}>
+              <td>{r.strategy}</td><td class="num">{r.cagr.toFixed(1)}%</td><td class="num">{r.sharpe.toFixed(2)}</td><td class="num neg">{fs(r.maxdd)}</td>
+              <td class:list={['num', r.y2008 < 0 ? 'neg' : 'pos']}>{f(r.y2008)}</td><td class:list={['num', r.y2022 < 0 ? 'neg' : 'pos']}>{f(r.y2022)}</td>
+              <td class="num">{r.worst10y < 0 ? '−' : ''}{Math.abs(r.worst10y).toFixed(1)}%</td><td class="num">{r.oos}</td>
             </tr>
           ))}
         </tbody>
@@ -139,9 +147,9 @@ const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
     <h3>在 VT 上不採用的做法</h3>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>做法</th><th class="num">全期 Sharpe</th><th>2008+ 年化 / Sharpe</th><th>結論</th></tr></thead>
+        <thead><tr><th>做法</th><th class="num">全期 Sharpe</th><th class="num">2008+ 年化 / Sharpe</th><th class="text">結論</th></tr></thead>
         <tbody>
-          {d.rejectedVt.map((r) => (<tr><td>{r.variant}</td><td class="num">{r.sharpe.toFixed(2)}</td><td>{r.oos}</td><td>{r.verdict}</td></tr>))}
+          {d.rejectedVt.map((r) => (<tr><td>{r.variant}</td><td class="num">{r.sharpe.toFixed(2)}</td><td class="num">{r.oos}</td><td class="text">{r.verdict}</td></tr>))}
         </tbody>
       </table>
     </div>
@@ -156,14 +164,14 @@ const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>策略</th><th class="num">年化</th><th class="num">Sharpe</th><th class="num">最大回撤</th><th class="num">2008</th><th class="num">2022</th><th class="num">最差 10 年年化</th><th>2008+ 年化 / Sharpe / 回撤</th></tr>
+          <tr><th>策略</th><th class="num">年化</th><th class="num">Sharpe</th><th class="num">最大回撤</th><th class="num">2008</th><th class="num">2022</th><th class="num">最差 10 年年化</th><th class="num">2008+ 年化 / Sharpe / 回撤</th></tr>
         </thead>
         <tbody>
           {us.map((r) => (
-            <tr class:list={{ best: r.length > 8 }}>
-              <td>{r[0]}</td><td class="num">{r[1].toFixed(1)}%</td><td class="num">{r[2].toFixed(2)}</td><td class="num neg">{fs(r[3])}</td>
-              <td class:list={['num', r[4] < 0 ? 'neg' : 'pos']}>{f(r[4])}</td><td class:list={['num', r[5] < 0 ? 'neg' : 'pos']}>{f(r[5])}</td>
-              <td class="num">{r[6] < 0 ? '−' : ''}{Math.abs(r[6]).toFixed(1)}%</td><td>{r[7]}</td>
+            <tr class:list={{ best: r.best }}>
+              <td>{r.strategy}</td><td class="num">{r.cagr.toFixed(1)}%</td><td class="num">{r.sharpe.toFixed(2)}</td><td class="num neg">{fs(r.maxdd)}</td>
+              <td class:list={['num', r.y2008 < 0 ? 'neg' : 'pos']}>{f(r.y2008)}</td><td class:list={['num', r.y2022 < 0 ? 'neg' : 'pos']}>{f(r.y2022)}</td>
+              <td class="num">{r.worst10y < 0 ? '−' : ''}{Math.abs(r.worst10y).toFixed(1)}%</td><td class="num">{r.oos}</td>
             </tr>
           ))}
         </tbody>
@@ -181,15 +189,15 @@ const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
   <section id="fire">
     <h2>放進 FIRE 模擬</h2>
     <p>
-      用另一個日度模擬器（護欄、3 年現金帳篷、台灣最低稅負制、成本基礎追蹤）測試：起始 3000 萬，年開銷 50 萬或 100 萬（隨通膨調整），
-      20 年，1990–2006 共 204 個月度起點。更完整的退休配置研究在 <a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/fire/#allocation`}>FIRE 文章</a>。
+      用第一輪日度模擬器（護欄、3 年現金帳篷、台灣最低稅負制、成本基礎追蹤）測試：起始 3000 萬，年開銷 50 萬或 100 萬（隨通膨調整），
+      20 年，1990–2006 共 204 個月度起點。更完整的第二輪退休配置研究（1993–2006 共 168 個起點，VT 跌破 2/3 為 65–83%）見 <a href={`${base}/fire/#allocation`}>FIRE 文章</a>。
     </p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>策略</th><th>年開銷</th><th class="num">曾跌破 2000 萬（實質）</th><th class="num">最差回撤</th><th class="num">20 年實質中位</th><th class="num">累計稅中位</th></tr></thead>
+        <thead><tr><th>策略</th><th class="num">年開銷</th><th class="num">曾跌破 2000 萬（實質）</th><th class="num">最差回撤</th><th class="num">20 年實質中位</th><th class="num">累計稅中位</th></tr></thead>
         <tbody>
           {fire.map((r) => (
-            <tr><td>{r[0]}</td><td>{r[1]}</td><td class:list={['num', r[2] === '0%' ? 'pos' : 'neg']}>{r[2]}</td><td class="num neg">{r[3]}</td><td class="num">{r[4]}</td><td class="num">{r[5]}</td></tr>
+            <tr><td>{r[0]}</td><td class="num">{r[1]}</td><td class:list={['num', r[2] === '0%' ? 'pos' : 'neg']}>{r[2]}</td><td class="num neg">{r[3]}</td><td class="num">{r[4]}</td><td class="num">{r[5]}</td></tr>
           ))}
         </tbody>
       </table>
@@ -208,9 +216,9 @@ const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
     </p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>調整</th><th class="num">Sharpe（D = 0.64）</th><th class="num">年化（D = 21.4%）</th><th>結論</th></tr></thead>
+        <thead><tr><th>調整</th><th class="num">Sharpe（D = {dProd.sharpe.toFixed(2)}）</th><th class="num">年化（D = {dProd.cagr.toFixed(1)}%）</th><th class="text">結論</th></tr></thead>
         <tbody>
-          {tweaks.map((r) => (<tr><td>{r[0]}</td><td class="num">{r[1]}</td><td class="num">{r[2]}</td><td>{r[3]}</td></tr>))}
+          {tweaks.map((r) => (<tr><td>{r[0]}</td><td class="num">{r[1]}</td><td class="num">{r[2]}</td><td class="text">{r[3]}</td></tr>))}
         </tbody>
       </table>
     </div>
@@ -225,14 +233,14 @@ const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
         <thead><tr><th>做法（1990–2026）</th><th class="num">年化</th><th class="num">Sharpe</th><th class="num">最大回撤</th><th class="num">10 年平均 Sharpe</th><th class="num">2022</th></tr></thead>
         <tbody>
           {sleeve.map((r) => (
-            <tr class:list={{ best: r.length > 6 }}><td>{r[0]}</td><td class="num">{r[1]}</td><td class="num">{r[2]}</td><td class="num neg">{r[3]}</td><td class="num">{r[4]}</td><td class="num neg">{r[5]}</td></tr>
+            <tr class:list={{ best: r.best }}><td>{r.variant}</td><td class="num">{r.cagr}</td><td class="num">{r.sharpe}</td><td class="num neg">{r.maxdd}</td><td class="num">{r.rolling10ySharpe}</td><td class="num neg">{r.y2022}</td></tr>
           ))}
         </tbody>
       </table>
     </div>
     <ul>
       <li><strong>為什麼有用</strong>：D 持有 TQQQ 時，跟長天期美債的日相關係數約 −0.05，加一塊美債幾乎不增加風險。D 出場時（約 30% 的日子，多半是熊市），美債歷史上的報酬遠高於現金。</li>
-      <li><strong>動能閘是關鍵</strong>：沒有動能閘，2022 年股債齊跌，D 從 −34% 變成 −51%；有動能閘只跌 23%，其他年份幾乎沒有成本。</li>
+      <li><strong>動能閘是關鍵</strong>：沒有動能閘，2022 年股債齊跌，D 從 −34% 變成 −51%；出場美債加上動能閘縮到 −29%，再配置 20% 2× 動能閘美債更降到 −23%，其他年份幾乎沒有成本。</li>
       <li><strong>黃金</strong>（只有 2005 年後的資料）看起來不錯，但只有 21 年、沒有 1990 年代的測試，需要更早的金價資料才能相信。</li>
       <li><strong>幅度有限</strong>：Sharpe 只提高 0.06（滾動 0.08）。而且 1990–2020 是 30 年的債券牛市，未來的效果應該看 2008 年後較小的數字。</li>
     </ul>
