@@ -7,6 +7,7 @@ Static site built with [Astro](https://astro.build) + [Chart.js](https://www.cha
 | Home | `/` | — |
 | Trade Bot strategy | `/trade-bot/` | [`jerry0815/trade_bot`](https://github.com/jerry0815/trade_bot) docs |
 | Research: why SMA | `/trade-bot/research/` | trade_bot research docs & out-of-sample validation |
+| Trend strategy in 3 scenarios | `/trade-bot/scenarios/` | trade_bot README, QQQ 1x & low-risk docs |
 | FIRE plan study | `/fire/` | [`jerry0815/fire_plan_simulation`](https://github.com/jerry0815/fire_plan_simulation) `run_wr_analysis.py` output |
 
 ## Develop

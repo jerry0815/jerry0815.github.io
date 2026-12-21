@@ -1,0 +1,261 @@
+---
+import Base from '../../layouts/Base.astro';
+import Chart from '../../components/Chart.astro';
+import Stat from '../../components/Stat.astro';
+import TradeBotTabs from '../../components/TradeBotTabs.astro';
+
+import tb from '../../data/tradebot.json';
+import lr from '../../data/lowrisk.json';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+// TQQQ (3×): README headline, 26-year rolling windows (src/data/tradebot.json).
+const [tqqqD, , tqqqBh] = tb.headline.rows;
+
+// QQQ (1×): trade_bot docs/qqq-1x-comparison-2026-08-06.md (backtest/qqq_strategy_sweep.py),
+// 26-year rolling windows (172), ^NDX scaled to QQQ's 0.20% expense ratio, pre-tax.
+// Not in the exported data yet, so the numbers are kept here.
+const qqq = {
+  dual: { avg: 14.69, worst: 8.89, dd: -35.77, trades: 9 },
+  dualStop: { avg: 12.89, worst: 8.05, dd: -24.94, trades: 18 },
+  bh: { avg: 11.65, worst: 6.12, dd: -82.99, trades: 1 },
+};
+
+// VT (1×): low-risk screen (src/data/lowrisk.json), single path 1992–2026, 2008+ = real VT.
+const pick = (k: string) => lr.picks.find((p) => p.key === k)!;
+const g2 = pick('G2');
+const vt = pick('VT');
+
+const p1 = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
+const p0 = (v: number) => `${v < 0 ? '−' : ''}${Math.round(Math.abs(v))}%`;
+
+const scenarios = ['高收益：TQQQ 3×', '穩定累積：QQQ 1×', '保守：VT 1×'];
+const retStrategy = [tqqqD.avg, qqq.dual.avg, g2.full.cagr];
+const retBh = [tqqqBh.avg, qqq.bh.avg, vt.full.cagr];
+const ddStrategy = [tqqqD.dd, qqq.dual.dd, g2.full.maxdd];
+const ddBh = [tqqqBh.dd, qqq.bh.dd, vt.full.maxdd];
+---
+<Base title="同一套趨勢策略，三種情境都勝過單純持有" description="把趨勢追蹤用在 TQQQ、QQQ、VT 三種資產上：每年交易不到一次，報酬或風險調整後報酬都勝過買進持有，回撤大幅縮小。">
+  <TradeBotTabs />
+  <header class="page-header">
+    <span class="tag">Trade Bot · 情境比較</span>
+    <h1>同一套趨勢策略，三種情境都勝過單純持有</h1>
+    <p class="lead">
+      趨勢追蹤的規則很簡單：<strong>價格明顯站上 200 日均線就持有，明顯跌破就離場</strong>。
+      它不需要每天盯盤，平均每年只交易不到一次。這篇把同一套想法放在三種不同目標的投資人身上：
+      追求高收益的 <strong>TQQQ</strong>、穩定累積的 <strong>1 倍 QQQ</strong>，以及保守派的 <strong>VT</strong>。
+      三種情境下，趨勢策略都比單純買進持有更好。
+    </p>
+    <ul class="toc">
+      <li><a href="#rule">規則</a></li>
+      <li><a href="#overview">三種情境一覽</a></li>
+      <li><a href="#tqqq">高收益：TQQQ</a></li>
+      <li><a href="#qqq">穩定累積：QQQ</a></li>
+      <li><a href="#vt">保守：VT</a></li>
+      <li><a href="#why">為什麼有效</a></li>
+      <li><a href="#choose">怎麼選</a></li>
+      <li><a href="#caveats">限制</a></li>
+    </ul>
+  </header>
+
+  <section id="rule">
+    <h2>規則：一條均線，加一點緩衝</h2>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3 style="margin-top:0">進場</h3>
+        <p class="small">收盤價 &gt; 200 日均線 + 2.5 × ATR（平均真實波幅）。</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">出場</h3>
+        <p class="small">收盤價 &lt; 200 日均線 − 2.5 × ATR。出場時持有現金或美債。</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">中間</h3>
+        <p class="small">介於兩者之間就<strong>什麼都不做</strong>，維持原本的部位。</p>
+      </div>
+    </div>
+    <p>
+      ATR 緩衝在市場波動大時自動放寬，平靜時收窄，所以小幅震盪不會觸發交易。
+      結果是：<strong>大約 70% 的時間在市場裡，每年進場不到一次</strong>。
+      美股的版本再加一張確認票：NASDAQ-100 和 S&amp;P 500 兩個指數的訊號一致才切換。詳細機制見 <a href={`${base}/trade-bot/`}>策略簡介</a>。
+    </p>
+  </section>
+
+  <section id="overview">
+    <h2>三種情境一覽</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>情境</th><th>趨勢策略</th><th class="num">年化</th><th class="num">買進持有年化</th><th class="num">最差回撤</th><th class="num">買進持有回撤</th><th class="num">交易頻率</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>高收益</strong><div class="muted small">TQQQ 3×</div></td>
+            <td class="small">雙訊號 + S&amp;P 8% 停損</td>
+            <td class="num pos">{p1(tqqqD.avg)}</td><td class="num">{p1(tqqqBh.avg)}</td>
+            <td class="num neg">{p0(tqqqD.dd)}</td><td class="num neg">{p0(tqqqBh.dd)}</td>
+            <td class="num">26 年約 {tqqqD.trades} 次</td>
+          </tr>
+          <tr>
+            <td><strong>穩定累積</strong><div class="muted small">QQQ 1×</div></td>
+            <td class="small">雙訊號</td>
+            <td class="num pos">{p1(qqq.dual.avg)}</td><td class="num">{p1(qqq.bh.avg)}</td>
+            <td class="num neg">{p0(qqq.dual.dd)}</td><td class="num neg">{p0(qqq.bh.dd)}</td>
+            <td class="num">26 年約 {qqq.dual.trades} 次</td>
+          </tr>
+          <tr>
+            <td><strong>保守</strong><div class="muted small">VT 1×</div></td>
+            <td class="small">VT 自身均線帶，出場放動能閘美債</td>
+            <td class="num pos">{p1(g2.full.cagr)}</td><td class="num">{p1(vt.full.cagr)}</td>
+            <td class="num neg">{p0(g2.full.maxdd)}</td><td class="num neg">{p0(vt.full.maxdd)}</td>
+            <td class="num">每年約 0.9 次</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">
+      TQQQ 與 QQQ：26 年滾動視窗（172 個，1986–2000 逐月起始）的平均年化與最差回撤，隔日開盤成交，稅前。
+      VT：1992–2026 單一路徑，已扣非美國人 30% 股息預扣稅。兩種方法不同，請橫向比較「策略 vs 買進持有」，不要跨列比較。
+    </p>
+    <div class="grid grid-2">
+      <Chart
+        title="年化報酬：趨勢策略 vs 買進持有"
+        height={260}
+        spec={{ type: 'bar', format: 'pct1', labels: scenarios,
+          datasets: [
+            { label: '趨勢策略', data: retStrategy, color: 'series-1' },
+            { label: '買進持有', data: retBh, color: 'series-2' },
+          ] }}
+      />
+      <Chart
+        title="最差回撤：趨勢策略 vs 買進持有"
+        subtitle="越接近 0 越好"
+        height={260}
+        spec={{ type: 'bar', format: 'pct1', yMax: 0, labels: scenarios,
+          datasets: [
+            { label: '趨勢策略', data: ddStrategy, color: 'series-1' },
+            { label: '買進持有', data: ddBh, color: 'series-2' },
+          ] }}
+      />
+    </div>
+  </section>
+
+  <section id="tqqq">
+    <h2>情境一 高收益：TQQQ（3 倍槓桿）</h2>
+    <div class="grid grid-4">
+      <Stat value={p1(tqqqD.avg)} label="趨勢策略平均年化" note={`買進持有 ${p1(tqqqBh.avg)}`} tone="good" />
+      <Stat value={p0(tqqqD.dd)} label="最差回撤" note={`買進持有 ${p0(tqqqBh.dd)}`} />
+      <Stat value={`~${tqqqD.trades}`} label="26 年交易次數" note="平均每年不到 1 次" />
+      <Stat value={`${tb.headline.singlePath.sharpe}`} label="Sharpe（1990–2026 單一路徑）" note={`年化約 ${tb.headline.singlePath.cagr}%`} />
+    </div>
+    <p>
+      <strong>這是趨勢策略差距最大的情境。</strong>3 倍槓桿 ETF 在大熊市裡幾乎會歸零：網路泡沫跌 −99.95%、2008 年跌 −95%，
+      就算之後指數漲回來，槓桿 ETF 也回不來。買進持有 26 年的平均年化只有 {p1(tqqqBh.avg)}。
+    </p>
+    <p>
+      趨勢策略在這些熊市的前段就離場，把 TQQQ 變成年化約 25% 的複利工具。代價是最差回撤仍有約 −65%，
+      這是 3 倍槓桿本身的下限，不是訊號能解決的。
+    </p>
+    <div class="callout">
+      <strong>適合</strong>：投資期長、還在累積階段、能承受資產腰斬再腰斬的人。
+      應稅帳戶可以拿掉停損（年化 {p1(tb.headline.rows[1].avg)}，但最差回撤 {p0(tb.headline.rows[1].dd)}），因為停損多出來的交易在稅後不划算。
+    </div>
+  </section>
+
+  <section id="qqq">
+    <h2>情境二 穩定累積：QQQ（不加槓桿）</h2>
+    <div class="grid grid-4">
+      <Stat value={p1(qqq.dual.avg)} label="趨勢策略平均年化" note={`買進持有 ${p1(qqq.bh.avg)}`} tone="good" />
+      <Stat value={p0(qqq.dual.dd)} label="最差回撤" note={`買進持有 ${p0(qqq.bh.dd)}`} tone="good" />
+      <Stat value={p1(qqq.dual.worst)} label="最差 26 年視窗年化" note={`買進持有 ${p1(qqq.bh.worst)}`} />
+      <Stat value={`~${qqq.dual.trades}`} label="26 年交易次數" note="約 3 年一次" />
+    </div>
+    <p>
+      不加槓桿時，趨勢策略<strong>報酬與風險同時勝出</strong>：每年多約 3pp，最差回撤從 −83% 縮到 −36%，
+      連最差的那個 26 年視窗也比買進持有好。26 年只交易約 9 次，是三種情境中操作最少的。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>做法（QQQ 1×）</th><th class="num">平均年化</th><th class="num">最差視窗年化</th><th class="num">最差回撤</th><th class="num">26 年交易數</th></tr></thead>
+        <tbody>
+          <tr class="best"><td>雙訊號一致</td><td class="num">{p1(qqq.dual.avg)}</td><td class="num">{p1(qqq.dual.worst)}</td><td class="num neg">{p1(qqq.dual.dd)}</td><td class="num">{qqq.dual.trades}</td></tr>
+          <tr><td>雙訊號 + S&amp;P 8% / 60 日停損</td><td class="num">{p1(qqq.dualStop.avg)}</td><td class="num">{p1(qqq.dualStop.worst)}</td><td class="num neg">{p1(qqq.dualStop.dd)}</td><td class="num">{qqq.dualStop.trades}</td></tr>
+          <tr><td class="muted">買進持有</td><td class="num">{p1(qqq.bh.avg)}</td><td class="num">{p1(qqq.bh.worst)}</td><td class="num neg">{p1(qqq.bh.dd)}</td><td class="num">{qqq.bh.trades}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <strong>適合</strong>：想長期定期累積、不想用槓桿，但也不想再經歷一次網路泡沫 −83% 的人。
+      想要更淺的回撤可以加上停損（−25%），每年少約 2pp、交易次數加倍。
+    </div>
+  </section>
+
+  <section id="vt">
+    <h2>情境三 保守：VT（全球股市）</h2>
+    <div class="grid grid-4">
+      <Stat value={g2.full.sharpe.toFixed(2)} label="趨勢策略 Sharpe" note={`買進持有 ${vt.full.sharpe.toFixed(2)}`} tone="good" />
+      <Stat value={p0(g2.full.maxdd)} label="最大回撤" note={`買進持有 ${p0(vt.full.maxdd)}`} tone="good" />
+      <Stat value={p1(g2.full.cagr)} label="年化（1992–2026）" note={`買進持有 ${p1(vt.full.cagr)}`} />
+      <Stat value={p1(g2.oos.cagr)} label="2008 年後年化" note={`買進持有 ${p1(vt.oos.cagr)}`} />
+    </div>
+    <p>
+      保守派的目標不是多賺，而是<strong>拿差不多的報酬、少受很多苦</strong>。用 VT 自己的 200 日均線帶判斷，
+      出場時持有中期美債（只在美債 126 日動能為正時持有，否則放現金）：
+    </p>
+    <ul>
+      <li><strong>回撤只剩約三分之一</strong>：最大回撤 {p0(g2.full.maxdd)}，VT 買進持有是 {p0(vt.full.maxdd)}。2008 年反而小賺，2022 年只跌約 3%。</li>
+      <li><strong>報酬差不多</strong>：全期年化 {p1(g2.full.cagr)} vs {p1(vt.full.cagr)}；2008 年後（真實 VT、沒有拿來調參數）是 {p1(g2.oos.cagr)} vs {p1(vt.oos.cagr)}，幾乎打平。</li>
+      <li><strong>風險調整後明顯勝出</strong>：Sharpe {g2.full.sharpe.toFixed(2)} vs {vt.full.sharpe.toFixed(2)}，2008 年後 {g2.oos.sharpe.toFixed(2)} vs {vt.oos.sharpe.toFixed(2)}。</li>
+    </ul>
+    <div class="callout">
+      <strong>適合</strong>：已經接近或達到 FIRE、要靠這筆錢生活的人。在 FIRE 模擬中（3000 萬起、20 年），
+      這個版本從未跌破 2000 萬，VT 買進持有則有 54–81% 的起點會跌破。注意：<strong>1 倍 VT 不要加停損</strong>，
+      停損只會把正常回檔賣掉。完整研究見 <a href={`${base}/trade-bot/low-risk/`}>低風險版本</a>。
+    </div>
+  </section>
+
+  <section id="why">
+    <h2>為什麼操作這麼少還能勝出？</h2>
+    <ol>
+      <li><strong>大部分的長期虧損集中在少數幾段大熊市</strong>（2000–02、2008、2022）。趨勢策略不預測頂部，只是在熊市確立後離場，避開中後段最深的跌幅。</li>
+      <li><strong>回撤越小，複利越不受傷</strong>。跌 50% 要漲 100% 才回本；跌 17% 只要漲 20%。槓桿越高，這個效果越大，所以 TQQQ 的差距最懸殊。</li>
+      <li><strong>ATR 緩衝讓它不被小震盪洗出場</strong>。只有明顯的趨勢改變才會交易，所以每年不到一次，交易成本和稅都很低。</li>
+    </ol>
+  </section>
+
+  <section id="choose">
+    <h2>怎麼選</h2>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3 style="margin-top:0">高收益：TQQQ</h3>
+        <p class="small">年化約 25%，最差 −65%。適合年輕、投資期長、心臟大顆。</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">穩定累積：QQQ</h3>
+        <p class="small">年化約 15%，最差 −36%。適合長期定期投入、不想用槓桿。</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">保守：VT</h3>
+        <p class="small">年化約 9%，最差 −17%。適合退休或接近退休、重視穩定。</p>
+      </div>
+    </div>
+    <p>三個版本可以混用，例如累積期放 TQQQ 或 QQQ，達到目標後逐步轉到 VT 版本。</p>
+  </section>
+
+  <section id="caveats">
+    <h2>限制</h2>
+    <ul class="muted">
+      <li><strong>強勢牛市會落後</strong>：約 30% 的時間不在市場，V 型反彈時進場較晚。2008 年後，VT 版本與買進持有幾乎打平，優勢主要在回撤。</li>
+      <li><strong>熊市樣本很少</strong>：優勢大多來自避開 2000–02 和 2008。實際規劃請抓比回測更深的回撤。</li>
+      <li><strong>躲不掉單日崩盤</strong>：趨勢濾網要等收盤確認，跳空大跌時一樣會受傷。</li>
+      <li><strong>參數是在歷史資料上選的</strong>：TQQQ / QQQ 的訊號在 1990–2026 的 NDX 上調整過，有選擇偏差。</li>
+      <li>回測稅前（VT 已扣股息預扣稅）、未計手續費與滑價。滾動視窗彼此大量重疊，不是獨立樣本。</li>
+    </ul>
+    <p class="muted">
+      資料來源：trade_bot repo 的 <code>README.md</code>、<code>docs/qqq-1x-comparison-2026-08-06.md</code>、
+      <code>docs/low-risk-sharpe-research-2026-12.md</code>。
+    </p>
+  </section>
+
+  <p class="disclaimer">本頁為個人研究紀錄，不構成投資建議。槓桿 ETF 波動極大，請自行評估風險。</p>
+</Base>
