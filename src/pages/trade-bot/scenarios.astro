@@ -12,10 +12,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // TQQQ (3×): README headline, 26-year rolling windows (src/data/tradebot.json).
 const [tqqqD, , tqqqBh] = tb.headline.rows;
 
-// QQQ (1×): trade_bot docs/qqq-1x-comparison-2026-08-06.md (backtest/qqq_strategy_sweep.py),
-// 26-year rolling windows (172), ^NDX scaled to QQQ's 0.20% expense ratio, pre-tax.
-// Not in the exported data yet, so the numbers are kept here.
-const qqq = {
+// QQQ (1×): exported from trade_bot docs/strategies/qqq-1x.md (Table 7) into tradebot.json.
+const qqq = (tb as any).qqq1x ?? {
   dual: { avg: 14.69, worst: 8.89, dd: -35.77, trades: 9 },
   dualStop: { avg: 12.89, worst: 8.05, dd: -24.94, trades: 18 },
   bh: { avg: 11.65, worst: 6.12, dd: -82.99, trades: 1 },
@@ -77,7 +75,7 @@ const ddBh = [tqqqBh.dd, qqq.bh.dd, vt.full.maxdd];
     <p>
       ATR 緩衝在市場波動大時自動放寬，平靜時收窄，所以小幅震盪不會觸發交易。
       結果是：<strong>大約 70% 的時間在市場裡，每年進場不到一次</strong>。
-      美股的版本再加一張確認票：NASDAQ-100 和 S&amp;P 500 兩個指數的訊號一致才切換。詳細機制見 <a href={`${base}/trade-bot/`}>策略簡介</a>。
+      美股的版本再加一張確認票：NASDAQ-100 和 S&amp;P 500 兩個指數的訊號一致才切換（線上實盤另加上 A2 分批出場）。詳細機制見 <a href={`${base}/trade-bot/`}>策略簡介</a>。
     </p>
   </section>
 
@@ -86,26 +84,26 @@ const ddBh = [tqqqBh.dd, qqq.bh.dd, vt.full.maxdd];
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>情境</th><th>趨勢策略</th><th class="num">年化</th><th class="num">買進持有年化</th><th class="num">最差回撤</th><th class="num">買進持有回撤</th><th class="num">交易頻率</th></tr>
+          <tr><th>情境</th><th class="text">趨勢策略</th><th class="num">年化</th><th class="num">買進持有年化</th><th class="num">最差回撤</th><th class="num">買進持有回撤</th><th class="num">交易頻率</th></tr>
         </thead>
         <tbody>
           <tr>
             <td><strong>高收益</strong><div class="muted small">TQQQ 3×</div></td>
-            <td class="small">雙訊號 + S&amp;P 8% 停損</td>
+            <td class="text small">雙訊號 + S&amp;P 8% 停損</td>
             <td class="num pos">{p1(tqqqD.avg)}</td><td class="num">{p1(tqqqBh.avg)}</td>
             <td class="num neg">{p0(tqqqD.dd)}</td><td class="num neg">{p0(tqqqBh.dd)}</td>
             <td class="num">26 年約 {tqqqD.trades} 次</td>
           </tr>
           <tr>
             <td><strong>穩定累積</strong><div class="muted small">QQQ 1×</div></td>
-            <td class="small">雙訊號</td>
+            <td class="text small">雙訊號</td>
             <td class="num pos">{p1(qqq.dual.avg)}</td><td class="num">{p1(qqq.bh.avg)}</td>
             <td class="num neg">{p0(qqq.dual.dd)}</td><td class="num neg">{p0(qqq.bh.dd)}</td>
             <td class="num">26 年約 {qqq.dual.trades} 次</td>
           </tr>
           <tr>
             <td><strong>保守</strong><div class="muted small">VT 1×</div></td>
-            <td class="small">VT 自身均線帶，出場放動能閘美債</td>
+            <td class="text small">VT 自身均線帶，出場放動能閘美債</td>
             <td class="num pos">{p1(g2.full.cagr)}</td><td class="num">{p1(vt.full.cagr)}</td>
             <td class="num neg">{p0(g2.full.maxdd)}</td><td class="num neg">{p0(vt.full.maxdd)}</td>
             <td class="num">每年約 0.9 次</td>
@@ -153,12 +151,12 @@ const ddBh = [tqqqBh.dd, qqq.bh.dd, vt.full.maxdd];
       就算之後指數漲回來，槓桿 ETF 也回不來。買進持有 26 年的平均年化只有 {p1(tqqqBh.avg)}。
     </p>
     <p>
-      趨勢策略在這些熊市的前段就離場，把 TQQQ 變成年化約 25% 的複利工具。代價是最差回撤仍有約 −65%，
+      趨勢策略在這些熊市的前段就離場，把 TQQQ 變成年化約 {Math.round(tqqqD.avg)}% 的複利工具。代價是最差回撤仍有約 {p0(tqqqD.dd)}，
       這是 3 倍槓桿本身的下限，不是訊號能解決的。
     </p>
     <div class="callout">
       <strong>適合</strong>：投資期長、還在累積階段、能承受資產腰斬再腰斬的人。
-      應稅帳戶可以拿掉停損（年化 {p1(tb.headline.rows[1].avg)}，但最差回撤 {p0(tb.headline.rows[1].dd)}），因為停損多出來的交易在稅後不划算。
+      應稅帳戶可以拿掉停損（年化 {p1(tb.headline.rows[1].avg)}，但最差回撤 {p0(tb.headline.rows[1].dd)}），因為停損多出來的交易在美國稅制下不划算。
     </div>
   </section>
 
@@ -171,8 +169,8 @@ const ddBh = [tqqqBh.dd, qqq.bh.dd, vt.full.maxdd];
       <Stat value={`~${qqq.dual.trades}`} label="26 年交易次數" note="約 3 年一次" />
     </div>
     <p>
-      不加槓桿時，趨勢策略<strong>報酬與風險同時勝出</strong>：每年多約 3pp，最差回撤從 −83% 縮到 −36%，
-      連最差的那個 26 年視窗也比買進持有好。26 年只交易約 9 次，是三種情境中操作最少的。
+      不加槓桿時，趨勢策略<strong>報酬與風險同時勝出</strong>：每年多約 {(qqq.dual.avg - qqq.bh.avg).toFixed(1)}pp，最差回撤從 {p0(qqq.bh.dd)} 縮到 {p0(qqq.dual.dd)}，
+      連最差的那個 26 年視窗也比買進持有好。26 年只交易約 {qqq.dual.trades} 次，是三種情境中操作最少的。
     </p>
     <div class="table-wrap">
       <table>
@@ -185,8 +183,8 @@ const ddBh = [tqqqBh.dd, qqq.bh.dd, vt.full.maxdd];
       </table>
     </div>
     <div class="callout">
-      <strong>適合</strong>：想長期定期累積、不想用槓桿，但也不想再經歷一次網路泡沫 −83% 的人。
-      想要更淺的回撤可以加上停損（−25%），每年少約 2pp、交易次數加倍。
+      <strong>適合</strong>：想長期定期累積、不想用槓桿，但也不想再經歷一次網路泡沫 {p0(qqq.bh.dd)} 的人。
+      想要更淺的回撤可以加上停損（{p0(qqq.dualStop.dd)}），每年少約 {(qqq.dual.avg - qqq.dualStop.avg).toFixed(1)}pp、交易次數加倍。
     </div>
   </section>
 
@@ -209,7 +207,7 @@ const ddBh = [tqqqBh.dd, qqq.bh.dd, vt.full.maxdd];
     </ul>
     <div class="callout">
       <strong>適合</strong>：已經接近或達到 FIRE、要靠這筆錢生活的人。在 FIRE 模擬中（3000 萬起、20 年），
-      這個版本從未跌破 2000 萬，VT 買進持有則有 54–81% 的起點會跌破。注意：<strong>1 倍 VT 不要加停損</strong>，
+      這個版本從未跌破 2000 萬，VT 買進持有則有 54–81%（第一輪 1990–2006 起點；<a href={`${base}/fire/#allocation`}>第二輪日度引擎</a> 1993–2006 起點為 65–83%）會跌破。注意：<strong>1 倍 VT 不要加停損</strong>，
       停損只會把正常回檔賣掉。完整研究見 <a href={`${base}/trade-bot/low-risk/`}>低風險版本</a>。
     </div>
   </section>
@@ -228,15 +226,15 @@ const ddBh = [tqqqBh.dd, qqq.bh.dd, vt.full.maxdd];
     <div class="grid grid-3">
       <div class="card">
         <h3 style="margin-top:0">高收益：TQQQ</h3>
-        <p class="small">年化約 25%，最差 −65%。適合年輕、投資期長、心臟大顆。</p>
+        <p class="small">年化約 {Math.round(tqqqD.avg)}%，最差 {p0(tqqqD.dd)}。適合年輕、投資期長、心臟大顆。</p>
       </div>
       <div class="card">
         <h3 style="margin-top:0">穩定累積：QQQ</h3>
-        <p class="small">年化約 15%，最差 −36%。適合長期定期投入、不想用槓桿。</p>
+        <p class="small">年化約 {Math.round(qqq.dual.avg)}%，最差 {p0(qqq.dual.dd)}。適合長期定期投入、不想用槓桿。</p>
       </div>
       <div class="card">
         <h3 style="margin-top:0">保守：VT</h3>
-        <p class="small">年化約 9%，最差 −17%。適合退休或接近退休、重視穩定。</p>
+        <p class="small">年化約 {Math.round(g2.full.cagr)}%，最差 {p0(g2.full.maxdd)}。適合退休或接近退休、重視穩定。</p>
       </div>
     </div>
     <p>三個版本可以混用，例如累積期放 TQQQ 或 QQQ，達到目標後逐步轉到 VT 版本。</p>

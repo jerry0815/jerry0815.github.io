@@ -10,28 +10,16 @@
 // printed (and added to the GitHub job summary). --strict turns warnings into
 // a non-zero exit.
 import { existsSync, readdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SCHEMA_VERSION = 1;
-const DATASETS = {
+export const DATASETS = {
   tradebot: 'jerry0815/trade_bot',
   lowrisk: 'jerry0815/trade_bot',
   fire: 'jerry0815/fire_plan_simulation',
   fire_allocation: 'jerry0815/fire_plan_simulation',
 };
-
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const dataDir = join(root, 'src', 'data');
-const sourcesFile = join(dataDir, 'sources.json');
-
-const args = process.argv.slice(2);
-const strict = args.includes('--strict');
-const dirs = args.filter((a) => !a.startsWith('--'));
-
-const warnings = [];
-const updated = [];
-const warn = (msg) => { warnings.push(msg); console.warn(`warning: ${msg}`); };
 
 const kind = (v) => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v);
 
@@ -45,8 +33,8 @@ export function shapeMismatch(want, got, path = 'data') {
     if (want.length === 0) return null;
     if (got.length === 0) return `${path}: empty array`;
     // Elements may be optional-keyed (e.g. `best: true` only on some rows):
-    // compare each exported element against the snapshot element with the
-    // most keys in common, requiring only keys present in every snapshot row.
+    // compare each exported element against the intersection of keys present
+    // in every snapshot row (skipping keys that are null in any row).
     const proto = arrayProto(want);
     for (let i = 0; i < got.length; i++) {
       const m = shapeMismatch(proto, got[i], `${path}[${i}]`);
@@ -76,45 +64,86 @@ function loadJson(file) {
   return JSON.parse(readFileSync(file, 'utf8'));
 }
 
-const sources = existsSync(sourcesFile) ? loadJson(sourcesFile) : {};
+/** Canonical deep-equality serialization so formatting / trailing .0 diffs don't trigger false (changed). */
+function canonicalJson(v) {
+  if (v === null || typeof v !== 'object') return JSON.stringify(v);
+  if (Array.isArray(v)) return `[${v.map(canonicalJson).join(',')}]`;
+  return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonicalJson(v[k])}`).join(',')}}`;
+}
 
-for (const dir of dirs) {
-  if (!existsSync(dir)) { warn(`${dir}: export directory not found (exporter failed?)`); continue; }
-  const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
-  if (files.length === 0) warn(`${dir}: no exported files`);
-  for (const f of files) {
-    const file = join(dir, f);
-    let env;
-    try { env = loadJson(file); } catch (e) { warn(`${file}: invalid JSON (${e.message})`); continue; }
-    const name = env?.name;
-    if (env?.schema_version !== SCHEMA_VERSION) { warn(`${file}: schema_version ${env?.schema_version}, expected ${SCHEMA_VERSION}`); continue; }
-    if (!(name in DATASETS)) { warn(`${file}: unknown dataset "${name}"`); continue; }
-    if (f !== `${name}.json`) { warn(`${file}: file name does not match dataset "${name}"`); continue; }
-    if (env.source?.repo !== DATASETS[name]) { warn(`${name}: source.repo is "${env.source?.repo}", expected "${DATASETS[name]}"`); continue; }
-    if (kind(env.data) !== 'object') { warn(`${name}: data must be an object`); continue; }
-    const target = join(dataDir, `${name}.json`);
-    const snapshot = loadJson(target);
-    const mismatch = shapeMismatch(snapshot, env.data);
-    if (mismatch) { warn(`${name}: shape mismatch, keeping snapshot (${mismatch})`); continue; }
-    const next = `${JSON.stringify(env.data, null, 2)}\n`;
-    const changed = next !== readFileSync(target, 'utf8');
-    writeFileSync(target, next);
-    sources[name] = { repo: env.source.repo, commit: env.source.commit, generated_at: env.source.generated_at };
-    updated.push(`${name} ← ${env.source.repo}@${String(env.source.commit).slice(0, 7)}${changed ? ' (changed)' : ''}`);
-    console.log(`synced ${name} from ${env.source.repo}@${env.source.commit}${changed ? ' (changed)' : ' (unchanged)'}`);
+export function syncDirs(dirs, { dataDir, strict = false, expectAll = dirs.length > 0 } = {}) {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+  const targetDir = dataDir ?? join(root, 'src', 'data');
+  const sourcesFile = join(targetDir, 'sources.json');
+
+  const warnings = [];
+  const updated = [];
+  const syncedNames = new Set();
+  const warn = (msg) => { warnings.push(msg); console.warn(`warning: ${msg}`); };
+
+  const sources = existsSync(sourcesFile) ? loadJson(sourcesFile) : {};
+
+  for (const dir of dirs) {
+    if (!existsSync(dir)) { warn(`${dir}: export directory not found (exporter failed?)`); continue; }
+    const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
+    if (files.length === 0) warn(`${dir}: no exported files`);
+    for (const f of files) {
+      const file = join(dir, f);
+      let env;
+      try { env = loadJson(file); } catch (e) { warn(`${file}: invalid JSON (${e.message})`); continue; }
+      const name = env?.name;
+      if (env?.schema_version !== SCHEMA_VERSION) { warn(`${file}: schema_version ${env?.schema_version}, expected ${SCHEMA_VERSION}`); continue; }
+      if (!(name in DATASETS)) { warn(`${file}: unknown dataset "${name}"`); continue; }
+      if (f !== `${name}.json`) { warn(`${file}: file name does not match dataset "${name}"`); continue; }
+      if (env.source?.repo !== DATASETS[name]) { warn(`${name}: source.repo is "${env.source?.repo}", expected "${DATASETS[name]}"`); continue; }
+      if (typeof env.source?.commit !== 'string' || !env.source.commit.trim()) { warn(`${name}: missing source.commit`); continue; }
+      if (typeof env.source?.generated_at !== 'string' || !env.source.generated_at.trim()) { warn(`${name}: missing source.generated_at`); continue; }
+      if (kind(env.data) !== 'object') { warn(`${name}: data must be an object`); continue; }
+      const target = join(targetDir, `${name}.json`);
+      const snapshot = loadJson(target);
+      const mismatch = shapeMismatch(snapshot, env.data);
+      if (mismatch) { warn(`${name}: shape mismatch, keeping snapshot (${mismatch})`); continue; }
+      const changed = canonicalJson(snapshot) !== canonicalJson(env.data);
+      writeFileSync(target, `${JSON.stringify(env.data, null, 2)}\n`);
+      sources[name] = { repo: env.source.repo, commit: env.source.commit, generated_at: env.source.generated_at };
+      syncedNames.add(name);
+      const shaLabel = /^[0-9a-f]{7,40}$/i.test(env.source.commit) ? env.source.commit.slice(0, 7) : env.source.commit;
+      updated.push(`${name} ← ${env.source.repo}@${shaLabel}${changed ? ' (changed)' : ''}`);
+      console.log(`synced ${name} from ${env.source.repo}@${env.source.commit}${changed ? ' (changed)' : ' (unchanged)'}`);
+    }
+  }
+
+  if (expectAll) {
+    for (const name of Object.keys(DATASETS)) {
+      if (!syncedNames.has(name)) {
+        warn(`${name}: missing from export directories, keeping snapshot`);
+      }
+    }
+  }
+
+  writeFileSync(sourcesFile, `${JSON.stringify(sources, null, 2)}\n`);
+  return { updated, warnings, failed: strict && warnings.length > 0 };
+}
+
+function main() {
+  const args = process.argv.slice(2);
+  const strict = args.includes('--strict');
+  const dirs = args.filter((a) => !a.startsWith('--'));
+  const { updated, warnings, failed } = syncDirs(dirs, { strict });
+
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const lines = ['### Research data sync', ''];
+    for (const u of updated) lines.push(`- ✅ ${u}`);
+    for (const w of warnings) lines.push(`- ⚠️ ${w}`);
+    if (!updated.length && !warnings.length) lines.push('- nothing to sync');
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join('\n')}\n`);
+  }
+  if (warnings.length) {
+    for (const w of warnings) console.log(`::warning title=data sync::${w}`);
+    if (failed) process.exit(1);
   }
 }
 
-writeFileSync(sourcesFile, `${JSON.stringify(sources, null, 2)}\n`);
-
-if (process.env.GITHUB_STEP_SUMMARY) {
-  const lines = ['### Research data sync', ''];
-  for (const u of updated) lines.push(`- ✅ ${u}`);
-  for (const w of warnings) lines.push(`- ⚠️ ${w}`);
-  if (!updated.length && !warnings.length) lines.push('- nothing to sync');
-  appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join('\n')}\n`);
-}
-if (warnings.length) {
-  for (const w of warnings) console.log(`::warning title=data sync::${w}`);
-  if (strict) process.exit(1);
+if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1])) {
+  main();
 }

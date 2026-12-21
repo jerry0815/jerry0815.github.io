@@ -19,11 +19,16 @@ const isActive = (href: string) =>
 type Src = { repo: string; commit: string; generated_at: string };
 const byRepo = new Map<string, Src>();
 for (const v of Object.values(sources) as Src[]) byRepo.set(v.repo, v);
-const dataSources = [...byRepo.values()].map((v) => ({
-  href: `https://github.com/${v.repo}/commit/${v.commit}`,
-  label: `${v.repo.split('/')[1]}@${v.commit.slice(0, 7)}`,
-  date: v.generated_at.slice(0, 10),
-}));
+const dataSources = [...byRepo.values()]
+  .filter((v) => typeof v?.repo === 'string' && typeof v?.commit === 'string' && typeof v?.generated_at === 'string')
+  .map((v) => {
+    const validSha = /^[0-9a-f]{7,40}$/i.test(v.commit);
+    return {
+      href: validSha ? `https://github.com/${v.repo}/commit/${v.commit}` : `https://github.com/${v.repo}`,
+      label: validSha ? `${v.repo.split('/')[1]}@${v.commit.slice(0, 7)}` : v.repo.split('/')[1],
+      date: v.generated_at.slice(0, 10),
+    };
+  });
 ---
 <!doctype html>
 <html lang="zh-Hant-TW">
@@ -44,11 +49,11 @@ const dataSources = [...byRepo.values()].map((v) => ({
     <header class="site-header">
       <div class="container bar">
         <a class="brand" href={`${base}/`}>Jerry<span>.</span></a>
-        <nav>
+        <nav aria-label="主導覽">
           {nav.map((n) => (
-            <a href={`${base}${n.href}`} class:list={{ active: isActive(n.href) }}>{n.label}</a>
+            <a href={`${base}${n.href}`} class:list={{ active: isActive(n.href) }} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a>
           ))}
-          <button id="theme-toggle" type="button" aria-label="切換深色 / 淺色模式">◐</button>
+          <button id="theme-toggle" type="button" aria-label="切換深色 / 淺色模式" aria-pressed="false">◐</button>
         </nav>
       </div>
     </header>
@@ -69,13 +74,18 @@ const dataSources = [...byRepo.values()].map((v) => ({
     </footer>
     <script>
       const btn = document.getElementById('theme-toggle');
-      btn?.addEventListener('click', () => {
+      const isDark = () => {
         const root = document.documentElement;
-        const dark = root.dataset.theme
+        return root.dataset.theme
           ? root.dataset.theme === 'dark'
           : matchMedia('(prefers-color-scheme: dark)').matches;
-        const next = dark ? 'light' : 'dark';
-        root.dataset.theme = next;
+      };
+      const syncPressed = () => btn?.setAttribute('aria-pressed', String(isDark()));
+      syncPressed();
+      btn?.addEventListener('click', () => {
+        const next = isDark() ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        syncPressed();
         try { localStorage.setItem('theme', next); } catch (e) {}
         window.dispatchEvent(new Event('themechange'));
       });
