@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Chart from '../../components/Chart.astro';
 import Stat from '../../components/Stat.astro';
 import TradeBotTabs from '../../components/TradeBotTabs.astro';
+import SeriesNav from '../../components/SeriesNav.astro';
 
 import d from '../../data/lowrisk.json';
 
@@ -104,9 +105,11 @@ const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
         </tbody>
       </table>
     </div>
+    <p class="scroll-hint">← 左右滑動查看完整表格 →</p>
     <div class="grid grid-2" style="margin-top:1rem">
       <Chart
         title="Sharpe（2008 年後）"
+        subtitle="數值越高越好"
         height={240}
         spec={{ type: 'bar', horizontal: true, format: 'num', labels: chartRows.map((r) => r.l),
           datasets: [{ label: 'Sharpe', data: chartRows.map((r) => r.s), color: 'series-1' }] }}
@@ -261,6 +264,11 @@ const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
       重現腳本 <code>backtest/low_risk_screen.py</code>、<code>backtest/sharpe_improvement_screen.py</code>。
     </p>
   </section>
+
+  <SeriesNav
+    prev={{ href: '/trade-bot/research/', label: '上一篇', title: '為什麼最後選 SMA？' }}
+    next={{ href: '/fire/', label: '接續閱讀', title: 'FIRE 計畫研究：安全提領率與退休資產配置' }}
+  />
 
   <p class="disclaimer">本頁為個人研究紀錄，不構成投資建議。槓桿 ETF 波動極大，請自行評估風險。</p>
 </Base>

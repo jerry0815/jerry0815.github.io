@@ -29,14 +29,23 @@ const dataSources = [...byRepo.values()]
       date: v.generated_at.slice(0, 10),
     };
   });
+const pageTitle = title === 'Jerry' ? title : `${title} · Jerry`;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined;
 ---
 <!doctype html>
 <html lang="zh-Hant-TW">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title === 'Jerry' ? title : `${title} · Jerry`}</title>
+    <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content={path === '/' ? 'website' : 'article'} />
+    <meta property="og:site_name" content="Jerry" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary" />
     <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
     <script is:inline>
       try {
@@ -53,18 +62,20 @@ const dataSources = [...byRepo.values()]
           {nav.map((n) => (
             <a href={`${base}${n.href}`} class:list={{ active: isActive(n.href) }} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a>
           ))}
-          <button id="theme-toggle" type="button" aria-label="切換深色 / 淺色模式" aria-pressed="false">◐</button>
         </nav>
+        <button id="theme-toggle" type="button" aria-label="切換深色 / 淺色模式" aria-pressed="false">◐</button>
       </div>
     </header>
     <main class="container">
       <slot />
     </main>
     <footer class="container site-footer">
-      <p class="muted small">
-        © {new Date().getFullYear()} Jerry ·
-        <a href="https://github.com/jerry0815">GitHub</a> ·
-        本站內容僅為個人研究紀錄，不構成任何投資建議。
+      <p class="muted small footer-meta">
+        <span>© {new Date().getFullYear()} Jerry</span>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/jerry0815">GitHub</a>
+        <span aria-hidden="true">·</span>
+        <span>本站內容僅為個人研究紀錄，不構成任何投資建議。</span>
       </p>
       {dataSources.length > 0 && (
         <p class="muted small">
@@ -72,6 +83,7 @@ const dataSources = [...byRepo.values()]
         </p>
       )}
     </footer>
+    <button id="back-to-top" type="button" aria-label="回到頁面頂部" title="回到頂部">↑</button>
     <script>
       const btn = document.getElementById('theme-toggle');
       const isDark = () => {
@@ -89,26 +101,56 @@ const dataSources = [...byRepo.values()]
         try { localStorage.setItem('theme', next); } catch (e) {}
         window.dispatchEvent(new Event('themechange'));
       });
+
+      const topBtn = document.getElementById('back-to-top');
+      const toggleTop = () => topBtn?.classList.toggle('show', window.scrollY > 520);
+      window.addEventListener('scroll', toggleTop, { passive: true });
+      toggleTop();
+      topBtn?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
     </script>
     <style>
       .site-header {
         position: sticky; top: 0; z-index: 10;
-        background: color-mix(in srgb, var(--bg) 85%, transparent);
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
         backdrop-filter: blur(8px);
         border-bottom: 1px solid var(--border);
       }
-      .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 60px; flex-wrap: wrap; }
-      .brand { font-weight: 800; font-size: 1.25rem; color: var(--text-primary); }
+      .bar { display: flex; align-items: center; gap: .75rem; min-height: 58px; flex-wrap: wrap; }
+      .brand { font-weight: 800; font-size: 1.25rem; color: var(--text-primary); margin-right: auto; }
       .brand span { color: var(--series-1); }
       .brand:hover { text-decoration: none; }
       nav { display: flex; gap: .25rem; align-items: center; flex-wrap: wrap; }
-      nav a { padding: .35rem .7rem; border-radius: 8px; color: var(--text-secondary); font-size: .9rem; }
+      nav a { padding: .35rem .7rem; border-radius: 8px; color: var(--text-secondary); font-size: .9rem; white-space: nowrap; }
       nav a:hover { background: var(--surface-2); text-decoration: none; color: var(--text-primary); }
       nav a.active { color: var(--text-primary); background: var(--surface-2); font-weight: 600; }
-      #theme-toggle { margin-left: .25rem; background: none; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 8px; width: 34px; height: 34px; cursor: pointer; font-size: 1rem; }
-      #theme-toggle:hover { color: var(--text-primary); }
-      .site-footer { padding: 2rem 1.25rem 3rem; }
+      #theme-toggle { background: none; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 8px; width: 34px; height: 34px; cursor: pointer; font-size: 1rem; flex-shrink: 0; }
+      #theme-toggle:hover { color: var(--text-primary); border-color: var(--text-secondary); }
+      @media (max-width: 560px) {
+        .bar { padding-top: .45rem; padding-bottom: .45rem; min-height: auto; row-gap: .35rem; }
+        #theme-toggle { order: 2; width: 32px; height: 32px; }
+        nav { order: 3; width: 100%; gap: .2rem; padding-top: .3rem; border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent); }
+        nav a { padding: .25rem .55rem; font-size: .85rem; }
+      }
+      .site-footer { padding: 2rem 1.25rem 3.5rem; }
+      .footer-meta { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+      .src { white-space: nowrap; }
       .src + .src::before { content: '、'; }
+      #back-to-top {
+        position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 20;
+        width: 40px; height: 40px; border-radius: 50%;
+        border: 1px solid var(--border);
+        background: var(--surface-1); color: var(--text-secondary);
+        font-size: 1.05rem; cursor: pointer;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+        opacity: 0; pointer-events: none; transform: translateY(8px);
+        transition: opacity .18s ease, transform .18s ease, color .15s ease, border-color .15s ease;
+      }
+      #back-to-top.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+      #back-to-top:hover { color: var(--accent); border-color: var(--accent); }
+      @media (max-width: 560px) {
+        #back-to-top { width: 34px; height: 34px; right: .75rem; bottom: .75rem; font-size: .95rem; }
+        #back-to-top.show { opacity: .88; }
+      }
     </style>
   </body>
 </html>

@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Chart from '../../components/Chart.astro';
 import Stat from '../../components/Stat.astro';
 import TradeBotTabs from '../../components/TradeBotTabs.astro';
+import SeriesNav from '../../components/SeriesNav.astro';
 
 import tb from '../../data/tradebot.json';
 import lr from '../../data/lowrisk.json';
@@ -111,6 +112,7 @@ const ddBh = [tqqqBh.dd, qqq.bh.dd, vt.full.maxdd];
         </tbody>
       </table>
     </div>
+    <p class="scroll-hint">← 左右滑動查看完整表格 →</p>
     <p class="muted small">
       TQQQ 與 QQQ：26 年滾動視窗（172 個，1986–2000 逐月起始）的平均年化與最差回撤，隔日開盤成交，稅前。
       VT：1992–2026 單一路徑，已扣非美國人 30% 股息預扣稅。兩種方法不同，請橫向比較「策略 vs 買進持有」，不要跨列比較。
@@ -118,6 +120,7 @@ const ddBh = [tqqqBh.dd, qqq.bh.dd, vt.full.maxdd];
     <div class="grid grid-2">
       <Chart
         title="年化報酬：趨勢策略 vs 買進持有"
+        subtitle="數值越高越好"
         height={260}
         spec={{ type: 'bar', format: 'pct1', labels: scenarios,
           datasets: [
@@ -144,7 +147,7 @@ const ddBh = [tqqqBh.dd, qqq.bh.dd, vt.full.maxdd];
       <Stat value={p1(tqqqD.avg)} label="趨勢策略平均年化" note={`買進持有 ${p1(tqqqBh.avg)}`} tone="good" />
       <Stat value={p0(tqqqD.dd)} label="最差回撤" note={`買進持有 ${p0(tqqqBh.dd)}`} />
       <Stat value={`~${tqqqD.trades}`} label="26 年交易次數" note="平均每年不到 1 次" />
-      <Stat value={`${tb.headline.singlePath.sharpe}`} label="Sharpe（1990–2026 單一路徑）" note={`年化約 ${tb.headline.singlePath.cagr}%`} />
+      <Stat value={`${tb.headline.singlePath.sharpe}`} label="Sharpe（1990–2026）" note={`單一路徑年化約 ${tb.headline.singlePath.cagr}%`} />
     </div>
     <p>
       <strong>這是趨勢策略差距最大的情境。</strong>3 倍槓桿 ETF 在大熊市裡幾乎會歸零：網路泡沫跌 −99.95%、2008 年跌 −95%，
@@ -254,6 +257,11 @@ const ddBh = [tqqqBh.dd, qqq.bh.dd, vt.full.maxdd];
       <code>docs/low-risk-sharpe-research-2026-12.md</code>。
     </p>
   </section>
+
+  <SeriesNav
+    prev={{ href: '/trade-bot/', label: '上一篇', title: 'TQQQ Trend-Follower Bot：策略簡介' }}
+    next={{ href: '/trade-bot/research/', label: '下一篇', title: '為什麼最後選 SMA？' }}
+  />
 
   <p class="disclaimer">本頁為個人研究紀錄，不構成投資建議。槓桿 ETF 波動極大，請自行評估風險。</p>
 </Base>

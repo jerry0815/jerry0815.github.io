@@ -1,0 +1,55 @@
+---
+interface NavLink {
+  href: string;
+  label: string;
+  title: string;
+}
+interface Props {
+  prev?: NavLink;
+  next?: NavLink;
+}
+const { prev, next } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+{(prev || next) && (
+  <nav class="series-nav" aria-label="延伸閱讀導覽">
+    {prev ? (
+      <a class="card snav-link prev" href={`${base}${prev.href}`}>
+        <span class="muted small">← {prev.label}</span>
+        <strong>{prev.title}</strong>
+      </a>
+    ) : <div />}
+    {next && (
+      <a class="card snav-link next" href={`${base}${next.href}`}>
+        <span class="muted small">{next.label} →</span>
+        <strong>{next.title}</strong>
+      </a>
+    )}
+  </nav>
+)}
+<style>
+  .series-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 2.5rem 0 0;
+  }
+  .snav-link {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    color: inherit;
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .snav-link:hover {
+    text-decoration: none;
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .snav-link:hover strong { color: var(--accent); }
+  .snav-link.next { text-align: right; }
+  @media (max-width: 600px) {
+    .series-nav { grid-template-columns: minmax(0, 1fr); }
+    .snav-link.next { text-align: left; }
+  }
+</style>
