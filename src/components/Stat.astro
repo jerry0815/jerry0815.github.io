@@ -13,8 +13,10 @@ const { value, label, note, tone } = Astro.props;
   {note && <div class="note muted small">{note}</div>}
 </div>
 <style>
-  .stat { padding: 1rem 1.2rem; }
-  .value { font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; margin: .2rem 0; }
+  .stat { padding: 1rem 1.15rem; display: flex; flex-direction: column; min-width: 0; }
+  .label { line-height: 1.35; }
+  .value { font-size: clamp(1.35rem, 2.3vw, 1.85rem); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; margin: .3rem 0 .2rem; white-space: nowrap; }
+  .note { margin-top: auto; line-height: 1.35; }
   .value.good { color: var(--good); }
   .value.bad { color: var(--bad); }
 </style>

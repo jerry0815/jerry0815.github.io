@@ -2,8 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import Chart from '../../components/Chart.astro';
 import TradeBotTabs from '../../components/TradeBotTabs.astro';
+import SeriesNav from '../../components/SeriesNav.astro';
 import d from '../../data/tradebot.json';
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const pct = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}%`;
 const pp = (v: number) => `${v < 0 ? '−' : v > 0 ? '+' : ''}${Math.abs(v).toFixed(2)}pp`;
 const t1 = d.table1_3x.rows;
@@ -50,6 +50,7 @@ const se = d.smaVsEma;
     <div class="grid grid-2">
       <Chart
         title="平均年化報酬（3×）"
+        subtitle="數值越高越好"
         height={260}
         spec={{ type: 'bar', horizontal: true, format: 'pct1', labels: t1.map((r) => r.strategy),
           datasets: [{ label: '平均年化', data: t1.map((r) => r.avg), color: 'series-1' }] }}
@@ -212,12 +213,17 @@ const se = d.smaVsEma;
   <section id="lessons">
     <h2>心得</h2>
     <div class="grid grid-2">
-      <div class="card"><h3>槓桿層級才是關鍵</h3><p class="muted">唯一能顯著改變 −50% ~ −65% 最差回撤的槓桿是「槓桿本身」——2 倍約可將最差回撤減半，報酬只小幅下降。更聰明的訊號做不到。</p></div>
-      <div class="card"><h3>重複是改良的隱形殺手</h3><p class="muted">波動率調整與選擇權保護，提供的大多是趨勢規則（轉入現金）早已提供的保護，邊際價值接近零。</p></div>
-      <div class="card"><h3>對漂亮的表格保持懷疑</h3><p class="muted">單一路徑、無摩擦成本的回測會高估。每個新想法都要過樣本外、重建資料與正式引擎的檢查，舉證責任在新想法身上。</p></div>
-      <div class="card"><h3>「找不到更好的」也是結論</h3><p class="muted">它代表現有策略已接近實務上的最佳點，剩下的取捨是結構性的（槓桿），而不是缺了某個訊號。</p></div>
+      <div class="card"><h3 style="margin-top:0">槓桿層級才是關鍵</h3><p class="muted">唯一能顯著改變 −50% ~ −65% 最差回撤的槓桿是「槓桿本身」——2 倍約可將最差回撤減半，報酬只小幅下降。更聰明的訊號做不到。</p></div>
+      <div class="card"><h3 style="margin-top:0">重複是改良的隱形殺手</h3><p class="muted">波動率調整與選擇權保護，提供的大多是趨勢規則（轉入現金）早已提供的保護，邊際價值接近零。</p></div>
+      <div class="card"><h3 style="margin-top:0">對漂亮的表格保持懷疑</h3><p class="muted">單一路徑、無摩擦成本的回測會高估。每個新想法都要過樣本外、重建資料與正式引擎的檢查，舉證責任在新想法身上。</p></div>
+      <div class="card"><h3 style="margin-top:0">「找不到更好的」也是結論</h3><p class="muted">它代表現有策略已接近實務上的最佳點，剩下的取捨是結構性的（槓桿），而不是缺了某個訊號。</p></div>
     </div>
   </section>
+
+  <SeriesNav
+    prev={{ href: '/trade-bot/scenarios/', label: '上一篇', title: '三種情境比較：TQQQ / QQQ / VT' }}
+    next={{ href: '/trade-bot/low-risk/', label: '下一篇', title: '低風險版本：保留訊號、拿掉槓桿' }}
+  />
 
   <p class="disclaimer">
     所有數字來自 <a href={d.source}>trade_bot</a> 的回測文件。滾動視窗彼此大量重疊（相鄰視窗共享近乎全部資料），獨立證據遠少於視窗數量所暗示的。本頁不構成投資建議。

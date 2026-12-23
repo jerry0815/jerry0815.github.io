@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Chart from '../components/Chart.astro';
 import Stat from '../components/Stat.astro';
+import SeriesNav from '../components/SeriesNav.astro';
 import d from '../data/fire.json';
 
 import fa from '../data/fire_allocation.json';
@@ -52,20 +53,54 @@ const gkSafe70 = gk.safe.find((r: any) => r.min_spend_floor === 0.7);
 const gkSafe80 = gk.safe.find((r: any) => r.min_spend_floor === 0.8);
 const pct0 = (v: number) => `${Math.round(v * 100)}%`;
 const cutPct = Math.round(e.budget_cut_percentage * 100);
+const calcPayload = {
+  cashTentYears: e.cash_tent_size_years,
+  baristaIncome: e.barista_annual_income,
+  costLabels,
+  childLabels,
+  scenarios: sc.map((s) => ({
+    key: s.key,
+    label: s.label,
+    annual_cost: s.annual_cost,
+    first_year_cost: s.first_year_cost,
+    has_child: !!s.temporary?.child,
+    monthly: s.monthly,
+    child_monthly: s.temporary?.child?.monthly ?? null,
+    required: s.required,
+  })),
+  baseSwr: {
+    vt_net: {
+      A: sTP.required.vt_net.capped_work_success_rate.swr,
+      B: sTP.required.vt_net.comfortable_success_rate.swr,
+      C: sTP.required.vt_net.no_cut_success_rate.swr,
+    },
+    vt_gross: {
+      A: sTP.required.vt_gross.capped_work_success_rate.swr,
+      B: sTP.required.vt_gross.comfortable_success_rate.swr,
+      C: sTP.required.vt_gross.no_cut_success_rate.swr,
+    },
+    sp500_gross: {
+      A: sTP.required.sp500_gross.capped_work_success_rate.swr,
+      B: sTP.required.sp500_gross.comfortable_success_rate.swr,
+      C: sTP.required.sp500_gross.no_cut_success_rate.swr,
+    },
+  },
+};
 ---
-<Base title="FIRE 計畫研究" description="台灣 Lean FIRE 50 年歷史滾動回測：現金帳篷 + 雙觸發護欄 + 兼職備案，六種情境的安全提領率與所需本金，附資料驗證與參考來源。">
+<Base title="FIRE 計畫研究" description="台灣 Lean FIRE 50 年歷史滾動回測：現金帳篷 + 雙觸發護欄 + 兼職備案，六種情境的安全提領率與所需本金，附互動試算與資料驗證。">
   <header class="page-header">
     <span class="tag">財務規劃 · <a href="https://github.com/jerry0815/fire_plan_simulation">GitHub 原始碼</a></span>
     <h1>FIRE 計畫研究：在台灣提早退休，要存多少才夠？</h1>
     <p class="lead">
       用 {yearSpan} 年的歷史資料，把每一年都當成退休起點、連續模擬 {e.horizon} 年，
       測試「現金帳篷 + 雙觸發護欄 + 兼職備案」這套提領規則，在六種生活情境下需要多少本金。
-      文末附上每一項資料與假設的驗證結果和參考來源。
+      文內附互動本金試算器，文末附上每一項資料與假設的驗證結果和參考來源。
     </p>
     <ul class="toc">
       <li><a href="#rules">模擬規則</a></li>
       <li><a href="#scenarios">生活情境</a></li>
       <li><a href="#results">成功率</a></li>
+      <li><a href="#calculator">互動試算</a></li>
       <li><a href="#capital">所需本金</a></li>
       <li><a href="#sensitivity">敏感度</a></li>
       <li><a href="#gk">與 Guyton-Klinger 比較</a></li>
@@ -157,6 +192,67 @@ const cutPct = Math.round(e.budget_cut_percentage * 100);
         ],
       }}
     />
+  </section>
+
+  <section id="calculator">
+    <h2>互動試算：你的 FIRE 本金估算</h2>
+    <p class="muted small">直接依本頁模擬結果切換預設情境，或拖曳滑桿輸入自訂年支出，即時估算各安全等級所需本金、{e.cash_tent_size_years} 年現金帳篷與 30× 成長配置門檻。</p>
+    <div class="card calc-box" id="fire-calc" data-payload={JSON.stringify(calcPayload)}>
+      <div class="calc-row">
+        <div class="calc-label muted small">選擇情境</div>
+        <div class="calc-pills" role="group" aria-label="預設生活情境">
+          {sc.map((s) => (
+            <button type="button" class:list={['calc-pill', { active: s.key === 'single_taipei' }]} data-scenario={s.key}>{s.label}</button>
+          ))}
+          <button type="button" class="calc-pill" data-scenario="custom">自訂年支出</button>
+        </div>
+      </div>
+
+      <div class="calc-controls">
+        <label class="calc-field">
+          <span class="muted small">年度支出（今日幣值）</span>
+          <div class="spend-input">
+            <input id="calc-spend-range" type="range" min="36" max="300" step="2" value={Math.round(sTP.first_year_cost / 10000)} aria-label="年度支出滑桿（萬 NTD）" />
+            <div class="spend-num">
+              <input id="calc-spend-num" type="number" min="20" max="600" step="1" value={Math.round(sTP.first_year_cost / 10000)} aria-label="年度支出數值（萬 NTD）" />
+              <span class="muted small">萬 / 年（月均 <strong id="calc-monthly">{(sTP.first_year_cost / 120000).toFixed(1)}</strong> 萬）</span>
+            </div>
+          </div>
+        </label>
+        <label class="calc-field">
+          <span class="muted small">報酬資料集</span>
+          <select id="calc-dataset" aria-label="報酬資料集">
+            <option value="vt_net" selected>VT 拼接（扣 {p1(e.vt_net_drag)} 成本，推薦）</option>
+            <option value="vt_gross">VT 拼接（毛報酬）</option>
+            <option value="sp500_gross">S&amp;P 500（毛報酬）</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid grid-3 calc-results">
+        <div class="calc-tier">
+          <div class="muted small">A：可削減，兼職 &lt; 5 年</div>
+          <div class="calc-val" id="calc-cap-a">{wan(req(sTP, 'vt_net', 'capped_work_success_rate').capital)}</div>
+          <div class="muted small">SWR <span id="calc-swr-a">{p1(req(sTP, 'vt_net', 'capped_work_success_rate').swr)}</span></div>
+        </div>
+        <div class="calc-tier highlight">
+          <div class="muted small">B：從不需回去工作（推薦）</div>
+          <div class="calc-val pos" id="calc-cap-b">{wan(req(sTP, 'vt_net', 'comfortable_success_rate').capital)}</div>
+          <div class="muted small">SWR <span id="calc-swr-b">{p1(req(sTP, 'vt_net', 'comfortable_success_rate').swr)}</span></div>
+        </div>
+        <div class="calc-tier">
+          <div class="muted small">C：從不削減開支</div>
+          <div class="calc-val" id="calc-cap-c">{wan(req(sTP, 'vt_net', 'no_cut_success_rate').capital)}</div>
+          <div class="muted small">SWR <span id="calc-swr-c">{p1(req(sTP, 'vt_net', 'no_cut_success_rate').swr)}</span></div>
+        </div>
+      </div>
+
+      <div class="calc-extras small muted">
+        <span><strong>{e.cash_tent_size_years} 年現金帳篷：</strong><strong id="calc-tent" class="hi-text">{wan(sTP.first_year_cost * e.cash_tent_size_years)}</strong></span>
+        <span><strong>30× 門檻（可放 30% D）：</strong><strong id="calc-30x" class="hi-text">{wan(sTP.annual_cost * 30)}</strong></span>
+        <span id="calc-note">已套用「單身・台北」完整模擬結果。</span>
+      </div>
+    </div>
   </section>
 
   <section id="capital">
@@ -289,6 +385,7 @@ const cutPct = Math.round(e.budget_cut_percentage * 100);
         </tbody>
       </table>
     </div>
+    <p class="scroll-hint">← 左右滑動查看完整表格 →</p>
     <p class="muted small">消費年數與兼職年數為 {dr.years} 個視窗的平均；期末實質資產為「期末資產 ÷ 初始本金」的實質倍數中位數。</p>
 
     <h3>結論：各自的優劣</h3>
@@ -372,14 +469,15 @@ const cutPct = Math.round(e.budget_cut_percentage * 100);
     <div class="grid grid-2">
       <Chart
         title="Sharpe（超額報酬，1993–2026）"
-        height={280}
+        subtitle="數值越高越好"
+        height={295}
         spec={{ type: 'bar', horizontal: true, format: 'num', labels: lowRisk.map((r) => r.name),
           datasets: [{ label: 'Sharpe', data: lowRisk.map((r) => r.sharpe), color: 'series-1' }] }}
       />
       <Chart
         title="最大回撤"
         subtitle="越接近 0 越好"
-        height={280}
+        height={295}
         spec={{ type: 'bar', horizontal: true, format: 'pct1', yMax: 0, labels: lowRisk.map((r) => r.name),
           datasets: [{ label: '最大回撤', data: lowRisk.map((r) => r.dd), color: 'series-2' }] }}
       />
@@ -398,6 +496,7 @@ const cutPct = Math.round(e.budget_cut_percentage * 100);
         </tbody>
       </table>
     </div>
+    <p class="scroll-hint">← 左右滑動查看完整表格 →</p>
     <p class="muted small">* FIRE 模擬：起始 3000 萬、年開銷 100 萬（30 倍）、20 年，護欄 + 帳篷 + 最低稅負，168 個起點。「跌破 2/3」是實質資產曾低於起始的 2/3；「20 年實質中位」是期末實質資產 ÷ 起始。年化與 Sharpe 已扣費用和預扣稅、未扣最低稅負。</p>
     <ul>
       <li><strong>A1</strong> = D 的在場訊號 → S&amp;P 500 1×，出場放現金。<strong>VTATR_bond</strong> = VT 自身 SMA200 ±2.5·ATR 帶、不停損，出場放動能閘中期美債。<strong>永久組合</strong> = S&amp;P、長債、黃金、現金各 25%。<strong>GTAA4</strong> = S&amp;P、國際股、長債、黃金各 25%，低於 10 個月均線放現金。</li>
@@ -437,65 +536,96 @@ const cutPct = Math.round(e.budget_cut_percentage * 100);
   </section>
 
   <section id="verify">
-    <h2>資料驗證與參考來源</h2>
-    <p>以下逐項核對模型使用的資料與假設。✅ 吻合、⚠️ 有落差或需注意。</p>
-
-    <h3>1. 歷史報酬資料</h3>
-    <div class="table-wrap">
-      <table class="verify">
-        <thead><tr><th>項目</th><th>結果</th><th>參考</th></tr></thead>
-        <tbody>
-          <tr><td>✅ S&amp;P 500 含息年報酬 {yearSpan}</td><td>1970–2024 全部在 ±0.61pp 內（幾何平均 10.91% vs 10.86%）；2025 依 VFINX 總報酬補入 +17.7%。</td><td><a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">Damodaran (NYU Stern)</a></td></tr>
-          <tr><td>✅ 3 個月美國國庫券殖利率</td><td>1970–2024 全部在 ±0.39pp 內；2025 依 <code>^IRX</code> 年均補入 4.1%。</td><td><a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">Damodaran (NYU Stern)</a></td></tr>
-          <tr><td>✅ MSCI World 毛報酬 1970–1987</td><td>全段在 ±1.5pp 內（1970 −1.98%、1980 +27.72% 完全一致）。</td><td><a href="https://en.wikipedia.org/wiki/MSCI_World">Wikipedia：MSCI World 年報酬（引用 MSCI）</a></td></tr>
-          <tr><td>✅ 1977 年（已修正）</td><td>已從舊值 +2.0% 修正為 MSCI World 公布值 +5.0%。</td><td><a href="https://en.wikipedia.org/wiki/MSCI_World">Wikipedia：MSCI World</a></td></tr>
-          <tr><td>⚠️ MSCI ACWI 1988–2008</td><td>找不到公開的完整年度表，無法逐年驗證。與 MSCI World 相比大多在 ±1.5pp 內，1993、1998、2007、2008 差 1.6–2.8pp，符合 ACWI 含新興市場的差異方向。</td><td><a href="https://www.msci.com/documents/10199/a71b65b5-d0ea-4b5c-a709-24b1213bc3c5">MSCI ACWI factsheet</a>（僅涵蓋近年）</td></tr>
-          <tr><td>✅ VT 總報酬 2019–2025</td><td>2019 +26.8%、2020 +16.6%、2021 +18.3%、2022 −18.0%、2023 +22.0%、2024 +16.5%、2025 +22.4%，與資料集一致。</td><td><a href="https://uk.finance.yahoo.com/quote/VT/performance">Yahoo Finance：VT 年報酬</a>、<a href="https://www.wisesheets.io/etf/VT/performance">Wisesheets</a></td></tr>
-          <tr><td>⚠️ VT 2009</td><td>資料集 +32.4%，ChartRow 顯示 2009 為 +34.1%（VT 2008 年 6 月才上市，2009 為第一個完整年度）。差異小且偏保守（見敏感度表）。</td><td><a href="https://chartrow.com/quote/vt/returns">ChartRow：VT returns by year</a></td></tr>
-          <tr><td>✅ ACWI 2022–2024</td><td>README 註記的 −17.96% / +22.81% / +18.02% 為 ACWI 毛報酬；VT 實際為 −18.0% / +22.0% / ~+16.5%，資料集採用的是 VT 值，正確。</td><td><a href="https://www.msci.com/documents/10199/a71b65b5-d0ea-4b5c-a709-24b1213bc3c5">MSCI ACWI factsheet</a></td></tr>
-        </tbody>
-      </table>
+    <div class="verify-head">
+      <h2>資料驗證與參考來源</h2>
+      <button type="button" id="verify-toggle-all" class="toggle-btn">展開全部</button>
     </div>
+    <p>以下逐項核對模型使用的資料與假設（共 16 項 ✅ 吻合、5 項 ⚠️ 需注意）；點擊各分類可展開明細與原始出處：</p>
 
-    <h3>2. 投資成本與稅</h3>
-    <div class="table-wrap">
-      <table class="verify">
-        <thead><tr><th>項目</th><th>結果</th><th>參考</th></tr></thead>
-        <tbody>
-          <tr><td>✅ VT 內扣費用</td><td>Vanguard 公告為 0.06%（包含於 0.7% 年度成本拖累假設中）。</td><td><a href="https://fund-docs.vanguard.com/F3141.pdf">Vanguard VT fact sheet</a></td></tr>
-          <tr><td>✅ 美國股利預扣稅 30%</td><td>台美尚無租稅協定，台灣居民即使填 W-8BEN 仍適用 30%。「台美避免雙重課稅法案」(H.R. 33) 2025 年 1 月眾院通過、尚未生效，若生效可降為 15%。</td><td><a href="https://www.bogleheads.org/wiki/Nonresident_alien_taxation">Bogleheads：NRA taxation</a>、<a href="https://www.taxesforexpats.com/country-guides/taiwan/us-taiwan-tax-treaty.html">Taxes for Expats：US-Taiwan treaty</a>、<a href="https://www.finance.senate.gov/imo/media/doc/taiwan_tax_chairmans_mark_summary_91223.pdf">US Senate Finance：Taiwan tax bill</a></td></tr>
-          <tr><td>✅ 0.7% 年度拖累</td><td>VT 殖利率約 1.7–1.9% × 30% ≈ 0.5–0.6%，加上 0.06% 費用 ≈ 0.6–0.65%。0.7% 略偏保守。</td><td><a href="https://www.tradingview.com/symbols/BVL-VT/analysis">TradingView：VT 殖利率</a>、<a href="https://www.fool.com/investing/how-to-invest/etfs/how-to-invest-in-vt-etf">Motley Fool</a></td></tr>
-          <tr><td>✅ 台灣最低稅負制（海外所得）</td><td>全戶海外所得 ≥100 萬須計入基本所得額，但超過 750 萬才課 20%。以本計畫的提領規模（每年股利 + 賣出獲利遠低於 750 萬），實務上不會產生台灣稅負，仍需依規定申報。</td><td><a href="https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-saving-manual/national/individual-income-tax/6xKrvGR">財政部稅務入口網</a>、<a href="https://udn.com/news/story/7243/9367169">聯合報</a></td></tr>
-        </tbody>
-      </table>
-    </div>
+    <details class="accordion">
+      <summary>
+        <span>1. 歷史報酬資料</span>
+        <span class="tag">6 ✅ · 2 ⚠️</span>
+      </summary>
+      <div class="acc-body">
+        <div class="table-wrap">
+          <table class="verify">
+            <thead><tr><th>項目</th><th>結果</th><th>參考</th></tr></thead>
+            <tbody>
+              <tr><td>✅ S&amp;P 500 含息年報酬 {yearSpan}</td><td>1970–2024 全部在 ±0.61pp 內（幾何平均 10.91% vs 10.86%）；2025 依 VFINX 總報酬補入 +17.7%。</td><td><a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">Damodaran (NYU Stern)</a></td></tr>
+              <tr><td>✅ 3 個月美國國庫券殖利率</td><td>1970–2024 全部在 ±0.39pp 內；2025 依 <code>^IRX</code> 年均補入 4.1%。</td><td><a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">Damodaran (NYU Stern)</a></td></tr>
+              <tr><td>✅ MSCI World 毛報酬 1970–1987</td><td>全段在 ±1.5pp 內（1970 −1.98%、1980 +27.72% 完全一致）。</td><td><a href="https://en.wikipedia.org/wiki/MSCI_World">Wikipedia：MSCI World 年報酬（引用 MSCI）</a></td></tr>
+              <tr><td>✅ 1977 年（已修正）</td><td>已從舊值 +2.0% 修正為 MSCI World 公布值 +5.0%。</td><td><a href="https://en.wikipedia.org/wiki/MSCI_World">Wikipedia：MSCI World</a></td></tr>
+              <tr><td>⚠️ MSCI ACWI 1988–2008</td><td>找不到公開的完整年度表，無法逐年驗證。與 MSCI World 相比大多在 ±1.5pp 內，1993、1998、2007、2008 差 1.6–2.8pp，符合 ACWI 含新興市場的差異方向。</td><td><a href="https://www.msci.com/documents/10199/a71b65b5-d0ea-4b5c-a709-24b1213bc3c5">MSCI ACWI factsheet</a>（僅涵蓋近年）</td></tr>
+              <tr><td>✅ VT 總報酬 2019–2025</td><td>2019 +26.8%、2020 +16.6%、2021 +18.3%、2022 −18.0%、2023 +22.0%、2024 +16.5%、2025 +22.4%，與資料集一致。</td><td><a href="https://uk.finance.yahoo.com/quote/VT/performance">Yahoo Finance：VT 年報酬</a>、<a href="https://www.wisesheets.io/etf/VT/performance">Wisesheets</a></td></tr>
+              <tr><td>⚠️ VT 2009</td><td>資料集 +32.4%，ChartRow 顯示 2009 為 +34.1%（VT 2008 年 6 月才上市，2009 為第一個完整年度）。差異小且偏保守（見敏感度表）。</td><td><a href="https://chartrow.com/quote/vt/returns">ChartRow：VT returns by year</a></td></tr>
+              <tr><td>✅ ACWI 2022–2024</td><td>README 註記的 −17.96% / +22.81% / +18.02% 為 ACWI 毛報酬；VT 實際為 −18.0% / +22.0% / ~+16.5%，資料集採用的是 VT 值，正確。</td><td><a href="https://www.msci.com/documents/10199/a71b65b5-d0ea-4b5c-a709-24b1213bc3c5">MSCI ACWI factsheet</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
 
-    <h3>3. 台灣生活成本與收入假設</h3>
-    <div class="table-wrap">
-      <table class="verify">
-        <thead><tr><th>項目</th><th>結果</th><th>參考</th></tr></thead>
-        <tbody>
-          <tr><td>✅ 台北單身房租 15,000</td><td>內政部租金補貼資料：2026 上半年台北市獨立套房租金中位數 1.5 萬（因有所得上限，略低於市場行情；精華區 1.8–1.95 萬）。</td><td><a href="https://money.udn.com/money/story/5621/9700782">經濟日報</a></td></tr>
-          <tr><td>✅ 健保 / 保險 5,000（單身）</td><td>無工作者以第六類投保，健保自付每人每月 826 元；其餘約 4,200 元可涵蓋商業保險，合理。</td><td><a href="https://health.tvbs.com.tw/life/364163">TVBS 健康2.0</a></td></tr>
-          <tr><td>✅ 兼職收入 24 萬/年</td><td>每月 2 萬 ≈ 2026 最低時薪 196 元 × 約 102 小時，屬於可行的兼職規模（2026 最低月薪 29,500）。</td><td><a href="https://www.mol.gov.tw/1607/1632/1633/87257/">勞動部</a></td></tr>
-          <tr><td>✅ 育兒教育費 8,000–10,000/月</td><td>專家估算：幼兒園期每月約 1 萬，小學後補習安親每年 16–20 萬（約 1.3–1.7 萬/月）；22 年平均 8,000–10,000 在合理區間。未計入 0–6 歲育兒津貼與幼兒園補助，偏保守。</td><td><a href="https://www.storm.mg/lifestyle/5233886">風傳媒</a>、<a href="https://udn.com/news/story/7272/9779558">聯合報（主計總處家庭教育支出）</a></td></tr>
-          <tr><td>⚠️ 現金帳篷殖利率</td><td>模型用美國國庫券（{dr.years} 年平均約 4.5%），台幣一年定儲約 1.7%。若放台幣，實際收益較低；但敏感度顯示影響有限。</td><td><a href="https://rate.bot.com.tw/twd">台灣銀行牌告利率</a></td></tr>
-          <tr><td>⚠️ 通膨</td><td>模型用美國 CPI-U（2025 年為 2.6%）；台灣近十年平均約 1.3%、2024 年 2.18%。用美國 CPI 偏保守（見敏感度分析）。</td><td><a href="https://www.focus-economics.com/country-indicator/taiwan/inflation/">FocusEconomics</a>、<a href="https://www.stat.gov.tw/cp.aspx?n=4583">主計總處物價指數</a></td></tr>
-        </tbody>
-      </table>
-    </div>
+    <details class="accordion">
+      <summary>
+        <span>2. 投資成本與稅</span>
+        <span class="tag">4 ✅</span>
+      </summary>
+      <div class="acc-body">
+        <div class="table-wrap">
+          <table class="verify">
+            <thead><tr><th>項目</th><th>結果</th><th>參考</th></tr></thead>
+            <tbody>
+              <tr><td>✅ VT 內扣費用</td><td>Vanguard 公告為 0.06%（包含於 0.7% 年度成本拖累假設中）。</td><td><a href="https://fund-docs.vanguard.com/F3141.pdf">Vanguard VT fact sheet</a></td></tr>
+              <tr><td>✅ 美國股利預扣稅 30%</td><td>台美尚無租稅協定，台灣居民即使填 W-8BEN 仍適用 30%。「台美避免雙重課稅法案」(H.R. 33) 2025 年 1 月眾院通過、尚未生效，若生效可降為 15%。</td><td><a href="https://www.bogleheads.org/wiki/Nonresident_alien_taxation">Bogleheads：NRA taxation</a>、<a href="https://www.taxesforexpats.com/country-guides/taiwan/us-taiwan-tax-treaty.html">Taxes for Expats：US-Taiwan treaty</a>、<a href="https://www.finance.senate.gov/imo/media/doc/taiwan_tax_chairmans_mark_summary_91223.pdf">US Senate Finance：Taiwan tax bill</a></td></tr>
+              <tr><td>✅ 0.7% 年度拖累</td><td>VT 殖利率約 1.7–1.9% × 30% ≈ 0.5–0.6%，加上 0.06% 費用 ≈ 0.6–0.65%。0.7% 略偏保守。</td><td><a href="https://www.tradingview.com/symbols/BVL-VT/analysis">TradingView：VT 殖利率</a>、<a href="https://www.fool.com/investing/how-to-invest/etfs/how-to-invest-in-vt-etf">Motley Fool</a></td></tr>
+              <tr><td>✅ 台灣最低稅負制（海外所得）</td><td>全戶海外所得 ≥100 萬須計入基本所得額，但超過 750 萬才課 20%。以本計畫的提領規模（每年股利 + 賣出獲利遠低於 750 萬），實務上不會產生台灣稅負，仍需依規定申報。</td><td><a href="https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-saving-manual/national/individual-income-tax/6xKrvGR">財政部稅務入口網</a>、<a href="https://udn.com/news/story/7243/9367169">聯合報</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
 
-    <h3>4. 方法論與結果交叉比對</h3>
-    <div class="table-wrap">
-      <table class="verify">
-        <thead><tr><th>項目</th><th>結果</th><th>參考</th></tr></thead>
-        <tbody>
-          <tr><td>⚠️ 與 Guyton-Klinger 原始規則的差異</td><td>原始規則：提領率比「初始提領率」高 20% 時削減 10%，另有繁榮規則（提領率低時加薪）。本模型改用固定門檻（{p1(e.tier_1_wr_threshold)} / {p1(e.tier_2_wr_threshold)}）、削減 {cutPct}%、只削當年且沒有加薪規則。稱為「GK 啟發的護欄」較精確，詳細比較見<a href="#gk">「我的護欄 vs Guyton-Klinger」一節</a>。</td><td><a href="https://www.financialplanningassociation.org/sites/default/files/2021-11/2006%20-%20Guyton%20and%20Klinger%20-%20Decision%20Rules%20and%20SWR%20(1).PDF">Guyton &amp; Klinger (2006), JFP</a>、<a href="https://www.kitces.com/blog/guyton-klinger-guardrails-retirement-income-rules-risk-based/">Kitces</a></td></tr>
-          <tr><td>✅ 長期退休安全提領率約 3.1–3.6%</td><td>ERN 的 SWR 系列指出 100% 股票、長期退休需把提領率降到約 3.25% 才有約 97% 成功率；Morningstar 估計 50 年退休期約 2.9%（股債 40/60、90% 成功率）。本模型在加入護欄與現金帳篷後，B 級落在 {p1(req(sTP, 'vt_net', 'comfortable_success_rate').swr)} 左右（C 級不削減開支為 {p1(req(sTP, 'vt_net', 'no_cut_success_rate').swr)}）。</td><td><a href="https://earlyretirementnow.com/2016/12/21/the-ultimate-guide-to-safe-withdrawal-rates-part-3-equity-valuation/">Early Retirement Now Part 3</a>、<a href="https://earlyretirementnow.com/2019/06/26/does-a-4-percent-withdrawal-rate-survive-a-60-year-retirement/">ERN：4% 能撐 60 年嗎？</a>、<a href="https://www.morningstar.com/retirement/how-much-can-you-safely-withdraw-if-you-retire-early">Morningstar</a></td></tr>
-          <tr><td>✅ 循環接續（wraparound）回測</td><td>與 cFIREsim / FIRECalc 處理短歷史資料的方式相同。注意 {dr.years} 個起點彼此高度重疊，不是獨立樣本。</td><td><a href="https://earlyretirementnow.com/2016/12/07/the-ultimate-guide-to-safe-withdrawal-rates-part-1/">ERN Part 1</a></td></tr>
-        </tbody>
-      </table>
-    </div>
+    <details class="accordion">
+      <summary>
+        <span>3. 台灣生活成本與收入假設</span>
+        <span class="tag">4 ✅ · 2 ⚠️</span>
+      </summary>
+      <div class="acc-body">
+        <div class="table-wrap">
+          <table class="verify">
+            <thead><tr><th>項目</th><th>結果</th><th>參考</th></tr></thead>
+            <tbody>
+              <tr><td>✅ 台北單身房租 15,000</td><td>內政部租金補貼資料：2026 上半年台北市獨立套房租金中位數 1.5 萬（因有所得上限，略低於市場行情；精華區 1.8–1.95 萬）。</td><td><a href="https://money.udn.com/money/story/5621/9700782">經濟日報</a></td></tr>
+              <tr><td>✅ 健保 / 保險 5,000（單身）</td><td>無工作者以第六類投保，健保自付每人每月 826 元；其餘約 4,200 元可涵蓋商業保險，合理。</td><td><a href="https://health.tvbs.com.tw/life/364163">TVBS 健康2.0</a></td></tr>
+              <tr><td>✅ 兼職收入 24 萬/年</td><td>每月 2 萬 ≈ 2026 最低時薪 196 元 × 約 102 小時，屬於可行的兼職規模（2026 最低月薪 29,500）。</td><td><a href="https://www.mol.gov.tw/1607/1632/1633/87257/">勞動部</a></td></tr>
+              <tr><td>✅ 育兒教育費 8,000–10,000/月</td><td>專家估算：幼兒園期每月約 1 萬，小學後補習安親每年 16–20 萬（約 1.3–1.7 萬/月）；22 年平均 8,000–10,000 在合理區間。未計入 0–6 歲育兒津貼與幼兒園補助，偏保守。</td><td><a href="https://www.storm.mg/lifestyle/5233886">風傳媒</a>、<a href="https://udn.com/news/story/7272/9779558">聯合報（主計總處家庭教育支出）</a></td></tr>
+              <tr><td>⚠️ 現金帳篷殖利率</td><td>模型用美國國庫券（{dr.years} 年平均約 4.5%），台幣一年定儲約 1.7%。若放台幣，實際收益較低；但敏感度顯示影響有限。</td><td><a href="https://rate.bot.com.tw/twd">台灣銀行牌告利率</a></td></tr>
+              <tr><td>⚠️ 通膨</td><td>模型用美國 CPI-U（2025 年為 2.6%）；台灣近十年平均約 1.3%、2024 年 2.18%。用美國 CPI 偏保守（見敏感度分析）。</td><td><a href="https://www.focus-economics.com/country-indicator/taiwan/inflation/">FocusEconomics</a>、<a href="https://www.stat.gov.tw/cp.aspx?n=4583">主計總處物價指數</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <details class="accordion">
+      <summary>
+        <span>4. 方法論與結果交叉比對</span>
+        <span class="tag">2 ✅ · 1 ⚠️</span>
+      </summary>
+      <div class="acc-body">
+        <div class="table-wrap">
+          <table class="verify">
+            <thead><tr><th>項目</th><th>結果</th><th>參考</th></tr></thead>
+            <tbody>
+              <tr><td>⚠️ 與 Guyton-Klinger 原始規則的差異</td><td>原始規則：提領率比「初始提領率」高 20% 時削減 10%，另有繁榮規則（提領率低時加薪）。本模型改用固定門檻（{p1(e.tier_1_wr_threshold)} / {p1(e.tier_2_wr_threshold)}）、削減 {cutPct}%、只削當年且沒有加薪規則。稱為「GK 啟發的護欄」較精確，詳細比較見<a href="#gk">「我的護欄 vs Guyton-Klinger」一節</a>。</td><td><a href="https://www.financialplanningassociation.org/sites/default/files/2021-11/2006%20-%20Guyton%20and%20Klinger%20-%20Decision%20Rules%20and%20SWR%20(1).PDF">Guyton &amp; Klinger (2006), JFP</a>、<a href="https://www.kitces.com/blog/guyton-klinger-guardrails-retirement-income-rules-risk-based/">Kitces</a></td></tr>
+              <tr><td>✅ 長期退休安全提領率約 3.1–3.6%</td><td>ERN 的 SWR 系列指出 100% 股票、長期退休需把提領率降到約 3.25% 才有約 97% 成功率；Morningstar 估計 50 年退休期約 2.9%（股債 40/60、90% 成功率）。本模型在加入護欄與現金帳篷後，B 級落在 {p1(req(sTP, 'vt_net', 'comfortable_success_rate').swr)} 左右（C 級不削減開支為 {p1(req(sTP, 'vt_net', 'no_cut_success_rate').swr)}）。</td><td><a href="https://earlyretirementnow.com/2016/12/21/the-ultimate-guide-to-safe-withdrawal-rates-part-3-equity-valuation/">Early Retirement Now Part 3</a>、<a href="https://earlyretirementnow.com/2019/06/26/does-a-4-percent-withdrawal-rate-survive-a-60-year-retirement/">ERN：4% 能撐 60 年嗎？</a>、<a href="https://www.morningstar.com/retirement/how-much-can-you-safely-withdraw-if-you-retire-early">Morningstar</a></td></tr>
+              <tr><td>✅ 循環接續（wraparound）回測</td><td>與 cFIREsim / FIRECalc 處理短歷史資料的方式相同。注意 {dr.years} 個起點彼此高度重疊，不是獨立樣本。</td><td><a href="https://earlyretirementnow.com/2016/12/07/the-ultimate-guide-to-safe-withdrawal-rates-part-1/">ERN Part 1</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
   </section>
 
   <section id="caveats">
@@ -507,8 +637,125 @@ const cutPct = Math.round(e.budget_cut_percentage * 100);
     </ul>
   </section>
 
+  <SeriesNav
+    prev={{ href: '/trade-bot/low-risk/', label: '搭配閱讀', title: 'Trade Bot 低風險版本：保留訊號、拿掉槓桿' }}
+    next={{ href: '/trade-bot/', label: '累積期策略', title: 'TQQQ Trend-Follower Bot：策略簡介' }}
+  />
+
   <p class="disclaimer">本頁為個人財務規劃研究，不構成投資或理財建議。稅務規定請以財政部及 IRS 最新公告為準。</p>
 </Base>
+
+<script>
+  const root = document.getElementById('fire-calc');
+  if (root?.dataset.payload) {
+    const data = JSON.parse(root.dataset.payload);
+    const pills = [...root.querySelectorAll<HTMLButtonElement>('.calc-pill')];
+    const rangeEl = document.getElementById('calc-spend-range') as HTMLInputElement;
+    const numEl = document.getElementById('calc-spend-num') as HTMLInputElement;
+    const dsEl = document.getElementById('calc-dataset') as HTMLSelectElement;
+    const monthlyEl = document.getElementById('calc-monthly')!;
+    const capA = document.getElementById('calc-cap-a')!;
+    const capB = document.getElementById('calc-cap-b')!;
+    const capC = document.getElementById('calc-cap-c')!;
+    const swrA = document.getElementById('calc-swr-a')!;
+    const swrB = document.getElementById('calc-swr-b')!;
+    const swrC = document.getElementById('calc-swr-c')!;
+    const tentEl = document.getElementById('calc-tent')!;
+    const x30El = document.getElementById('calc-30x')!;
+    const noteEl = document.getElementById('calc-note')!;
+
+    const fmtWan = (ntdVal: number) => `${Math.round(ntdVal / 10000).toLocaleString('en-US')} 萬`;
+    const fmtPct = (v: number) => `${(v * 100).toFixed(1)}%`;
+
+    let mode = 'single_taipei';
+
+    const setActivePill = (key: string) => {
+      pills.forEach((b) => b.classList.toggle('active', b.dataset.scenario === key));
+    };
+
+    const render = () => {
+      const ds = dsEl.value;
+      const preset = data.scenarios.find((s: any) => s.key === mode);
+      let firstYearNtd: number;
+      let baseAnnualNtd: number;
+      let a: { swr: number; capital: number };
+      let b: { swr: number; capital: number };
+      let c: { swr: number; capital: number };
+
+      if (preset) {
+        firstYearNtd = preset.first_year_cost;
+        baseAnnualNtd = preset.annual_cost;
+        const wanVal = Math.round(firstYearNtd / 10000);
+        rangeEl.value = String(Math.min(300, Math.max(36, wanVal)));
+        numEl.value = String(wanVal);
+        a = preset.required[ds].capped_work_success_rate;
+        b = preset.required[ds].comfortable_success_rate;
+        c = preset.required[ds].no_cut_success_rate;
+        noteEl.textContent = preset.has_child
+          ? `已套用「${preset.label}」完整模擬（含前 22 年育兒費；30× 門檻以基本年支出計）。`
+          : `已套用「${preset.label}」完整模擬結果。`;
+      } else {
+        const wanVal = Math.max(20, Math.min(600, Number(numEl.value) || 80));
+        firstYearNtd = wanVal * 10000;
+        baseAnnualNtd = firstYearNtd;
+        const swrs = data.baseSwr[ds];
+        a = { swr: swrs.A, capital: firstYearNtd / swrs.A };
+        b = { swr: swrs.B, capital: firstYearNtd / swrs.B };
+        c = { swr: swrs.C, capital: firstYearNtd / swrs.C };
+        noteEl.textContent = `自訂年支出依無育兒基準 SWR 換算（B、C 級具規模不變性；A 級為含 24 萬兼職之近似值）。`;
+      }
+
+      monthlyEl.textContent = (firstYearNtd / 120000).toFixed(1);
+      capA.textContent = fmtWan(a.capital);
+      capB.textContent = fmtWan(b.capital);
+      capC.textContent = fmtWan(c.capital);
+      swrA.textContent = fmtPct(a.swr);
+      swrB.textContent = fmtPct(b.swr);
+      swrC.textContent = fmtPct(c.swr);
+      tentEl.textContent = fmtWan(firstYearNtd * data.cashTentYears);
+      x30El.textContent = fmtWan(baseAnnualNtd * 30);
+    };
+
+    pills.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        mode = btn.dataset.scenario!;
+        setActivePill(mode);
+        render();
+      });
+    });
+
+    rangeEl.addEventListener('input', () => {
+      numEl.value = rangeEl.value;
+      mode = 'custom';
+      setActivePill('custom');
+      render();
+    });
+
+    numEl.addEventListener('input', () => {
+      const v = Number(numEl.value);
+      if (Number.isFinite(v)) rangeEl.value = String(Math.min(300, Math.max(36, v)));
+      mode = 'custom';
+      setActivePill('custom');
+      render();
+    });
+
+    dsEl.addEventListener('change', render);
+  }
+
+  const toggleAllBtn = document.getElementById('verify-toggle-all');
+  const verifyDetails = [...document.querySelectorAll<HTMLDetailsElement>('#verify details.accordion')];
+  const syncToggleLabel = () => {
+    if (!toggleAllBtn) return;
+    const allOpen = verifyDetails.every((el) => el.open);
+    toggleAllBtn.textContent = allOpen ? '收合全部' : '展開全部';
+  };
+  toggleAllBtn?.addEventListener('click', () => {
+    const shouldOpen = !verifyDetails.every((el) => el.open);
+    verifyDetails.forEach((el) => { el.open = shouldOpen; });
+    syncToggleLabel();
+  });
+  verifyDetails.forEach((el) => el.addEventListener('toggle', syncToggleLabel));
+</script>
 
 <style>
   .state h3 { margin: .25rem 0; }
@@ -518,4 +765,48 @@ const cutPct = Math.round(e.budget_cut_percentage * 100);
   table.verify td:first-child { min-width: 11rem; font-weight: 600; }
   table.verify td:nth-child(2) { min-width: 18rem; }
   table.verify td:last-child { min-width: 10rem; font-size: .85rem; }
+
+  .verify-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .toggle-btn {
+    background: var(--surface-1); border: 1px solid var(--border); color: var(--text-secondary);
+    border-radius: 999px; padding: .3rem .8rem; font-size: .82rem; cursor: pointer;
+  }
+  .toggle-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  .calc-box { display: flex; flex-direction: column; gap: 1rem; margin-top: .75rem; }
+  .calc-row { display: flex; flex-direction: column; gap: .4rem; }
+  .calc-pills { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .calc-pill {
+    padding: .35rem .75rem; border-radius: 999px; font-size: .84rem; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text-secondary);
+  }
+  .calc-pill:hover { border-color: var(--accent); color: var(--text-primary); }
+  .calc-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+  .calc-controls { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1rem; align-items: end; }
+  @media (max-width: 680px) { .calc-controls { grid-template-columns: minmax(0, 1fr); } }
+  .calc-field { display: flex; flex-direction: column; gap: .35rem; }
+  .spend-input { display: flex; flex-direction: column; gap: .4rem; }
+  .spend-input input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .spend-num { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+  .spend-num input[type="number"], .calc-field select {
+    background: var(--surface-2); color: var(--text-primary);
+    border: 1px solid var(--border); border-radius: 8px; padding: .4rem .6rem; font-size: .92rem;
+    font-family: inherit;
+  }
+  .spend-num input[type="number"] { width: 5.5rem; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .calc-tier {
+    padding: .9rem 1rem; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: .15rem;
+  }
+  .calc-tier.highlight {
+    background: color-mix(in srgb, var(--good) 8%, var(--surface-1));
+    border-color: color-mix(in srgb, var(--good) 45%, var(--border));
+  }
+  .calc-val { font-size: clamp(1.35rem, 2.5vw, 1.75rem); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25; }
+  .calc-extras {
+    display: flex; flex-wrap: wrap; gap: .5rem 1.4rem;
+    padding-top: .75rem; border-top: 1px solid var(--border);
+  }
+  .hi-text { color: var(--text-primary); }
 </style>

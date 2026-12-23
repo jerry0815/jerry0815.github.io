@@ -2,13 +2,14 @@
 import Base from '../../layouts/Base.astro';
 import Chart from '../../components/Chart.astro';
 import TradeBotTabs from '../../components/TradeBotTabs.astro';
+import SeriesNav from '../../components/SeriesNav.astro';
 import Stat from '../../components/Stat.astro';
 import d from '../../data/tradebot.json';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const pct = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}%`;
 const pct1 = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
 const pct0 = (v: number) => `${v < 0 ? '−' : ''}${Math.round(Math.abs(v))}%`;
-const [recHead, taxHead, bhHead] = d.headline.rows;
+const [recHead, , bhHead] = d.headline.rows;
 const staged = (d as any).stagedExit;
 ---
 <Base title="Trade Bot 策略" description="TQQQ 趨勢追蹤機器人：SMA 200 + ATR、雙訊號一致、移動停損與 A2 分批出場的四層架構與回測表現。">
@@ -27,14 +28,11 @@ const staged = (d as any).stagedExit;
       <li><a href="#crash">崩盤保護</a></li>
       <li><a href="#decade">10 年視窗</a></li>
       <li><a href="#system">系統架構</a></li>
-      <li><a href={`${base}/trade-bot/scenarios/`}>三種情境比較 →</a></li>
-      <li><a href={`${base}/trade-bot/research/`}>為什麼選 SMA →</a></li>
-      <li><a href={`${base}/trade-bot/low-risk/`}>低風險版本 →</a></li>
     </ul>
   </header>
 
   <section id="perf">
-    <h2>回測表現</h2>
+    <h2>回測表現 <span class="tag">基準回測（不含 A2）</span></h2>
     <div class="grid grid-4">
       <Stat label="平均年化報酬（推薦配置）" value={pct1(recHead.avg)} note="26 年滾動視窗平均" tone="good" />
       <Stat label="最差回撤" value={pct0(recHead.dd)} note={`買進持有為 ${pct0(bhHead.dd)}`} />
@@ -56,7 +54,7 @@ const staged = (d as any).stagedExit;
     </div>
     <p class="muted small">
       26 年滾動視窗（172 個，逐月起始，不含 A2 基準）、隔日開盤成交、依年代的融資利率與現金殖利率。
-      生產引擎單一連續路徑 1990–2026（D 基準）：年化約 {d.headline.singlePath.cagr}%、最大回撤約 {pct0(d.headline.singlePath.maxdd)}、Sharpe ≈ {d.headline.singlePath.sharpe}、Calmar ≈ {d.headline.singlePath.calmar}（加上 A2 後提升至 23.8% / −63% / Sharpe 0.67）。
+      生產引擎單一連續路徑 1990–2026（D 基準）：年化約 {d.headline.singlePath.cagr}%、最大回撤約 {pct0(d.headline.singlePath.maxdd)}、Sharpe ≈ {d.headline.singlePath.sharpe}、Calmar ≈ {d.headline.singlePath.calmar}（加上實盤 <a href="#staged">A2 分批出場</a> 後提升至 23.8% / −63% / Sharpe 0.67）。
     </p>
     <div class="callout">
       <strong>一句話總結：</strong>把一檔在網路泡沫與 2008 金融海嘯中被買進持有打到近乎歸零的 3 倍 ETF，變成年化約 {Math.round(recHead.avg)}% 且可以「活下來」的複利工具——
@@ -69,7 +67,7 @@ const staged = (d as any).stagedExit;
     <p>每一層都在修補前一層的弱點；線上 <code>bot.py</code> 推送的最終建議是四層的綜合判斷（免稅帳戶跑 <strong>D + A2</strong>、應稅帳戶跑 <strong>C + A2</strong>）。</p>
     <div class="grid grid-2">
       <div class="card layer">
-        <span class="num">1</span>
+        <span class="step-badge">1</span>
         <h3>核心趨勢訊號</h3>
         <p class="muted small">SMA 200 + ATR 緩衝</p>
         <ul class="small">
@@ -80,21 +78,21 @@ const staged = (d as any).stagedExit;
         <p class="small muted">ATR 緩衝在波動大時放寬、平靜時收窄，避免被小幅震盪洗出場。</p>
       </div>
       <div class="card layer">
-        <span class="num">2</span>
+        <span class="step-badge">2</span>
         <h3>雜訊過濾</h3>
         <p class="muted small">雙訊號一致</p>
         <p class="small">只有在 <strong>^NDX 與 ^GSPC 兩個指數的趨勢訊號一致</strong>時才切換狀態；意見不同時維持前一個部位。</p>
         <p class="small muted">交易的仍是 NDX（TQQQ）曝險，S&amp;P 500 只是第二張確認票。過濾單一指數的假突破。</p>
       </div>
       <div class="card layer">
-        <span class="num">3</span>
+        <span class="step-badge">3</span>
         <h3>崩盤保護</h3>
         <p class="muted small">S&amp;P 500 移動停損 8% / 60 日</p>
         <p class="small">持有期間追蹤<strong>未槓桿 S&amp;P 500</strong> 自進場以來的最高點；收盤跌破高點 8% 立即出場，並鎖定 60 個交易日不得再進場。</p>
         <p class="small muted">趨勢訊號刻意很慢，停損補上快速崩盤時的保護。</p>
       </div>
       <div class="card layer">
-        <span class="num">4</span>
+        <span class="step-badge">4</span>
         <h3>分批出場（A2）</h3>
         <p class="muted small">先賣 2/3，保留 1/3 最多 20 個交易日</p>
         <p class="small">出場訊號多半發生在急跌後、容易伴隨技術反彈。A2 在出場隔日先賣 <strong>2/3</strong>、保留 <strong>1/3</strong> 最多 20 個交易日；若期間重新進場就買回滿倉，否則第 20 天賣出最後 1/3。</p>
@@ -103,25 +101,26 @@ const staged = (d as any).stagedExit;
     </div>
 
     <div class="card flow">
-      <svg viewBox="0 0 720 175" role="img" aria-label="狀態機：現金、持有滿倉、A2 分批出場視窗">
+      <svg viewBox="0 0 720 198" role="img" aria-label="狀態機：現金、持有滿倉、A2 分批出場視窗">
         <defs>
           <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
           </marker>
         </defs>
-        <g class="node"><rect x="20" y="55" width="140" height="56" rx="28" /><text x="90" y="88">現金 / 防禦資產</text></g>
-        <g class="node hl"><rect x="285" y="55" width="150" height="56" rx="28" /><text x="360" y="88">持有 100% TQQQ</text></g>
-        <g class="node"><rect x="550" y="55" width="155" height="56" rx="28" /><text x="627" y="88">A2 視窗（1/3・20d）</text></g>
-        <path class="edge" d="M160 83 L283 83" marker-end="url(#arr)" />
-        <text class="lbl" x="222" y="73">兩指數皆多頭</text>
-        <path class="edge" d="M435 72 L548 72" marker-end="url(#arr)" />
-        <text class="lbl" x="492" y="61">趨勢空或 S&amp;P −8%</text>
-        <path class="edge" d="M550 98 L437 98" marker-end="url(#arr)" />
-        <text class="lbl" x="492" y="118">20d 內重進場</text>
-        <path class="edge" d="M627 111 C627 162 90 162 90 113" marker-end="url(#arr)" />
-        <text class="lbl" x="360" y="154">第 20 天賣出最後 1/3（停損冷卻期 60d）</text>
+        <g class="node"><rect x="18" y="48" width="144" height="56" rx="28" /><text x="90" y="81">現金 / 防禦資產</text></g>
+        <g class="node hl"><rect x="285" y="48" width="150" height="56" rx="28" /><text x="360" y="81">持有 100% TQQQ</text></g>
+        <g class="node"><rect x="546" y="48" width="158" height="56" rx="28" /><text x="625" y="81">A2 視窗（1/3・20d）</text></g>
+        <path class="edge" d="M162 76 L283 76" marker-end="url(#arr)" />
+        <text class="lbl" x="223" y="65">兩指數皆多頭</text>
+        <path class="edge" d="M435 65 L544 65" marker-end="url(#arr)" />
+        <text class="lbl" x="490" y="54">趨勢空或 S&amp;P −8%</text>
+        <path class="edge" d="M546 91 L437 91" marker-end="url(#arr)" />
+        <text class="lbl" x="490" y="112">20d 內重進場</text>
+        <path class="edge" d="M625 104 C625 158 90 158 90 106" marker-end="url(#arr)" />
+        <text class="lbl" x="358" y="176">第 20 天賣出最後 1/3（停損冷卻期 60d）</text>
       </svg>
     </div>
+    <p class="scroll-hint">← 左右滑動查看完整狀態圖 →</p>
 
     <p>
       報告會分別給出<strong>免稅帳戶（D + A2）</strong>與<strong>應稅帳戶（C + A2）</strong>兩種建議——因為在美國稅制下，停損帶來的額外週轉在課稅後反而是淨負報酬（雙訊號：無停損 23.61% vs 有停損 19.82% 稅後；台灣稅務居民海外所得僅在基本所得額超過 750 萬才課 AMT，不必然需拿掉停損）。
@@ -131,7 +130,7 @@ const staged = (d as any).stagedExit;
 
   {staged && (
     <section id="staged">
-      <h2>A2 分批出場的效果（2026-12 實裝）</h2>
+      <h2>A2 分批出場的效果 <span class="tag">實盤配置 · 2026-12 實裝</span></h2>
       <p>{staged.rule}。下表比較在 C（應稅看稅後）與 D（免稅看稅前）加上 A2 前後的表現：</p>
       <div class="table-wrap">
         <table>
@@ -154,6 +153,7 @@ const staged = (d as any).stagedExit;
           </tbody>
         </table>
       </div>
+      <p class="scroll-hint">← 左右滑動查看完整表格 →</p>
       <p class="muted small">
         368 個 10 年滾動視窗（1986–2016 起始）與 1990–2026 單一路徑。A2 在 C 與 D 上同時提高報酬、拉高最差 10 年視窗、Sharpe 略升且回撤略淺，代價是每年多約 0.3–0.7 筆交易。
       </p>
@@ -185,6 +185,7 @@ const staged = (d as any).stagedExit;
         </tbody>
       </table>
     </div>
+    <p class="scroll-hint">← 左右滑動查看完整表格 →</p>
   </section>
 
   <section id="decade">
@@ -207,6 +208,7 @@ const staged = (d as any).stagedExit;
         </tbody>
       </table>
     </div>
+    <p class="scroll-hint">← 左右滑動查看完整表格 →</p>
     <div class="grid grid-2">
       <div class="callout">3 倍槓桿讓 CAGR 幾乎翻倍（{pct1(d.tenYear.rows.find((r) => r.cfg === 'D')!.avg)} vs {pct1(d.tenYear.rows.find((r) => r.cfg === 'BH')!.avg)}），但 Sharpe 幾乎不變（{d.tenYear.rows.find((r) => r.cfg === 'D')!.sharpe.toFixed(2)} vs {d.tenYear.rows.find((r) => r.cfg === 'BH')!.sharpe.toFixed(2)}）——換到的是更多絕對報酬，而不是更好的風險調整後報酬。</div>
       <div class="callout">推薦配置 D 的最差回撤（{pct0(d.tenYear.rows.find((r) => r.cfg === 'D')!.dd)}）甚至比單純持有 1 倍指數（{pct0(d.tenYear.rows.find((r) => r.cfg === 'BH')!.dd)}）還淺，因為趨勢規則 + 停損避開了網路泡沫與 2008 年的大部分跌幅。</div>
@@ -216,17 +218,15 @@ const staged = (d as any).stagedExit;
   <section id="system">
     <h2>系統架構</h2>
     <div class="grid grid-3">
-      <div class="card"><h3>自動化</h3><p class="muted small">GitHub Actions 在每個美股交易日收盤後（週二至週六 UTC 00:30）自動執行 <code>bot.py</code>。</p></div>
-      <div class="card"><h3>資料</h3><p class="muted small">以 <code>yfinance</code> 取得 ^NDX、^GSPC、TQQQ 與防禦資產價格。</p></div>
-      <div class="card"><h3>通知</h3><p class="muted small">透過 Discord Webhook 推送當日建議（D+A2 與 C+A2）與各層訊號細節。</p></div>
+      <div class="card"><h3 style="margin-top:0">自動化</h3><p class="muted small">GitHub Actions 在每個美股交易日收盤後（週二至週六 UTC 00:30）自動執行 <code>bot.py</code>。</p></div>
+      <div class="card"><h3 style="margin-top:0">資料</h3><p class="muted small">以 <code>yfinance</code> 取得 ^NDX、^GSPC、TQQQ 與防禦資產價格。</p></div>
+      <div class="card"><h3 style="margin-top:0">通知</h3><p class="muted small">透過 Discord Webhook 推送當日建議（D+A2 與 C+A2）與各層訊號細節。</p></div>
     </div>
-    <p style="margin-top:1.5rem">
-      延伸閱讀：
-      <a href={`${base}/trade-bot/scenarios/`}><strong>三種情境比較（TQQQ / QQQ / VT）</strong></a> ·
-      <a href={`${base}/trade-bot/research/`}><strong>為什麼選 SMA？</strong></a> ·
-      <a href={`${base}/trade-bot/low-risk/`}><strong>低風險版本</strong></a>
-    </p>
   </section>
+
+  <SeriesNav
+    next={{ href: '/trade-bot/scenarios/', label: '下一篇', title: '三種情境比較：TQQQ / QQQ / VT' }}
+  />
 
   <p class="disclaimer">
     本頁為個人研究紀錄，僅供教育用途，不構成投資建議。槓桿 ETF 波動極大，過去回測績效不代表未來結果；200 日 SMA 策略在盤整市場可能遭遇反覆停損（whipsaw）。
@@ -234,15 +234,16 @@ const staged = (d as any).stagedExit;
 </Base>
 
 <style>
+  h2 .tag { vertical-align: middle; margin-left: .4rem; font-weight: 500; }
   .layer { position: relative; }
-  .layer h3 { margin-top: .25rem; margin-bottom: 0; }
+  .layer h3 { margin-top: .45rem; margin-bottom: 0; }
   .layer ul { padding-left: 1.1rem; }
-  .num { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--series-1); color: #fff; font-weight: 700; font-size: .9rem; }
-  .flow { margin: 1rem 0; color: var(--text-secondary); }
-  .flow svg { width: 100%; height: auto; max-height: 200px; }
+  .layer .step-badge { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--series-1); color: #fff; font-weight: 700; font-size: .9rem; }
+  .flow { margin: 1rem 0; color: var(--text-secondary); overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .flow svg { display: block; width: 100%; min-width: 560px; height: auto; max-height: 220px; }
   .node rect { fill: var(--surface-2); stroke: var(--border); stroke-width: 1.5; }
   .node.hl rect { fill: color-mix(in srgb, var(--series-1) 18%, var(--surface-1)); stroke: var(--series-1); }
-  .node text { fill: var(--text-primary); font-size: 15px; font-weight: 600; text-anchor: middle; }
+  .node text { fill: var(--text-primary); font-size: 14.5px; font-weight: 600; text-anchor: middle; }
   .edge { fill: none; stroke: currentColor; stroke-width: 1.5; }
   .lbl { fill: var(--text-secondary); font-size: 13px; text-anchor: middle; }
 </style>
