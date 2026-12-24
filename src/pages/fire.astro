@@ -25,11 +25,11 @@ const monthlySum = (m: Record<string, number>) => Object.values(m).reduce((a, b)
 const monthly = (s: any, k: string): number => s.monthly[k];
 const req = (s: any, ds: string, tier: string) => s.required[ds][tier];
 const costLabels: Record<string, string> = {
-  rent: '房租', food: '飲食', transport: '交通', health_insurance: '健保 / 保險', utilities: '水電瓦斯',
-  phone_internet: '電話網路', travel: '旅遊（含回美機票）', large_expense_reserve: '大額支出準備', misc: '雜支',
+  rent: '房租', food: '飲食', transport: '交通', health_insurance: '健保', utilities: '水電瓦斯',
+  phone_internet: '電話網路', travel: '旅遊', large_expense_reserve: '大額支出準備', misc: '雜支',
 };
 const childLabels: Record<string, string> = {
-  living: '生活', education: '教育', insurance: '保險', extra_rent: '多一間房', travel: '旅遊',
+  living: '生活', education: '教育', insurance: '健保', extra_rent: '多一間房', travel: '旅遊',
 };
 const tiers = [
   { key: 'capped_work_success_rate', short: 'A', label: '可削減開支，兼職 < 5 年' },
@@ -596,8 +596,8 @@ const calcPayload = {
           <table class="verify">
             <thead><tr><th>項目</th><th>結果</th><th>參考</th></tr></thead>
             <tbody>
-              <tr><td>✅ 台北單身房租 15,000</td><td>內政部租金補貼資料：2026 上半年台北市獨立套房租金中位數 1.5 萬（因有所得上限，略低於市場行情；精華區 1.8–1.95 萬）。</td><td><a href="https://money.udn.com/money/story/5621/9700782">經濟日報</a></td></tr>
-              <tr><td>✅ 健保 / 保險 5,000（單身）</td><td>無工作者以第六類投保，健保自付每人每月 826 元；其餘約 4,200 元可涵蓋商業保險，合理。</td><td><a href="https://health.tvbs.com.tw/life/364163">TVBS 健康2.0</a></td></tr>
+              <tr><td>✅ 台北單身房租 20,000</td><td>內政部租金補貼資料：2026 上半年台北市獨立套房租金中位數 1.5 萬、精華區 1.8–1.95 萬；模型抓 2.0 萬（含管理費）貼近實際市場行情。</td><td><a href="https://money.udn.com/money/story/5621/9700782">經濟日報</a></td></tr>
+              <tr><td>✅ 健保 1,000（單身）</td><td>無工作者以第六類投保，健保自付每人每月 826 元；模型抓 1,000 元涵蓋掛號費與未來保費微調（未計商業保險與國民年金）。</td><td><a href="https://health.tvbs.com.tw/life/364163">TVBS 健康2.0</a></td></tr>
               <tr><td>✅ 兼職收入 24 萬/年</td><td>每月 2 萬 ≈ 2026 最低時薪 196 元 × 約 102 小時，屬於可行的兼職規模（2026 最低月薪 29,500）。</td><td><a href="https://www.mol.gov.tw/1607/1632/1633/87257/">勞動部</a></td></tr>
               <tr><td>✅ 育兒教育費 8,000–10,000/月</td><td>專家估算：幼兒園期每月約 1 萬，小學後補習安親每年 16–20 萬（約 1.3–1.7 萬/月）；22 年平均 8,000–10,000 在合理區間。未計入 0–6 歲育兒津貼與幼兒園補助，偏保守。</td><td><a href="https://www.storm.mg/lifestyle/5233886">風傳媒</a>、<a href="https://udn.com/news/story/7272/9779558">聯合報（主計總處家庭教育支出）</a></td></tr>
               <tr><td>⚠️ 現金帳篷殖利率</td><td>模型用美國國庫券（{dr.years} 年平均約 4.5%），台幣一年定儲約 1.7%。若放台幣，實際收益較低；但敏感度顯示影響有限。</td><td><a href="https://rate.bot.com.tw/twd">台灣銀行牌告利率</a></td></tr>
