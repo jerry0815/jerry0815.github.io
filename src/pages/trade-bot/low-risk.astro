@@ -11,9 +11,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // Data: src/data/lowrisk.json, exported by trade_bot (scripts/sync-data.mjs at build time).
 const byKey = (k: string) => d.picks.find((p) => p.key === k)!;
 const u2 = byKey('U2');
+const g2 = byKey('G2');
+const x1 = byKey('X1');
 const vtPick = byKey('VT');
 const spxPick = byKey('SPX');
 const dProd = d.sleeve[0];
+const dBest = d.sleeve.find((r: any) => r.best) ?? d.sleeve[d.sleeve.length - 1];
 const picks = d.picks.map((p) => ({ ...p, full: [p.full.cagr, p.full.sharpe, p.full.maxdd], oos: [p.oos.cagr, p.oos.sharpe, p.oos.maxdd] }));
 const oosStr = (o: { cagr: number; sharpe: number; maxdd: number }) => `${o.cagr.toFixed(1)}% / ${o.sharpe.toFixed(2)} / −${Math.abs(o.maxdd)}%`;
 const toRow = (r: any) => ({
@@ -22,6 +25,11 @@ const toRow = (r: any) => ({
 });
 const glob = d.global.map(toRow);
 const us = d.us.map(toRow);
+const g4Row = d.global.find((r: any) => r.strategy.startsWith('G4'))!;
+const g6Row = d.global.find((r: any) => r.strategy.startsWith('G6'))!;
+const u2Row = d.us.find((r: any) => r.strategy.startsWith('U2'))!;
+const u3Row = d.us.find((r: any) => r.strategy.startsWith('U3'))!;
+const u4Row = d.us.find((r: any) => r.strategy.startsWith('U4'))!;
 const shortName: Record<string, string> = { VT: 'VT 買進持有', '6040': '60/40', SPX: 'S&P 買進持有' };
 const chartRows = [...d.picks]
   .sort((a, b) => a.oos.sharpe - b.oos.sharpe)
@@ -38,6 +46,7 @@ const fire = d.fire.map((r) => [r.strategy, wanStr(r.annualSpend), `${Math.round
 const vtFireRange = d.fire.filter((r) => r.strategy.startsWith('VT')).map((r) => Math.round(r.pBelow20m * 100));
 const f = (v: number) => `${v < 0 ? '−' : v > 0 ? '+' : ''}${Math.abs(v)}%`;
 const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
+const tone = (v: number) => (v < 0 ? 'neg' : v > 0 ? 'pos' : '');
 ---
 <Base title="低風險版本：保留訊號、拿掉槓桿" description="將趨勢訊號用於 1 倍 S&P 500 / VT 並搭配動能閘美債：回撤降為買進持有的三分之一。">
   <TradeBotTabs />
@@ -45,14 +54,14 @@ const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
     <span class="tag">Trade Bot · 研究</span>
     <h1>低風險版本：保留訊號、拿掉槓桿</h1>
     <p class="lead">
-      D 策略的 −65% 回撤不適合退休資產。本文測試兩件事：把趨勢訊號改用在 <strong>1 倍 S&amp;P 500 / VT</strong> 上能把回撤壓多低？以及 D 本身的 Sharpe 能否再提高？
+      D 策略（不含 A2）的 −65% 回撤不適合退休資產。本文測試兩件事：把趨勢訊號改用在 <strong>1 倍 S&amp;P 500 / VT</strong> 上能把回撤壓多低？以及 D 本身的 Sharpe 能否再提高？
     </p>
     <ul class="toc">
       <li><a href="#tldr">結論</a></li>
       <li><a href="#picks">推薦組合</a></li>
       <li><a href="#global">全球版</a></li>
       <li><a href="#us">美股版</a></li>
-      <li><a href="#fire">放進 FIRE 模擬</a></li>
+      <li><a href="#fire">FIRE 模擬</a></li>
       <li><a href="#sharpe">D 的 Sharpe</a></li>
       <li><a href="#caveats">限制</a></li>
     </ul>
@@ -60,18 +69,18 @@ const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
 
   <section id="tldr">
     <div class="grid grid-4">
-      <Stat value={u2.full.sharpe.toFixed(2)} label="U2 Sharpe" note={`VT 買進持有 ${vtPick.full.sharpe.toFixed(2)}`} tone="good" />
+      <Stat value={u2.full.sharpe.toFixed(2)} label="U2 Sharpe（rf = 0）" note={`VT 買進持有 ${vtPick.full.sharpe.toFixed(2)}`} tone="good" />
       <Stat value={fs(u2.full.maxdd)} label="U2 最大回撤" note={`S&P 買進持有 ${fs(spxPick.full.maxdd)}`} tone="good" />
       <Stat value={`${u2.oos.cagr.toFixed(1)}%`} label="U2 2008+ 年化" note={`S&P 買進持有 ${spxPick.oos.cagr.toFixed(1)}%`} />
-      <Stat value="0%" label="跌破 2000 萬機率" note={`VT 買進持有 ${Math.min(...vtFireRange)}–${Math.max(...vtFireRange)}%`} tone="good" />
+      <Stat value="0%" label="跌破 2000 萬機率" note={`VT 買進持有 ${Math.min(...vtFireRange)}–${Math.max(...vtFireRange)}%（第一輪）`} tone="good" />
     </div>
     <div class="card tldr" style="margin-top:1rem">
       <h3 style="margin-top:0">結論</h3>
       <ol>
         <li><strong>保留訊號、拿掉槓桿</strong>：報酬接近買進持有，最大回撤縮至約三分之一。</li>
-        <li><strong>出場轉動能閘中期美債</strong>：126 日動能為正才持債，否則現金；年化多約 1pp，2022 年只跌 3–5%。</li>
+        <li><strong>出場轉動能閘中期美債（IEF）</strong>：126 日動能為正才持債，否則現金；年化多約 1pp，2022 年只跌 3–5%。</li>
         <li><strong>美股留停損，全球不留</strong>：1× VT 加停損或雙訊號在 2008 年後表現明顯惡化（Sharpe 0.12–0.48）。</li>
-        <li><strong>D 換訊號拉不動 Sharpe</strong>：真正有效的是出場持動能閘美債，外加一小塊 2× 美債。</li>
+        <li><strong>D 換訊號拉不動 Sharpe</strong>：真正有效的是出場持動能閘長天期美債（TLT），外加一小塊 2× 長天期美債（UBT）。</li>
         <li><strong>代價</strong>：約 30% 時間空手，V 型反彈與強牛市會落後。</li>
       </ol>
     </div>
@@ -80,7 +89,7 @@ const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
   <section id="picks">
     <h2>推薦組合與對照組</h2>
     <p>
-      全期 1992–2026；<strong>2008 年後為樣本外</strong>（此前 VT 為 MSCI World + EM 拼接）。已扣 30% 預扣稅，未扣資本利得稅。
+      全期 1992–2026；<strong>2008 年後為樣本外</strong>（此前 VT 為 MSCI World + EM 拼接）。已扣 30% 預扣稅，未扣資本利得稅；本頁 Sharpe 皆以 <strong>rf = 0</strong> 計算（與 <a href={`${base}/fire/#allocation`}>FIRE 配置頁</a> 超額報酬口徑不同，數值高約 0.1–0.2；代號對照：<code>U1 = A1</code>、<code>G2 = VTATR_bond</code>、<code>X1 = A1 + VTATR_bond</code>）。
     </p>
     <div class="table-wrap">
       <table>
@@ -105,7 +114,7 @@ const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
     <p class="scroll-hint">左右滑動看全表</p>
     <div class="grid grid-2" style="margin-top:1rem">
       <Chart
-        title="Sharpe（2008 年後）"
+        title="Sharpe（2008 年後，rf = 0）"
         height={240}
         spec={{ type: 'bar', horizontal: true, format: 'num', labels: chartRows.map((r) => r.l),
           datasets: [{ label: 'Sharpe', data: chartRows.map((r) => r.s), color: 'series-1' }] }}
@@ -125,13 +134,13 @@ const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>策略</th><th class="num">年化</th><th class="num">Sharpe</th><th class="num">最大回撤</th><th class="num">2008</th><th class="num">2022</th><th class="num">最差 10 年</th><th class="num">2008+ 年化 / Sharpe / 回撤</th></tr>
+          <tr><th>策略</th><th class="num">年化</th><th class="num">Sharpe</th><th class="num">最大回撤</th><th class="num">2008 報酬</th><th class="num">2022 報酬</th><th class="num">最差 10 年</th><th class="num">2008+ 年化 / Sharpe / 回撤</th></tr>
         </thead>
         <tbody>
           {glob.map((r) => (
             <tr class:list={{ best: r.best }}>
               <td>{r.strategy}</td><td class="num">{r.cagr.toFixed(1)}%</td><td class="num">{r.sharpe.toFixed(2)}</td><td class="num neg">{fs(r.maxdd)}</td>
-              <td class:list={['num', r.y2008 < 0 ? 'neg' : 'pos']}>{f(r.y2008)}</td><td class:list={['num', r.y2022 < 0 ? 'neg' : 'pos']}>{f(r.y2022)}</td>
+              <td class:list={['num', tone(r.y2008)]}>{f(r.y2008)}</td><td class:list={['num', tone(r.y2022)]}>{f(r.y2022)}</td>
               <td class="num">{r.worst10y < 0 ? '−' : ''}{Math.abs(r.worst10y).toFixed(1)}%</td><td class="num">{r.oos}</td>
             </tr>
           ))}
@@ -140,9 +149,9 @@ const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
     </div>
     <p class="scroll-hint">左右滑動看全表</p>
     <ul>
-      <li><strong>G2 首選</strong>：2008+ 年化近 VT（6.8% vs 6.9%），回撤剩三分之一（−17% vs −54%）。</li>
-      <li><strong>用 VT 自身訊號（勿套 D）</strong>：D 看美股，2008+ 與全球分歧（G4 Sharpe 0.52 vs G2 0.62）。</li>
-      <li><strong>G6（混 GEM）Sharpe 最高</strong>：加入月頻 12 個月動能可分散訊號風險，代價是 2022 年 −10%。</li>
+      <li><strong>G2 首選</strong>：2008+ 年化近 VT（{g2.oos.cagr.toFixed(1)}% vs {vtPick.oos.cagr.toFixed(1)}%），回撤剩三分之一（{fs(g2.oos.maxdd)} vs {fs(vtPick.oos.maxdd)}）。</li>
+      <li><strong>用 VT 自身訊號（勿套 D）</strong>：D 看美股，2008+ 與全球分歧（G4 Sharpe {g4Row.oos.sharpe.toFixed(2)} vs G2 {g2.oos.sharpe.toFixed(2)}）。</li>
+      <li><strong>G6（混 GEM）全球表全期 Sharpe 最高（{g6Row.sharpe.toFixed(2)}）</strong>：加入月頻 12 個月動能可分散訊號風險，代價是 2022 年 {f(g6Row.y2022)}。</li>
     </ul>
     <h3>VT 不採用的做法</h3>
     <div class="table-wrap">
@@ -163,13 +172,13 @@ const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>策略</th><th class="num">年化</th><th class="num">Sharpe</th><th class="num">最大回撤</th><th class="num">2008</th><th class="num">2022</th><th class="num">最差 10 年</th><th class="num">2008+ 年化 / Sharpe / 回撤</th></tr>
+          <tr><th>策略</th><th class="num">年化</th><th class="num">Sharpe</th><th class="num">最大回撤</th><th class="num">2008 報酬</th><th class="num">2022 報酬</th><th class="num">最差 10 年</th><th class="num">2008+ 年化 / Sharpe / 回撤</th></tr>
         </thead>
         <tbody>
           {us.map((r) => (
             <tr class:list={{ best: r.best }}>
               <td>{r.strategy}</td><td class="num">{r.cagr.toFixed(1)}%</td><td class="num">{r.sharpe.toFixed(2)}</td><td class="num neg">{fs(r.maxdd)}</td>
-              <td class:list={['num', r.y2008 < 0 ? 'neg' : 'pos']}>{f(r.y2008)}</td><td class:list={['num', r.y2022 < 0 ? 'neg' : 'pos']}>{f(r.y2022)}</td>
+              <td class:list={['num', tone(r.y2008)]}>{f(r.y2008)}</td><td class:list={['num', tone(r.y2022)]}>{f(r.y2022)}</td>
               <td class="num">{r.worst10y < 0 ? '−' : ''}{Math.abs(r.worst10y).toFixed(1)}%</td><td class="num">{r.oos}</td>
             </tr>
           ))}
@@ -178,11 +187,11 @@ const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
     </div>
     <p class="scroll-hint">左右滑動看全表</p>
     <ul>
-      <li><strong>U2 全面勝出</strong>：Sharpe 最高、最差 10 年 +5.6%、2008+ Sharpe 0.77。</li>
-      <li><strong>美股停損有效</strong>：不含停損的 U3 在 2022 年跌 −17%，D 的 8% 停損提前離場。</li>
-      <li><strong>U4 風險最低</strong>（−12%、波動 9%），但年化少約 2pp。</li>
+      <li><strong>U2 在美股單一組合中全面勝出</strong>：美股表 Sharpe 最高（{u2.full.sharpe.toFixed(2)}）、最差 10 年 +{u2Row.worst10y.toFixed(1)}%、2008+ 樣本外全場最高（Sharpe {u2.oos.sharpe.toFixed(2)}）。</li>
+      <li><strong>美股停損有效</strong>：不含停損的 U3 在 2022 年跌 {f(u3Row.y2022)}，D 的 8% 停損提前離場。</li>
+      <li><strong>U4 風險最低</strong>（{fs(u4Row.maxdd)}、波動 9%），但年化少約 {(u2.full.cagr - u4Row.cagr).toFixed(1)}pp。</li>
       <li><strong>進階成長</strong>：U5 / U6 年化約 12%、回撤 −24～−28%。</li>
-      <li><strong>X1（美股 + 全球各半）</strong>：全期 Sharpe 0.92、最差一年 −7%，分散單一訊號失效風險。</li>
+      <li><strong>X1（美股 + 全球各半）</strong>：全期 Sharpe 全場最高（{x1.full.sharpe.toFixed(2)}）、最差一年 −7%，分散單一訊號失效風險。</li>
     </ul>
   </section>
 
@@ -209,7 +218,7 @@ const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
   <section id="sharpe">
     <h2>D 的 Sharpe 能再提高嗎？</h2>
     <p>
-      <strong>換訊號無效</strong>：D 對單一指數擇時，Sharpe 上限受限於 NDX 趨勢本身的 Sharpe（約 0.65–0.72）。
+      以不含 A2 的 D 基準測試（1990–2026 收盤價篩選引擎，故 D 年化為 {dProd.cagr.toFixed(1)}%，略異於隔日開盤引擎 21.6%）。<strong>換訊號無效</strong>：D 對單一指數擇時，Sharpe 上限受限於 NDX 趨勢本身（約 0.65–0.72）。
     </p>
     <div class="table-wrap">
       <table>
@@ -222,10 +231,10 @@ const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
     <div class="callout">
       <strong>停損參數脆弱：</strong>8% / 60 天落在尖峰上——改 6% / 60 天 Sharpe 降至 0.53；改 10% / 60 天或 8% / 20 天則漏過網路泡沫，最差回撤跳至 −89%。樣本外優勢可能小於回測。
     </div>
-    <h3>有效做法：出場持美債 + 小比例美債</h3>
+    <h3>有效做法：出場持長天期美債（TLT）+ 小比例 2× 長天期美債（UBT）</h3>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>做法（1990–2026）</th><th class="num">年化</th><th class="num">Sharpe</th><th class="num">最大回撤</th><th class="num">10 年平均 Sharpe</th><th class="num">2022</th></tr></thead>
+        <thead><tr><th>做法（1990–2026，美債為長天期 TLT / 2× UBT）</th><th class="num">年化</th><th class="num">Sharpe</th><th class="num">最大回撤</th><th class="num">10 年平均 Sharpe</th><th class="num">2022 報酬</th></tr></thead>
         <tbody>
           {sleeve.map((r) => (
             <tr class:list={{ best: r.best }}><td>{r.variant}</td><td class="num">{r.cagr}</td><td class="num">{r.sharpe}</td><td class="num neg">{r.maxdd}</td><td class="num">{r.rolling10ySharpe}</td><td class="num neg">{r.y2022}</td></tr>
@@ -234,10 +243,9 @@ const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
       </table>
     </div>
     <ul>
-      <li><strong>低相關分散</strong>：D 持有 TQQQ 時與長債日相關約 −0.05；空手期（約 30%）多為熊市，美債報酬優於現金。</li>
-      <li><strong>動能閘不可省</strong>：無動能閘時 2022 年 D 由 −34% 惡化至 −51%；加動能閘縮至 −29%，配 20% 2× 動能閘美債再降至 −23%。</li>
-      <li><strong>黃金樣本短</strong>（僅 2005+），缺 1990 年代驗證。</li>
-      <li><strong>增幅有限</strong>：Sharpe 僅 +0.06（滾動 +0.08），且受惠於 1990–2020 債市多頭，未來應看 2008+ 較保守數字。</li>
+      <li><strong>低相關分散</strong>：D 持有 TQQQ 時與長天期美債日相關約 −0.05；空手期（約 30%）多為熊市，長債報酬優於現金。</li>
+      <li><strong>動能閘不可省</strong>：無動能閘時 2022 年 D 由 −34% 惡化至 −51%；加動能閘縮至 −29%，配 20% 2× 動能閘長債再降至 −23%。</li>
+      <li><strong>增幅有限</strong>：Sharpe 僅 +{(dBest.sharpe - dProd.sharpe).toFixed(2)}（滾動 +{(dBest.rolling10ySharpe - dProd.rolling10ySharpe).toFixed(2)}），且受惠於 1990–2020 債市多頭，未來應看 2008+ 較保守數字。（另測試黃金配置因資料僅始於 2005 年、缺 1990 年代驗證，未列入上表。）</li>
     </ul>
   </section>
 
@@ -246,7 +254,7 @@ const fs = (v: number) => (v < 0 ? `−${Math.abs(v)}%` : `${v}%`);
     <ul class="muted">
       <li><strong>熊市樣本少</strong>：實務請抓 −25～−30% 回撤，而非回測的 −14～−17%。</li>
       <li><strong>跳空風險</strong>：濾網躲不掉單日崩盤（1987 年提前出場有運氣成分）。</li>
-      <li><strong>V 型反彈落後</strong>：2008+ U2 年化落後 S&amp;P 買進持有 2.3pp。</li>
+      <li><strong>V 型反彈落後</strong>：2008+ U2 年化落後 S&amp;P 買進持有 {(spxPick.oos.cagr - u2.oos.cagr).toFixed(1)}pp。</li>
       <li><strong>早期資料拼接與選擇偏差</strong>：2008 前 VT 為拼接、D 參數在 NDX 上調出，請以 2008+ 欄位為準。</li>
       <li>目前僅為研究，尚未接入 <code>bot.py</code>。</li>
     </ul>

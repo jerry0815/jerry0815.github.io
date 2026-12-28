@@ -21,7 +21,7 @@ const tradeBotArticles = [
     step: '02',
     href: '/trade-bot/scenarios/',
     title: '三種情境比較：TQQQ / QQQ / VT',
-    desc: '高收益、穩定累積與保守配置，皆優於單純買進持有。',
+    desc: '高收益、穩定累積與保守配置，報酬或 Sharpe 皆優於單純買進持有。',
   },
   {
     step: '03',
@@ -52,9 +52,9 @@ const tradeBotArticles = [
         <h2>Trade Bot 趨勢策略</h2>
         <p class="muted small">雙指數 SMA 200 + ATR、S&amp;P 8% 停損、A2 分批出場。</p>
         <div class="metrics">
-          <div><strong>{recHead.avg.toFixed(1)}%</strong><span class="muted small">26 年平均年化</span></div>
-          <div><strong>−{Math.round(Math.abs(recHead.dd))}%</strong><span class="muted small">最差回撤</span></div>
-          <div><strong>~{recHead.trades} 次</strong><span class="muted small">26 年交易數</span></div>
+          <div><strong>{recHead.avg.toFixed(1)}%</strong><span class="muted small">26 年年化（D 基準）</span></div>
+          <div><strong>−{Math.round(Math.abs(recHead.dd))}%</strong><span class="muted small">最差回撤（不含 A2）</span></div>
+          <div><strong>~{recHead.trades} 回合</strong><span class="muted small">26 年進出回合</span></div>
         </div>
       </a>
       <a class="card pillar" href={`${base}/fire/`}>
@@ -65,7 +65,7 @@ const tradeBotArticles = [
         <h2>台灣 FIRE 計畫研究</h2>
         <p class="muted small">現金帳篷、雙觸發護欄、互動本金試算與 30× 退休配置。</p>
         <div class="metrics">
-          <div><strong>{(tpB.swr * 100).toFixed(1)}%</strong><span class="muted small">安全提領率</span></div>
+          <div><strong>{(tpB.swr * 100).toFixed(1)}%</strong><span class="muted small">安全提領率（不兼職）</span></div>
           <div><strong>{wan(tpB.capital)}</strong><span class="muted small">單身・台北本金</span></div>
           <div><strong>{fire.engine.horizon} 年</strong><span class="muted small">退休期間</span></div>
         </div>

@@ -26,60 +26,60 @@
     "single_taichung": {
       "label": "單身・台中",
       "monthly": {
-        "rent": 10000,
-        "food": 20000,
-        "transport": 1250,
-        "health_insurance": 5000,
+        "rent": 12000,
+        "food": 16000,
+        "transport": 2000,
+        "health_insurance": 1000,
         "misc": 6667,
         "utilities": 2000,
         "phone_internet": 1000,
-        "travel": 5000,
+        "travel": 9000,
         "large_expense_reserve": 3000
       },
       "temporary": {},
-      "annual_cost": 647004,
-      "first_year_cost": 647004,
+      "annual_cost": 632004,
+      "first_year_cost": 632004,
       "required": {
         "sp500_gross": {
           "capped_work_success_rate": {
             "swr": 0.042,
-            "capital": 15404857
+            "capital": 15047714
           },
           "comfortable_success_rate": {
             "swr": 0.032,
-            "capital": 20218875
+            "capital": 19750125
           },
           "no_cut_success_rate": {
             "swr": 0.024,
-            "capital": 26958500
+            "capital": 26333500
           }
         },
         "vt_gross": {
           "capped_work_success_rate": {
             "swr": 0.044,
-            "capital": 14704636
+            "capital": 14363727
           },
           "comfortable_success_rate": {
             "swr": 0.036,
-            "capital": 17972333
+            "capital": 17555667
           },
           "no_cut_success_rate": {
             "swr": 0.026,
-            "capital": 24884769
+            "capital": 24307846
           }
         },
         "vt_net": {
           "capped_work_success_rate": {
             "swr": 0.041,
-            "capital": 15780585
+            "capital": 15414732
           },
           "comfortable_success_rate": {
             "swr": 0.036,
-            "capital": 17972333
+            "capital": 17555667
           },
           "no_cut_success_rate": {
             "swr": 0.025,
-            "capital": 25880160
+            "capital": 25280160
           }
         }
       }
@@ -87,60 +87,60 @@
     "single_taipei": {
       "label": "單身・台北",
       "monthly": {
-        "rent": 15000,
-        "food": 25000,
+        "rent": 20000,
+        "food": 19000,
         "transport": 2500,
-        "health_insurance": 5000,
+        "health_insurance": 1000,
         "misc": 8333,
         "utilities": 2000,
         "phone_internet": 1000,
-        "travel": 5000,
+        "travel": 9000,
         "large_expense_reserve": 3000
       },
       "temporary": {},
-      "annual_cost": 801996,
-      "first_year_cost": 801996,
+      "annual_cost": 789996,
+      "first_year_cost": 789996,
       "required": {
         "sp500_gross": {
           "capped_work_success_rate": {
             "swr": 0.041,
-            "capital": 19560878
+            "capital": 19268195
           },
           "comfortable_success_rate": {
             "swr": 0.032,
-            "capital": 25062375
+            "capital": 24687375
           },
           "no_cut_success_rate": {
             "swr": 0.024,
-            "capital": 33416500
+            "capital": 32916500
           }
         },
         "vt_gross": {
           "capped_work_success_rate": {
             "swr": 0.043,
-            "capital": 18651070
+            "capital": 18372000
           },
           "comfortable_success_rate": {
             "swr": 0.036,
-            "capital": 22277667
+            "capital": 21944333
           },
           "no_cut_success_rate": {
             "swr": 0.026,
-            "capital": 30846000
+            "capital": 30384462
           }
         },
         "vt_net": {
           "capped_work_success_rate": {
             "swr": 0.041,
-            "capital": 19560878
+            "capital": 19268195
           },
           "comfortable_success_rate": {
             "swr": 0.036,
-            "capital": 22277667
+            "capital": 21944333
           },
           "no_cut_success_rate": {
             "swr": 0.025,
-            "capital": 32079840
+            "capital": 31599840
           }
         }
       }
@@ -148,60 +148,60 @@
     "couple_taichung": {
       "label": "夫妻・台中",
       "monthly": {
-        "rent": 18000,
-        "food": 40000,
-        "transport": 2500,
-        "health_insurance": 10000,
+        "rent": 23000,
+        "food": 28000,
+        "transport": 3500,
+        "health_insurance": 2000,
         "misc": 12500,
         "utilities": 3000,
         "phone_internet": 2000,
-        "travel": 10000,
+        "travel": 15000,
         "large_expense_reserve": 5000
       },
       "temporary": {},
-      "annual_cost": 1236000,
-      "first_year_cost": 1236000,
+      "annual_cost": 1128000,
+      "first_year_cost": 1128000,
       "required": {
         "sp500_gross": {
           "capped_work_success_rate": {
             "swr": 0.04,
-            "capital": 30900000
+            "capital": 28200000
           },
           "comfortable_success_rate": {
             "swr": 0.032,
-            "capital": 38625000
+            "capital": 35250000
           },
           "no_cut_success_rate": {
             "swr": 0.024,
-            "capital": 51500000
+            "capital": 47000000
           }
         },
         "vt_gross": {
           "capped_work_success_rate": {
-            "swr": 0.042,
-            "capital": 29428571
+            "swr": 0.043,
+            "capital": 26232558
           },
           "comfortable_success_rate": {
             "swr": 0.036,
-            "capital": 34333333
+            "capital": 31333333
           },
           "no_cut_success_rate": {
             "swr": 0.026,
-            "capital": 47538462
+            "capital": 43384615
           }
         },
         "vt_net": {
           "capped_work_success_rate": {
             "swr": 0.04,
-            "capital": 30900000
+            "capital": 28200000
           },
           "comfortable_success_rate": {
             "swr": 0.036,
-            "capital": 34333333
+            "capital": 31333333
           },
           "no_cut_success_rate": {
             "swr": 0.025,
-            "capital": 49440000
+            "capital": 45120000
           }
         }
       }
@@ -209,60 +209,60 @@
     "couple_taipei": {
       "label": "夫妻・台北",
       "monthly": {
-        "rent": 25000,
-        "food": 50000,
+        "rent": 33000,
+        "food": 33000,
         "transport": 5000,
-        "health_insurance": 10000,
+        "health_insurance": 2000,
         "misc": 15000,
         "utilities": 3000,
         "phone_internet": 2000,
-        "travel": 10000,
+        "travel": 15000,
         "large_expense_reserve": 5000
       },
       "temporary": {},
-      "annual_cost": 1500000,
-      "first_year_cost": 1500000,
+      "annual_cost": 1356000,
+      "first_year_cost": 1356000,
       "required": {
         "sp500_gross": {
           "capped_work_success_rate": {
             "swr": 0.04,
-            "capital": 37500000
+            "capital": 33900000
           },
           "comfortable_success_rate": {
             "swr": 0.032,
-            "capital": 46875000
+            "capital": 42375000
           },
           "no_cut_success_rate": {
             "swr": 0.024,
-            "capital": 62500000
+            "capital": 56500000
           }
         },
         "vt_gross": {
           "capped_work_success_rate": {
             "swr": 0.042,
-            "capital": 35714286
+            "capital": 32285714
           },
           "comfortable_success_rate": {
             "swr": 0.036,
-            "capital": 41666667
+            "capital": 37666667
           },
           "no_cut_success_rate": {
             "swr": 0.026,
-            "capital": 57692308
+            "capital": 52153846
           }
         },
         "vt_net": {
           "capped_work_success_rate": {
             "swr": 0.039,
-            "capital": 38461538
+            "capital": 34769231
           },
           "comfortable_success_rate": {
             "swr": 0.036,
-            "capital": 41666667
+            "capital": 37666667
           },
           "no_cut_success_rate": {
             "swr": 0.025,
-            "capital": 60000000
+            "capital": 54240000
           }
         }
       }
@@ -270,14 +270,14 @@
     "couple_child_taichung": {
       "label": "夫妻+1孩・台中",
       "monthly": {
-        "rent": 18000,
-        "food": 40000,
-        "transport": 2500,
-        "health_insurance": 10000,
+        "rent": 23000,
+        "food": 28000,
+        "transport": 3500,
+        "health_insurance": 2000,
         "misc": 12500,
         "utilities": 3000,
         "phone_internet": 2000,
-        "travel": 10000,
+        "travel": 15000,
         "large_expense_reserve": 5000
       },
       "temporary": {
@@ -286,55 +286,55 @@
           "monthly": {
             "living": 8000,
             "education": 8000,
-            "insurance": 1500,
-            "extra_rent": 4000,
-            "travel": 2500
+            "insurance": 1000,
+            "extra_rent": 5000,
+            "travel": 4000
           }
         }
       },
-      "annual_cost": 1236000,
-      "first_year_cost": 1524000,
+      "annual_cost": 1128000,
+      "first_year_cost": 1440000,
       "required": {
         "sp500_gross": {
           "capped_work_success_rate": {
             "swr": 0.04,
-            "capital": 38100000
+            "capital": 36000000
           },
           "comfortable_success_rate": {
             "swr": 0.032,
-            "capital": 47625000
+            "capital": 45000000
           },
           "no_cut_success_rate": {
             "swr": 0.024,
-            "capital": 63500000
+            "capital": 60000000
           }
         },
         "vt_gross": {
           "capped_work_success_rate": {
-            "swr": 0.044,
-            "capital": 34636364
+            "swr": 0.045,
+            "capital": 32000000
           },
           "comfortable_success_rate": {
             "swr": 0.036,
-            "capital": 42333333
+            "capital": 40000000
           },
           "no_cut_success_rate": {
             "swr": 0.026,
-            "capital": 58615385
+            "capital": 55384615
           }
         },
         "vt_net": {
           "capped_work_success_rate": {
             "swr": 0.04,
-            "capital": 38100000
+            "capital": 36000000
           },
           "comfortable_success_rate": {
             "swr": 0.036,
-            "capital": 42333333
+            "capital": 40000000
           },
           "no_cut_success_rate": {
             "swr": 0.025,
-            "capital": 60960000
+            "capital": 57600000
           }
         }
       }
@@ -342,14 +342,14 @@
     "couple_child_taipei": {
       "label": "夫妻+1孩・台北",
       "monthly": {
-        "rent": 25000,
-        "food": 50000,
+        "rent": 33000,
+        "food": 33000,
         "transport": 5000,
-        "health_insurance": 10000,
+        "health_insurance": 2000,
         "misc": 15000,
         "utilities": 3000,
         "phone_internet": 2000,
-        "travel": 10000,
+        "travel": 15000,
         "large_expense_reserve": 5000
       },
       "temporary": {
@@ -358,55 +358,55 @@
           "monthly": {
             "living": 8000,
             "education": 10000,
-            "insurance": 1500,
-            "extra_rent": 6000,
-            "travel": 2500
+            "insurance": 1000,
+            "extra_rent": 9000,
+            "travel": 4000
           }
         }
       },
-      "annual_cost": 1500000,
-      "first_year_cost": 1836000,
+      "annual_cost": 1356000,
+      "first_year_cost": 1740000,
       "required": {
         "sp500_gross": {
           "capped_work_success_rate": {
             "swr": 0.04,
-            "capital": 45900000
+            "capital": 43500000
           },
           "comfortable_success_rate": {
             "swr": 0.032,
-            "capital": 57375000
+            "capital": 54375000
           },
           "no_cut_success_rate": {
             "swr": 0.024,
-            "capital": 76500000
+            "capital": 72500000
           }
         },
         "vt_gross": {
           "capped_work_success_rate": {
             "swr": 0.044,
-            "capital": 41727273
+            "capital": 39545455
           },
           "comfortable_success_rate": {
             "swr": 0.036,
-            "capital": 51000000
+            "capital": 48333333
           },
           "no_cut_success_rate": {
             "swr": 0.026,
-            "capital": 70615385
+            "capital": 66923077
           }
         },
         "vt_net": {
           "capped_work_success_rate": {
             "swr": 0.04,
-            "capital": 45900000
+            "capital": 43500000
           },
           "comfortable_success_rate": {
             "swr": 0.036,
-            "capital": 51000000
+            "capital": 48333333
           },
           "no_cut_success_rate": {
             "swr": 0.025,
-            "capital": 73440000
+            "capital": 69600000
           }
         }
       }
@@ -559,21 +559,21 @@
       5.9286,
       8.1964,
       10.9107,
-      13.7321,
-      16.3929,
-      19.2857,
-      21.4107,
-      23.4107,
-      25.5357,
-      27.4286,
-      29.4464,
-      30.9286,
-      32.375,
-      33.2857,
-      34.9643,
-      36.2857,
-      37.2143,
-      38.6607
+      13.6964,
+      16.3393,
+      19.25,
+      21.375,
+      23.3393,
+      25.4286,
+      27.3571,
+      29.3214,
+      30.8036,
+      32.25,
+      33.1071,
+      34.7679,
+      36.1071,
+      37.0714,
+      38.3929
     ],
     "avg_years_tier2_worked": [
       0,
@@ -587,20 +587,20 @@
       0.875,
       1.4464,
       2.4821,
-      3.4821,
-      4.6786,
+      3.5,
+      4.5179,
       5.9643,
-      7.4286,
-      8.9286,
-      10.625,
-      12.3393,
-      14.0357,
-      15.7321,
-      17.75,
-      19.2857,
-      21.0714,
-      22.9286,
-      24.5179
+      7.375,
+      8.7679,
+      10.5536,
+      12.1786,
+      13.8571,
+      15.5714,
+      17.4821,
+      19.0536,
+      20.8929,
+      22.6607,
+      24.2857
     ]
   },
   "sensitivity": [
@@ -695,7 +695,7 @@
         "avg_years_below_90": 8.1964,
         "avg_years_below_75": 8.1964,
         "avg_years_worked": 0.875,
-        "median_end_real_multiple": 2.6357
+        "median_end_real_multiple": 2.6375
       },
       {
         "method": "guyton_klinger",
@@ -716,10 +716,10 @@
         "median_mean_spend": 0.922,
         "p5_min_spend": 0.7,
         "worst_min_spend": 0.7,
-        "avg_years_below_90": 13.7321,
-        "avg_years_below_75": 13.7321,
+        "avg_years_below_90": 13.6964,
+        "avg_years_below_75": 13.6964,
         "avg_years_worked": 2.4821,
-        "median_end_real_multiple": 2.2021
+        "median_end_real_multiple": 2.2051
       },
       {
         "method": "guyton_klinger",
@@ -740,10 +740,10 @@
         "median_mean_spend": 0.898,
         "p5_min_spend": 0.7,
         "worst_min_spend": 0.7,
-        "avg_years_below_90": 19.2857,
-        "avg_years_below_75": 19.2857,
-        "avg_years_worked": 4.6786,
-        "median_end_real_multiple": 2.0059
+        "avg_years_below_90": 19.25,
+        "avg_years_below_75": 19.25,
+        "avg_years_worked": 4.5179,
+        "median_end_real_multiple": 1.9986
       },
       {
         "method": "guyton_klinger",
@@ -764,10 +764,10 @@
         "median_mean_spend": 0.868,
         "p5_min_spend": 0.7,
         "worst_min_spend": 0.7,
-        "avg_years_below_90": 23.4107,
-        "avg_years_below_75": 23.4107,
-        "avg_years_worked": 7.4286,
-        "median_end_real_multiple": 1.8794
+        "avg_years_below_90": 23.3393,
+        "avg_years_below_75": 23.3393,
+        "avg_years_worked": 7.375,
+        "median_end_real_multiple": 1.8934
       },
       {
         "method": "guyton_klinger",
