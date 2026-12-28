@@ -4,7 +4,7 @@ Static site built with [Astro](https://astro.build) + [Chart.js](https://www.cha
 
 | Page | Path | Source data |
 | --- | --- | --- |
-| Home | `/` | — |
+| Home | `/` | `src/data/tradebot.json` + `src/data/fire.json` |
 | Trade Bot strategy | `/trade-bot/` | `src/data/tradebot.json` ([`jerry0815/trade_bot`](https://github.com/jerry0815/trade_bot)) |
 | Trend strategy in 3 scenarios | `/trade-bot/scenarios/` | `src/data/tradebot.json` + `src/data/lowrisk.json` |
 | Research: why SMA | `/trade-bot/research/` | `src/data/tradebot.json` |

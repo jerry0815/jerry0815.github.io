@@ -38,9 +38,9 @@ python scripts/export_site_data.py --out <dir>
 
 | `name` | Exported by | Site file | Used by |
 | :--- | :--- | :--- | :--- |
-| `tradebot` | trade_bot | `src/data/tradebot.json` | `/trade-bot/`, `/trade-bot/research/`, `/trade-bot/scenarios/` |
+| `tradebot` | trade_bot | `src/data/tradebot.json` | `/`, `/trade-bot/`, `/trade-bot/research/`, `/trade-bot/scenarios/` |
 | `lowrisk` | trade_bot | `src/data/lowrisk.json` | `/trade-bot/low-risk/`, `/trade-bot/scenarios/` |
-| `fire` | fire_plan_simulation | `src/data/fire.json` | `/fire/` |
+| `fire` | fire_plan_simulation | `src/data/fire.json` | `/`, `/fire/` |
 | `fire_allocation` | fire_plan_simulation | `src/data/fire_allocation.json` | `/fire/#allocation` |
 
 `data` must have the same shape as the committed site file: every key the site
