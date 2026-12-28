@@ -15,8 +15,7 @@ const se = d.smaVsEma;
     <span class="tag">Trade Bot · 研究</span>
     <h1>為什麼最後選 SMA？</h1>
     <p class="lead">
-      在定案之前，我比較了四種訊號家族、三個槓桿層級、兩個訊號來源、44 組參數，並做了樣本外驗證，
-      之後又花了一整輪嘗試用選擇權、波動率調整、動態槓桿去「改良」它。這頁是整個決策過程的紀錄。
+      比較四種訊號家族、三個槓桿層級、44 組參數樣本外驗證，以及選擇權與波動率調整等改良測試。
     </p>
     <ul class="toc">
       <li><a href="#tldr">結論</a></li>
@@ -31,26 +30,24 @@ const se = d.smaVsEma;
 
   <section id="tldr">
     <div class="card tldr">
-      <h3 style="margin-top:0">結論先講</h3>
+      <h3 style="margin-top:0">結論</h3>
       <ol>
-        <li><strong>VIX 與 RSI 直接出局</strong>：3 倍槓桿下平均年化為負，回撤接近 −100%。</li>
-        <li><strong>SMA 與 EMA 報酬幾乎打平</strong>（差距 &lt; 0.5pp），但在 NASDAQ-100 上，<strong>SMA 在每個槓桿層級的最大回撤都比較淺</strong>——對槓桿商品而言，能不能「活下來」比多 0.2% 報酬更重要。</li>
-        <li><strong>不追求最佳化參數</strong>：網格搜尋選出的「最佳」組合在樣本外只排到 {d.oos.variants} 組中的第 {d.oos.oosRank} 名，所以保留簡單的預設 ATR×2.5。</li>
-        <li><strong>真正有用的改進是結構性的</strong>：雙指數一致（減少假訊號）與移動停損（崩盤保護），而不是更聰明的訊號。</li>
+        <li><strong>VIX 與 RSI 出局</strong>：3× 下年化為負，回撤近 −100%。</li>
+        <li><strong>SMA 勝在回撤</strong>：與 EMA 報酬差距 &lt; 0.5pp，但 NDX 各槓桿層級最大回撤皆較淺。</li>
+        <li><strong>不做參數最佳化</strong>：樣本內冠軍在樣本外落到第 {d.oos.oosRank} / {d.oos.variants} 名，維持預設 ATR×2.5。</li>
+        <li><strong>有效改進來自結構</strong>：雙訊號一致與移動停損，而非更複雜的指標。</li>
       </ol>
     </div>
   </section>
 
   <section id="families">
-    <h2>1. 訊號家族比較：SMA / EMA / VIX / RSI</h2>
+    <h2>1. 訊號家族：SMA / EMA / VIX / RSI</h2>
     <p>
-      第一步是決定要用哪一類訊號。四個候選都在相同條件下回測：交易 3 倍 NDX 曝險、26 年滾動視窗、隔日開盤成交。
-      <span class="muted">（{d.table1_3x.note}）</span>
+      相同條件回測（3× NDX、26 年滾動視窗、隔日開盤成交；<span class="muted">{d.table1_3x.note}</span>）：
     </p>
     <div class="grid grid-2">
       <Chart
         title="平均年化報酬（3×）"
-        subtitle="數值越高越好"
         height={260}
         spec={{ type: 'bar', horizontal: true, format: 'pct1', labels: t1.map((r) => r.strategy),
           datasets: [{ label: '平均年化', data: t1.map((r) => r.avg), color: 'series-1' }] }}
@@ -77,16 +74,14 @@ const se = d.smaVsEma;
       </table>
     </div>
     <div class="callout">
-      VIX &lt; 25 濾網在 26 年內交易 124 次，頻繁進出被槓桿的波動耗損吃光；RSI 30/70 是逆勢指標，在長期趨勢中反覆抄底失敗。
-      兩者在 3 倍槓桿下都輸給什麼都不做的買進持有。<strong>趨勢類（SMA / EMA）是唯一可行的方向。</strong>
+      VIX &lt; 25 在 26 年交易 124 次，耗損嚴重；RSI 30/70 屬逆勢指標，在大趨勢中反覆抄底失敗。兩者皆輸給買進持有，<strong>趨勢類（SMA / EMA）是唯一可行方向。</strong>
     </div>
   </section>
 
   <section id="sma-ema">
     <h2>2. SMA vs EMA：報酬打平，回撤決勝</h2>
     <p>
-      SMA 200（加 ATR×2.5 緩衝）與 EMA 50/200 交叉在各槓桿層級的平均報酬差距都在 0.5 個百分點以內，
-      但在 NASDAQ-100 自身訊號上，<strong>SMA 的最大回撤在 1×、2×、3× 都比較淺</strong>。
+      各槓桿層級報酬差距都在 0.5pp 內，但以 NDX 自身訊號看，<strong>SMA 在 1×、2×、3× 回撤皆較淺</strong>。
     </p>
     <div class="grid grid-2">
       <Chart
@@ -126,47 +121,40 @@ const se = d.smaVsEma;
         </tbody>
       </table>
     </div>
-    <h3>為什麼回撤比較重要？</h3>
+    <h3>為什麼重視回撤？</h3>
     <ul>
-      <li><strong>回撤是非線性的</strong>：−85% 需要漲 567% 才回本，−90% 需要漲 900%。在 3 倍槓桿下，5 個百分點的回撤差距等於多一倍的回本難度。</li>
-      <li><strong>行為上的存活</strong>：真實世界中，能撐過最深回撤而不放棄策略的人，才拿得到平均報酬。</li>
-      <li><strong>SMA 的 ATR 緩衝本身就是一層雜訊過濾</strong>，讓「中性區間」維持原部位，後續疊加雙訊號與停損時行為更容易推理。</li>
+      <li><strong>非線性回本</strong>：−85% 需漲 567% 回本，−90% 需漲 900%；5pp 差距近乎翻倍。</li>
+      <li><strong>行為存活</strong>：撐得過最深回撤，才拿得到長期平均報酬。</li>
+      <li><strong>內建緩衝</strong>：ATR 中性區間減少雜訊，疊加雙訊號與停損時行為清晰。</li>
     </ul>
     <div class="callout">
-      <strong>誠實的附註：</strong>若改用 S&amp;P 500 自己的訊號，EMA 在報酬與回撤上都略勝 SMA；在全球股市（VT）資料上 EMA 也領先。
-      後續研究把 EMA 50/200 放進正式的雙訊號規則中比較，結果是<strong>「大致中性」</strong>——它只是換了衣服的同一種趨勢訊號。
-      既然沒有明確優勢，就保留回撤較淺、已經經過多輪驗證的 SMA。
+      <strong>附註：</strong>改用 S&amp;P 500 或 VT 自身訊號時 EMA 略勝；但把 EMA 50/200 放進正式雙訊號規則後結果大致中性，無明確優勢，因此保留 SMA。
     </div>
   </section>
 
   <section id="oos">
-    <h2>3. 參數最佳化？樣本外說不</h2>
+    <h2>3. 參數最佳化？樣本外無效</h2>
     <p>
-      接著我做了 {d.oos.variants} 組參數的網格搜尋：SMA / EMA × ATR 倍數（1.5–3.5）× 訊號來源（NDX / S&amp;P 500）× T+2 確認開關。
-      問題是：挑出來的「最佳組合」是真的比較好，還是只是剛好擬合了這段歷史？
+      對 {d.oos.variants} 組參數（SMA / EMA × ATR 1.5–3.5 × 訊號來源 × T+2 開關）做網格搜尋：以 2016 年前視窗挑冠軍，再以未見過的 2016–2026 評估全部組合。
     </p>
-    <p>驗證方式：只用 2016 年以前結束的視窗挑選冠軍，再拿從未見過的 2016–2026 年資料評估全部 {d.oos.variants} 組。</p>
     <div class="grid grid-4">
       <div class="card"><div class="muted small">樣本內冠軍</div><div class="big">{d.oos.inSampleWinner}</div></div>
-      <div class="card"><div class="muted small">樣本外排名</div><div class="big">#{d.oos.oosRank} / {d.oos.variants}</div><div class="muted small">落在後 1/3</div></div>
-      <div class="card"><div class="muted small">樣本外報酬</div><div class="big">{d.oos.oosTwr}%</div><div class="muted small">全部中位數 {d.oos.median}%</div></div>
-      <div class="card"><div class="muted small">樣本外第一名</div><div class="big">{d.oos.oosBestTwr}%</div><div class="muted small">只差 T+2 一個開關</div></div>
+      <div class="card"><div class="muted small">樣本外排名</div><div class="big">#{d.oos.oosRank} / {d.oos.variants}</div><div class="muted small">後 1/3</div></div>
+      <div class="card"><div class="muted small">樣本外報酬</div><div class="big">{d.oos.oosTwr}%</div><div class="muted small">中位數 {d.oos.median}%</div></div>
+      <div class="card"><div class="muted small">樣本外第 1 名</div><div class="big">{d.oos.oosBestTwr}%</div><div class="muted small">僅差 T+2 開關</div></div>
     </div>
     <div class="callout">
-      策略本身在樣本外仍然賺錢（{d.oos.oosTwr}% 甚至高於樣本內的 {d.oos.inSampleTwr}%），但<strong>「挑選參數」這個流程沒有預測力</strong>：
-      同一組 ATR 與訊號，只是 T+2 開或關，就從第 {d.oos.oosRank} 名變成第 1 名。結論是不要把網格搜尋的冠軍當真，
-      維持簡單、可解釋的預設值（SMA 200、ATR×2.5），把力氣放在結構性的改進上。
+      策略在樣本外仍賺錢（{d.oos.oosTwr}% vs 樣本內 {d.oos.inSampleTwr}%），但<strong>挑選參數沒有預測力</strong>：同組參數只差 T+2 開關就從第 {d.oos.oosRank} 名跳到第 1 名。維持預設值（SMA 200、ATR×2.5）即可。
     </div>
   </section>
 
   <section id="source">
-    <h2>4. 訊號來源與雜訊過濾：雙訊號一致勝出</h2>
+    <h2>4. 雜訊過濾：雙訊號一致勝出</h2>
     <p>
-      單一指數的帶狀突破可能只是一日的假訊號。測試了兩種過濾方式：<strong>T+2 確認</strong>（訊號連續兩天才行動）
-      與<strong>雙訊號一致</strong>（NDX 與 S&amp;P 500 都同意才切換）。<span class="muted">（{d.signalSource.note}）</span>
+      對比 <strong>T+2 確認</strong>（連續兩日確認）與<strong>雙訊號一致</strong>（NDX 與 S&amp;P 500 同意才切換；<span class="muted">{d.signalSource.note}</span>）：
     </p>
     <Chart
-      title="各訊號設定的平均年化報酬"
+      title="各訊號設定平均年化報酬"
       height={300}
       spec={{ type: 'bar', horizontal: true, format: 'pct1', labels: d.signalSource.rows.map((r) => r.setup),
         datasets: [{ label: '平均年化', data: d.signalSource.rows.map((r) => r.avg), color: 'series-1' }] }}
@@ -184,15 +172,15 @@ const se = d.smaVsEma;
       </table>
     </div>
     <ul>
-      <li><strong>雙訊號一致</strong>在所有報酬指標上勝出，交易次數也最少（9 次 vs 單一訊號 12–15 次）。</li>
-      <li><strong>T+2 疊加在雙訊號上反而變差</strong>（25.81% → 24.16%）：兩者過濾的是同一種雜訊，疊加只會多一次延遲。</li>
-      <li><strong>移動停損</strong>把最差回撤從 −85% 拉到 −65%，報酬只少約 1 個百分點——這才是推薦配置。</li>
+      <li><strong>雙訊號一致</strong>全指標勝出，交易最少（9 次 vs 單一訊號 12–15 次）。</li>
+      <li><strong>疊加 T+2 反而變差</strong>（25.81% → 24.16%）：重複過濾雜訊，只增加延遲。</li>
+      <li><strong>加上移動停損</strong>將最差回撤從 −85% 壓至 −65%，報酬僅少約 1pp。</li>
     </ul>
   </section>
 
   <section id="negative">
-    <h2>5. 試過但沒採用的改良（負面結果）</h2>
-    <p>定案後，我又花了一整輪研究嘗試「改良」它。答案是：<strong>沒有一個打敗原本的趨勢規則</strong>。</p>
+    <h2>5. 未採用的改良（負面結果）</h2>
+    <p>測試過以下延伸方向，<strong>皆未打敗原趨勢規則</strong>：</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>想法</th><th class="text">結果</th><th class="text">結論</th></tr></thead>
@@ -204,19 +192,17 @@ const se = d.smaVsEma;
       </table>
     </div>
     <div class="callout">
-      選擇權研究的早期版本曾「確信」Collar 策略勝出（Calmar 高達 ~4），後來發現是兩個回測 bug：
-      一天的前視偏差（用當天收盤價決定當天部位），以及履約價選擇與定價使用不同的波動率。
-      <strong>警訊是：把買入的賣權變貴，買賣權的策略反而變好</strong>——這在一致的模型中不可能發生。
+      早期選擇權 Collar 回測曾出現 Calmar ~4，追查發現是兩處 bug（1 日前視偏差 + 履約價與定價波動率不一致）；<strong>把賣權調貴後策略反而變好</strong>正是模型矛盾的警訊。
     </div>
   </section>
 
   <section id="lessons">
     <h2>心得</h2>
     <div class="grid grid-2">
-      <div class="card"><h3 style="margin-top:0">槓桿層級才是關鍵</h3><p class="muted">唯一能顯著改變 −50% ~ −65% 最差回撤的槓桿是「槓桿本身」——2 倍約可將最差回撤減半，報酬只小幅下降。更聰明的訊號做不到。</p></div>
-      <div class="card"><h3 style="margin-top:0">重複是改良的隱形殺手</h3><p class="muted">波動率調整與選擇權保護，提供的大多是趨勢規則（轉入現金）早已提供的保護，邊際價值接近零。</p></div>
-      <div class="card"><h3 style="margin-top:0">對漂亮的表格保持懷疑</h3><p class="muted">單一路徑、無摩擦成本的回測會高估。每個新想法都要過樣本外、重建資料與正式引擎的檢查，舉證責任在新想法身上。</p></div>
-      <div class="card"><h3 style="margin-top:0">「找不到更好的」也是結論</h3><p class="muted">它代表現有策略已接近實務上的最佳點，剩下的取捨是結構性的（槓桿），而不是缺了某個訊號。</p></div>
+      <div class="card"><h3 style="margin-top:0">槓桿才是關鍵</h3><p class="muted">唯一能把 −50%～−65% 回撤減半的是降槓桿（如改 2×），不是更聰明的訊號。</p></div>
+      <div class="card"><h3 style="margin-top:0">避免重複保護</h3><p class="muted">波動率調整與選擇權保護與「空頭轉現金」高度重疊，邊際價值趨近零。</p></div>
+      <div class="card"><h3 style="margin-top:0">懷疑漂亮表格</h3><p class="muted">單一路徑、無摩擦回測易高估；新想法須通過樣本外與正式引擎驗證。</p></div>
+      <div class="card"><h3 style="margin-top:0">「找不到更好」也是結論</h3><p class="muted">代表現有規則已近實務最適點，剩下的是風險偏好取捨。</p></div>
     </div>
   </section>
 
@@ -226,7 +212,7 @@ const se = d.smaVsEma;
   />
 
   <p class="disclaimer">
-    所有數字來自 <a href={d.source}>trade_bot</a> 的回測文件。滾動視窗彼此大量重疊（相鄰視窗共享近乎全部資料），獨立證據遠少於視窗數量所暗示的。本頁不構成投資建議。
+    滾動視窗彼此高度重疊，獨立樣本數遠少於視窗總數。
   </p>
 </Base>
 

@@ -5,21 +5,21 @@ import TradeBotTabs from '../../components/TradeBotTabs.astro';
 import SeriesNav from '../../components/SeriesNav.astro';
 import Stat from '../../components/Stat.astro';
 import d from '../../data/tradebot.json';
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const pct = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}%`;
 const pct1 = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
 const pct0 = (v: number) => `${v < 0 ? '−' : ''}${Math.round(Math.abs(v))}%`;
 const [recHead, , bhHead] = d.headline.rows;
 const staged = (d as any).stagedExit;
+const rowD = d.tenYear.rows.find((r) => r.cfg === 'D')!;
+const rowBH = d.tenYear.rows.find((r) => r.cfg === 'BH')!;
 ---
-<Base title="Trade Bot 策略" description="TQQQ 趨勢追蹤機器人：SMA 200 + ATR、雙訊號一致、移動停損與 A2 分批出場的四層架構與回測表現。">
+<Base title="Trade Bot 策略" description="TQQQ 趨勢追蹤機器人：SMA 200 + ATR、雙訊號一致、移動停損與 A2 分批出場。">
   <TradeBotTabs />
   <header class="page-header">
-    <span class="tag">量化交易 · <a href={d.source}>GitHub 原始碼</a></span>
+    <span class="tag">量化交易 · <a href={d.source}>GitHub</a></span>
     <h1>TQQQ Trend-Follower Bot</h1>
     <p class="lead">
-      只有在 <strong>NASDAQ-100 與 S&amp;P 500 同時呈多頭趨勢</strong>時才持有 3 倍槓桿的 TQQQ，出場時透過 <strong>A2 分批出場</strong>（先賣 2/3、保留 1/3 最多 20 個交易日）降低急跌後反彈的磨損；
-      免稅帳戶再加上 <strong>S&amp;P 500 8% / 60 日移動停損</strong>做崩盤保護。每個美股交易日收盤後由 GitHub Actions 自動計算，並透過 Discord 推送建議。
+      只在 <strong>NASDAQ-100 與 S&amp;P 500 同時呈多頭</strong>時持有 3 倍槓桿 TQQQ，搭配 <strong>A2 分批出場</strong>與（免稅帳戶）<strong>S&amp;P 8% 移動停損</strong>；每日美股收盤後自動運算並推送 Discord。
     </p>
     <ul class="toc">
       <li><a href="#perf">回測表現</a></li>
@@ -32,11 +32,11 @@ const staged = (d as any).stagedExit;
   </header>
 
   <section id="perf">
-    <h2>回測表現 <span class="tag">基準回測（不含 A2）</span></h2>
+    <h2>回測表現 <span class="tag">不含 A2 基準</span></h2>
     <div class="grid grid-4">
-      <Stat label="平均年化報酬（推薦配置）" value={pct1(recHead.avg)} note="26 年滾動視窗平均" tone="good" />
-      <Stat label="最差回撤" value={pct0(recHead.dd)} note={`買進持有為 ${pct0(bhHead.dd)}`} />
-      <Stat label="26 年交易次數" value={`~${recHead.trades}`} note="平均每年不到 1 次" />
+      <Stat label="平均年化（推薦）" value={pct1(recHead.avg)} note="26 年滾動平均" tone="good" />
+      <Stat label="最差回撤" value={pct0(recHead.dd)} note={`買進持有 ${pct0(bhHead.dd)}`} />
+      <Stat label="26 年交易數" value={`~${recHead.trades}`} note="每年不到 1 次" />
       <Stat label="3× 買進持有" value={pct1(bhHead.avg)} note="同期平均年化" tone="bad" />
     </div>
 
@@ -53,18 +53,17 @@ const staged = (d as any).stagedExit;
       </table>
     </div>
     <p class="muted small">
-      26 年滾動視窗（172 個，逐月起始，不含 A2 基準）、隔日開盤成交、依年代的融資利率與現金殖利率。
-      生產引擎單一連續路徑 1990–2026（D 基準）：年化約 {d.headline.singlePath.cagr}%、最大回撤約 {pct0(d.headline.singlePath.maxdd)}、Sharpe ≈ {d.headline.singlePath.sharpe}、Calmar ≈ {d.headline.singlePath.calmar}（加上實盤 <a href="#staged">A2 分批出場</a> 後提升至 23.8% / −63% / Sharpe 0.67）。
+      172 個 26 年滾動視窗（隔日開盤成交、依年代融資利率與現金殖利率）。
+      1990–2026 單一路徑（D 基準）：年化 {d.headline.singlePath.cagr}%、最大回撤 {pct0(d.headline.singlePath.maxdd)}、Sharpe {d.headline.singlePath.sharpe}、Calmar {d.headline.singlePath.calmar}（加上 <a href="#staged">A2</a> 後為 23.8% / −63% / 0.67）。
     </p>
     <div class="callout">
-      <strong>一句話總結：</strong>把一檔在網路泡沫與 2008 金融海嘯中被買進持有打到近乎歸零的 3 倍 ETF，變成年化約 {Math.round(recHead.avg)}% 且可以「活下來」的複利工具——
-      代價是最差仍有約 {pct0(recHead.dd)} 的回撤，這是槓桿本身的結構性下限（改用 2 倍約可減半）。
+      <strong>重點：</strong>買進持有 3× 在 2000 與 2008 年近乎歸零；趨勢規則把它變成年化約 {Math.round(recHead.avg)}% 的複利工具，代價是最差仍有約 {pct0(recHead.dd)} 回撤（改 2× 可減半）。
     </div>
   </section>
 
   <section id="how">
     <h2>四層架構</h2>
-    <p>每一層都在修補前一層的弱點；線上 <code>bot.py</code> 推送的最終建議是四層的綜合判斷（免稅帳戶跑 <strong>D + A2</strong>、應稅帳戶跑 <strong>C + A2</strong>）。</p>
+    <p><code>bot.py</code> 疊加四層規則，產出免稅帳戶（<strong>D + A2</strong>）與應稅帳戶（<strong>C + A2</strong>）建議：</p>
     <div class="grid grid-2">
       <div class="card layer">
         <span class="step-badge">1</span>
@@ -73,30 +72,30 @@ const staged = (d as any).stagedExit;
         <ul class="small">
           <li><strong>多頭</strong>：價格 &gt; SMA200 + 2.5×ATR</li>
           <li><strong>空頭</strong>：價格 &lt; SMA200 − 2.5×ATR</li>
-          <li><strong>中性</strong>：介於兩者之間 → 維持原部位</li>
+          <li><strong>中性</strong>：區間內維持原部位</li>
         </ul>
-        <p class="small muted">ATR 緩衝在波動大時放寬、平靜時收窄，避免被小幅震盪洗出場。</p>
+        <p class="small muted">波動大時緩衝放寬、平靜時收窄，減少震盪洗盤。</p>
       </div>
       <div class="card layer">
         <span class="step-badge">2</span>
         <h3>雜訊過濾</h3>
         <p class="muted small">雙訊號一致</p>
-        <p class="small">只有在 <strong>^NDX 與 ^GSPC 兩個指數的趨勢訊號一致</strong>時才切換狀態；意見不同時維持前一個部位。</p>
-        <p class="small muted">交易的仍是 NDX（TQQQ）曝險，S&amp;P 500 只是第二張確認票。過濾單一指數的假突破。</p>
+        <p class="small"><strong>^NDX 與 ^GSPC 同時一致</strong>才切換狀態，分歧時維持原部位。</p>
+        <p class="small muted">標的仍是 TQQQ，S&amp;P 500 僅作確認，過濾單一指數假突破。</p>
       </div>
       <div class="card layer">
         <span class="step-badge">3</span>
         <h3>崩盤保護</h3>
-        <p class="muted small">S&amp;P 500 移動停損 8% / 60 日</p>
-        <p class="small">持有期間追蹤<strong>未槓桿 S&amp;P 500</strong> 自進場以來的最高點；收盤跌破高點 8% 立即出場，並鎖定 60 個交易日不得再進場。</p>
-        <p class="small muted">趨勢訊號刻意很慢，停損補上快速崩盤時的保護。</p>
+        <p class="muted small">S&amp;P 500 8% / 60 日移動停損</p>
+        <p class="small">追蹤<strong>未槓桿 S&amp;P 500</strong> 進場後高點；收盤跌破 8% 即出場，鎖定 60 交易日。</p>
+        <p class="small muted">補足慢速均線對急崩的保護。</p>
       </div>
       <div class="card layer">
         <span class="step-badge">4</span>
         <h3>分批出場（A2）</h3>
-        <p class="muted small">先賣 2/3，保留 1/3 最多 20 個交易日</p>
-        <p class="small">出場訊號多半發生在急跌後、容易伴隨技術反彈。A2 在出場隔日先賣 <strong>2/3</strong>、保留 <strong>1/3</strong> 最多 20 個交易日；若期間重新進場就買回滿倉，否則第 20 天賣出最後 1/3。</p>
-        <p class="small muted">保留 1/3 吃到急跌後反彈，若續跌則損失受限在 1/3 部位 × 20 天。</p>
+        <p class="muted small">先賣 2/3，留 1/3 最多 20 交易日</p>
+        <p class="small">出場隔日先賣 2/3；20 天內重進場就買回滿倉，否則第 20 天出清最後 1/3。</p>
+        <p class="small muted">保留 1/3 承接急跌反彈，續跌風險則限縮在 1/3 部位內。</p>
       </div>
     </div>
 
@@ -120,18 +119,18 @@ const staged = (d as any).stagedExit;
         <text class="lbl" x="358" y="176">第 20 天賣出最後 1/3（停損冷卻期 60d）</text>
       </svg>
     </div>
-    <p class="scroll-hint">← 左右滑動查看完整狀態圖 →</p>
+    <p class="scroll-hint">左右滑動看全圖</p>
 
     <p>
-      報告會分別給出<strong>免稅帳戶（D + A2）</strong>與<strong>應稅帳戶（C + A2）</strong>兩種建議——因為在美國稅制下，停損帶來的額外週轉在課稅後反而是淨負報酬（雙訊號：無停損 23.61% vs 有停損 19.82% 稅後；台灣稅務居民海外所得僅在基本所得額超過 750 萬才課 AMT，不必然需拿掉停損）。
-      不在市場時（約 30% 時間），另外建議以 126 日動能在 KMLM / TLT / GLD / SHY 中挑最強者持有，作為小幅的報酬加分項。
+      美國應稅帳戶停損後的額外稅負會倒扣報酬（稅後 19.82% vs 無停損 23.61%），故區分帳戶建議；台灣居民海外所得逾 750 萬才課 AMT，不必然需拿掉停損。
+      空手時（約 30% 時間）另以 126 日動能在 KMLM / TLT / GLD / SHY 擇強持有。
     </p>
   </section>
 
   {staged && (
     <section id="staged">
-      <h2>A2 分批出場的效果 <span class="tag">實盤配置 · 2026-12 實裝</span></h2>
-      <p>{staged.rule}。下表比較在 C（應稅看稅後）與 D（免稅看稅前）加上 A2 前後的表現：</p>
+      <h2>A2 分批出場 <span class="tag">實盤 · 2026-12</span></h2>
+      <p>C（應稅看稅後）與 D（免稅看稅前）加上 A2 前後比較：</p>
       <div class="table-wrap">
         <table>
           <thead>
@@ -153,19 +152,19 @@ const staged = (d as any).stagedExit;
           </tbody>
         </table>
       </div>
-      <p class="scroll-hint">← 左右滑動查看完整表格 →</p>
+      <p class="scroll-hint">左右滑動看全表</p>
       <p class="muted small">
-        368 個 10 年滾動視窗（1986–2016 起始）與 1990–2026 單一路徑。A2 在 C 與 D 上同時提高報酬、拉高最差 10 年視窗、Sharpe 略升且回撤略淺，代價是每年多約 0.3–0.7 筆交易。
+        368 個 10 年滾動視窗（1986–2016 起始）與 1990–2026 單一路徑。A2 同時提升報酬、最差視窗與 Sharpe、略縮回撤，每年多約 0.3–0.7 筆交易。
       </p>
     </section>
   )}
 
   <section id="crash">
-    <h2>崩盤保護：五次重大崩跌的回撤</h2>
-    <p>移動停損在每一次崩盤中都是<strong>最大的回撤縮減來源</strong>，而且沒有任何一次變差。</p>
+    <h2>崩盤保護：五次重大崩跌</h2>
+    <p>移動停損在五次崩盤都顯著縮小回撤，無一例外。</p>
     <Chart
-      title="各崩盤事件的峰谷回撤（3× NDX）"
-      subtitle="數值越接近 0 代表保護越好"
+      title="各崩盤事件峰谷回撤（3× NDX）"
+      subtitle="越接近 0 越好"
       height={340}
       spec={{
         type: 'bar',
@@ -185,15 +184,14 @@ const staged = (d as any).stagedExit;
         </tbody>
       </table>
     </div>
-    <p class="scroll-hint">← 左右滑動查看完整表格 →</p>
   </section>
 
   <section id="decade">
-    <h2>更細的視角：10 年滾動視窗</h2>
+    <h2>10 年滾動視窗</h2>
     <p class="muted">{d.tenYear.note}</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>配置</th><th class="num">平均 CAGR</th><th class="num">最差視窗 CAGR</th><th class="num">虧損視窗比例</th><th class="num">平均 Sharpe</th><th class="num">最差回撤</th></tr></thead>
+        <thead><tr><th>配置</th><th class="num">平均 CAGR</th><th class="num">最差視窗 CAGR</th><th class="num">虧損視窗</th><th class="num">平均 Sharpe</th><th class="num">最差回撤</th></tr></thead>
         <tbody>
           {d.tenYear.rows.map((r) => (
             <tr class:list={{ best: r.best }}>
@@ -208,19 +206,19 @@ const staged = (d as any).stagedExit;
         </tbody>
       </table>
     </div>
-    <p class="scroll-hint">← 左右滑動查看完整表格 →</p>
+    <p class="scroll-hint">左右滑動看全表</p>
     <div class="grid grid-2">
-      <div class="callout">3 倍槓桿讓 CAGR 幾乎翻倍（{pct1(d.tenYear.rows.find((r) => r.cfg === 'D')!.avg)} vs {pct1(d.tenYear.rows.find((r) => r.cfg === 'BH')!.avg)}），但 Sharpe 幾乎不變（{d.tenYear.rows.find((r) => r.cfg === 'D')!.sharpe.toFixed(2)} vs {d.tenYear.rows.find((r) => r.cfg === 'BH')!.sharpe.toFixed(2)}）——換到的是更多絕對報酬，而不是更好的風險調整後報酬。</div>
-      <div class="callout">推薦配置 D 的最差回撤（{pct0(d.tenYear.rows.find((r) => r.cfg === 'D')!.dd)}）甚至比單純持有 1 倍指數（{pct0(d.tenYear.rows.find((r) => r.cfg === 'BH')!.dd)}）還淺，因為趨勢規則 + 停損避開了網路泡沫與 2008 年的大部分跌幅。</div>
+      <div class="callout">3× 槓桿讓 CAGR 翻倍（{pct1(rowD.avg)} vs {pct1(rowBH.avg)}），Sharpe 幾乎不變（{rowD.sharpe.toFixed(2)} vs {rowBH.sharpe.toFixed(2)}）——換到絕對報酬，而非風險調整效率。</div>
+      <div class="callout">D 的最差回撤（{pct0(rowD.dd)}）比 1× 買進持有（{pct0(rowBH.dd)}）更淺，主因是避開網路泡沫與 2008 年主跌段。</div>
     </div>
   </section>
 
   <section id="system">
     <h2>系統架構</h2>
     <div class="grid grid-3">
-      <div class="card"><h3 style="margin-top:0">自動化</h3><p class="muted small">GitHub Actions 在每個美股交易日收盤後（週二至週六 UTC 00:30）自動執行 <code>bot.py</code>。</p></div>
-      <div class="card"><h3 style="margin-top:0">資料</h3><p class="muted small">以 <code>yfinance</code> 取得 ^NDX、^GSPC、TQQQ 與防禦資產價格。</p></div>
-      <div class="card"><h3 style="margin-top:0">通知</h3><p class="muted small">透過 Discord Webhook 推送當日建議（D+A2 與 C+A2）與各層訊號細節。</p></div>
+      <div class="card"><h3 style="margin-top:0">自動化</h3><p class="muted small">週二至週六 00:30 UTC 由 GitHub Actions 執行 <code>bot.py</code>。</p></div>
+      <div class="card"><h3 style="margin-top:0">資料</h3><p class="muted small"><code>yfinance</code> 抓取 ^NDX、^GSPC、TQQQ 與防禦資產。</p></div>
+      <div class="card"><h3 style="margin-top:0">通知</h3><p class="muted small">Discord Webhook 推送 D+A2 / C+A2 建議與訊號狀態。</p></div>
     </div>
   </section>
 
@@ -229,7 +227,7 @@ const staged = (d as any).stagedExit;
   />
 
   <p class="disclaimer">
-    本頁為個人研究紀錄，僅供教育用途，不構成投資建議。槓桿 ETF 波動極大，過去回測績效不代表未來結果；200 日 SMA 策略在盤整市場可能遭遇反覆停損（whipsaw）。
+    槓桿 ETF 波動劇烈，回測不代表未來結果；200 日 SMA 在盤整市易遭遇反覆停損（whipsaw）。
   </p>
 </Base>
 

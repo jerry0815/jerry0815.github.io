@@ -32,14 +32,14 @@ const childLabels: Record<string, string> = {
   living: '生活', education: '教育', insurance: '健保', extra_rent: '多一間房', travel: '旅遊',
 };
 const tiers = [
-  { key: 'capped_work_success_rate', short: 'A', label: '可削減開支，兼職 < 5 年' },
-  { key: 'comfortable_success_rate', short: 'B', label: '可削減開支，從不需回去工作' },
-  { key: 'no_cut_success_rate', short: 'C', label: '從不削減開支' },
+  { key: 'capped_work_success_rate', short: 'A', label: '兼職 < 5 年' },
+  { key: 'comfortable_success_rate', short: 'B', label: '不需兼職' },
+  { key: 'no_cut_success_rate', short: 'C', label: '不削減開支' },
 ];
 const datasets = [
-  { key: 'sp500_gross', label: 'S&P 500（毛報酬）' },
-  { key: 'vt_gross', label: 'VT 拼接（毛報酬）' },
-  { key: 'vt_net', label: `VT 拼接（扣 ${p1(e.vt_net_drag)} 成本）` },
+  { key: 'sp500_gross', label: 'S&P 500（毛）' },
+  { key: 'vt_gross', label: 'VT（毛）' },
+  { key: 'vt_net', label: `VT（扣 ${p1(e.vt_net_drag)}）` },
 ];
 const sTP = S.single_taipei;
 const sensBase = d.sensitivity[0];
@@ -87,14 +87,12 @@ const calcPayload = {
   },
 };
 ---
-<Base title="FIRE 計畫研究" description="台灣 Lean FIRE 50 年歷史滾動回測：現金帳篷 + 雙觸發護欄 + 兼職備案，六種情境的安全提領率與所需本金，附互動試算與資料驗證。">
+<Base title="FIRE 計畫研究" description="台灣 Lean FIRE 50 年歷史滾動回測：現金帳篷、雙觸發護欄、兼職備案與退休資產配置。">
   <header class="page-header">
-    <span class="tag">財務規劃 · <a href="https://github.com/jerry0815/fire_plan_simulation">GitHub 原始碼</a></span>
-    <h1>FIRE 計畫研究：在台灣提早退休，要存多少才夠？</h1>
+    <span class="tag">財務規劃 · <a href="https://github.com/jerry0815/fire_plan_simulation">GitHub</a></span>
+    <h1>FIRE 計畫研究：在台灣提早退休，要存多少？</h1>
     <p class="lead">
-      用 {yearSpan} 年的歷史資料，把每一年都當成退休起點、連續模擬 {e.horizon} 年，
-      測試「現金帳篷 + 雙觸發護欄 + 兼職備案」這套提領規則，在六種生活情境下需要多少本金。
-      文內附互動本金試算器，文末附上每一項資料與假設的驗證結果和參考來源。
+      以 {yearSpan} 歷史資料跑 {e.horizon} 年滾動模擬，測試「現金帳篷 + 雙觸發護欄 + 兼職備案」在六種台灣生活情境下的安全提領率與所需本金。
     </p>
     <ul class="toc">
       <li><a href="#rules">模擬規則</a></li>
@@ -103,39 +101,39 @@ const calcPayload = {
       <li><a href="#calculator">互動試算</a></li>
       <li><a href="#capital">所需本金</a></li>
       <li><a href="#sensitivity">敏感度</a></li>
-      <li><a href="#gk">與 Guyton-Klinger 比較</a></li>
-      <li><a href="#allocation">退休後的資產配置</a></li>
-      <li><a href="#verify">資料驗證與參考</a></li>
+      <li><a href="#gk">Guyton-Klinger 比較</a></li>
+      <li><a href="#allocation">退休資產配置</a></li>
+      <li><a href="#verify">資料驗證</a></li>
       <li><a href="#caveats">限制</a></li>
     </ul>
   </header>
 
   <section>
     <div class="grid grid-4">
-      <Stat label="不需回去工作的安全提領率" value={p1(req(sTP, 'vt_net', 'comfortable_success_rate').swr)} note={`VT 扣成本、${e.horizon} 年、≥95%`} tone="good" />
-      <Stat label="單身・台北所需本金" value={wan(req(sTP, 'vt_net', 'comfortable_success_rate').capital)} note={`年支出 ${wan(sTP.annual_cost)}`} />
-      <Stat label="夫妻・台北所需本金" value={wan(req(S.couple_taipei, 'vt_net', 'comfortable_success_rate').capital)} note={`年支出 ${wan(S.couple_taipei.annual_cost)}`} />
-      <Stat label="退休期間" value={`${e.horizon} 年`} note={`${dr.years} 個歷史起點，循環接續`} />
+      <Stat label="安全提領率（不兼職）" value={p1(req(sTP, 'vt_net', 'comfortable_success_rate').swr)} note={`VT 扣成本、${e.horizon} 年、≥95%`} tone="good" />
+      <Stat label="單身・台北本金" value={wan(req(sTP, 'vt_net', 'comfortable_success_rate').capital)} note={`年支出 ${wan(sTP.annual_cost)}`} />
+      <Stat label="夫妻・台北本金" value={wan(req(S.couple_taipei, 'vt_net', 'comfortable_success_rate').capital)} note={`年支出 ${wan(S.couple_taipei.annual_cost)}`} />
+      <Stat label="退休期間" value={`${e.horizon} 年`} note={`${dr.years} 個歷史起點`} />
     </div>
   </section>
 
   <section id="rules">
     <h2>模擬規則：雙觸發護欄</h2>
-    <p>每年 1 月 1 日計算提領率（今年依通膨調整後的目標支出 ÷ 總資產），決定當年行動：</p>
+    <p>每年初以「當年度目標支出 ÷ 總資產」計算提領率：</p>
     <div class="grid grid-3">
-      <div class="card state"><span class="dot" style="background:var(--good)"></span><h3>A：安全</h3><p class="small">提領率 &lt; {p1(e.tier_1_wr_threshold)}</p><p class="muted small">照完整預算花費。</p></div>
-      <div class="card state"><span class="dot" style="background:var(--series-4)"></span><h3>B：輕度威脅</h3><p class="small">{p1(e.tier_1_wr_threshold)} ≤ 提領率 &lt; {p1(e.tier_2_wr_threshold)}</p><p class="muted small">當年預算削減 {cutPct}%。</p></div>
-      <div class="card state"><span class="dot" style="background:var(--bad)"></span><h3>C：嚴重威脅</h3><p class="small">提領率 ≥ {p1(e.tier_2_wr_threshold)}</p><p class="muted small">削減 {cutPct}%，並回去兼職（年收 {ntd(e.barista_annual_income)} NTD，以今日幣值計、隨通膨調整）。</p></div>
+      <div class="card state"><span class="dot" style="background:var(--good)"></span><h3>A：安全</h3><p class="small">提領率 &lt; {p1(e.tier_1_wr_threshold)}</p><p class="muted small">照完整預算。</p></div>
+      <div class="card state"><span class="dot" style="background:var(--series-4)"></span><h3>B：輕度威脅</h3><p class="small">{p1(e.tier_1_wr_threshold)} ≤ 提領率 &lt; {p1(e.tier_2_wr_threshold)}</p><p class="muted small">當年預算減 {cutPct}%。</p></div>
+      <div class="card state"><span class="dot" style="background:var(--bad)"></span><h3>C：嚴重威脅</h3><p class="small">提領率 ≥ {p1(e.tier_2_wr_threshold)}</p><p class="muted small">減 {cutPct}% + 兼職（年收 {wan(e.barista_annual_income)}，隨通膨調整）。</p></div>
     </div>
     <div class="grid grid-3" style="margin-top:1rem">
-      <div class="card"><h3 style="margin-top:0">現金帳篷</h3><p class="muted small">退休時把 {e.cash_tent_size_years} 年生活費（含第一年育兒支出）放在現金，先花現金再賣股票，降低退休初期的報酬順序風險。</p></div>
-      <div class="card"><h3 style="margin-top:0">投資組合</h3><p class="muted small">100% 全球股票（VT）。主要結果扣除每年 {p1(e.vt_net_drag)} 的成本：內扣費用加上美國對股利的 30% 預扣稅。</p></div>
-      <div class="card"><h3 style="margin-top:0">暫時性支出</h3><p class="muted small">育兒情境假設孩子在退休第一年出生，育兒費用持續 22 年後停止。所有支出每年依通膨調整。</p></div>
+      <div class="card"><h3 style="margin-top:0">現金帳篷</h3><p class="muted small">保留 {e.cash_tent_size_years} 年生活費（含首年育兒費）為現金，先花現金再賣股，緩衝初期崩盤。</p></div>
+      <div class="card"><h3 style="margin-top:0">投資組合</h3><p class="muted small">100% 全球股票（VT），扣除每年 {p1(e.vt_net_drag)} 成本（內扣 + 美國 30% 股利預扣稅）。</p></div>
+      <div class="card"><h3 style="margin-top:0">暫時性支出</h3><p class="muted small">育兒費假設退休第一年開始、持續 22 年；所有支出隨通膨調整。</p></div>
     </div>
   </section>
 
   <section id="scenarios">
-    <h2>生活情境（每月支出，NTD）</h2>
+    <h2>生活情境（月支出，NTD）</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>項目</th>{base6.map((s) => <th class="num">{s.label}</th>)}</tr></thead>
@@ -148,16 +146,16 @@ const calcPayload = {
         </tbody>
       </table>
     </div>
-    <h3>育兒情境：夫妻支出 + 前 22 年的育兒費用</h3>
+    <h3>育兒情境：夫妻支出 + 前 22 年育兒費</h3>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>育兒項目（每月）</th>{child.map((s) => <th class="num">{s.label}</th>)}</tr></thead>
+        <thead><tr><th>育兒項目（月）</th>{child.map((s) => <th class="num">{s.label}</th>)}</tr></thead>
         <tbody>
           {Object.keys(childLabels).map((k) => (
             <tr><td>{childLabels[k]}</td>{child.map((s) => <td class="num">{ntd(s.temporary.child.monthly[k])}</td>)}</tr>
           ))}
-          <tr class="total"><td>育兒每月合計</td>{child.map((s) => <td class="num">{ntd(monthlySum(s.temporary.child.monthly))}</td>)}</tr>
-          <tr class="total"><td>第一年總支出</td>{child.map((s) => <td class="num">{ntd(s.first_year_cost)}</td>)}</tr>
+          <tr class="total"><td>育兒月合計</td>{child.map((s) => <td class="num">{ntd(monthlySum(s.temporary.child.monthly))}</td>)}</tr>
+          <tr class="total"><td>首年總支出</td>{child.map((s) => <td class="num">{ntd(s.first_year_cost)}</td>)}</tr>
         </tbody>
       </table>
     </div>
@@ -165,10 +163,10 @@ const calcPayload = {
 
   <section id="results">
     <h2>成功率 vs 初始提領率</h2>
-    <p>以單身・台北、VT 扣成本資料為例。「成功」由寬到嚴分成四種定義：</p>
+    <p>單身・台北（VT 扣成本），四種成功定義：</p>
     <Chart
       title={`不同定義下的成功率（單身・台北，${e.horizon} 年）`}
-      subtitle={`每個提領率 ${dr.years} 次歷史模擬（${yearSpan} 各年起始）`}
+      subtitle={`每提領率 ${dr.years} 個歷史起點（${yearSpan}）`}
       height={360}
       spec={{
         type: 'line', format: 'pct', xFormat: 'pct2', yMin: 0, yMax: 1,
@@ -176,35 +174,35 @@ const calcPayload = {
         datasets: [
           { label: `資產撐過 ${e.horizon} 年`, data: sw.success_rate, color: 'series-1' },
           { label: 'A：兼職 < 5 年', data: sw.capped_work_success_rate, color: 'series-3' },
-          { label: 'B：從不需回去工作', data: sw.comfortable_success_rate, color: 'series-2' },
-          { label: 'C：從不削減開支', data: sw.no_cut_success_rate, color: 'series-4' },
+          { label: 'B：不需兼職', data: sw.comfortable_success_rate, color: 'series-2' },
+          { label: 'C：不削減開支', data: sw.no_cut_success_rate, color: 'series-4' },
         ],
       }}
     />
     <Chart
-      title={`${e.horizon} 年中平均削減開支 / 回去兼職的年數（單身・台北）`}
+      title={`${e.horizon} 年中平均削減 / 兼職年數（單身・台北）`}
       height={280}
       spec={{
         type: 'line', format: 'years', xFormat: 'pct2', yMin: 0, labels: sw.withdrawal_rate, xTitle: '初始提領率',
         datasets: [
-          { label: '只削減開支的年數', data: sw.avg_years_tier1_cut, color: 'series-4' },
-          { label: '回去兼職的年數', data: sw.avg_years_tier2_worked, color: 'series-2' },
+          { label: '只削減開支', data: sw.avg_years_tier1_cut, color: 'series-4' },
+          { label: '回去兼職', data: sw.avg_years_tier2_worked, color: 'series-2' },
         ],
       }}
     />
   </section>
 
   <section id="calculator">
-    <h2>互動試算：你的 FIRE 本金估算</h2>
-    <p class="muted small">直接依本頁模擬結果切換預設情境，或拖曳滑桿輸入自訂年支出，即時估算各安全等級所需本金、{e.cash_tent_size_years} 年現金帳篷與 30× 成長配置門檻。</p>
+    <h2>互動試算</h2>
+    <p class="muted small">切換情境或調整年支出，即時估算所需本金、{e.cash_tent_size_years} 年現金帳篷與 30× 門檻。</p>
     <div class="card calc-box" id="fire-calc" data-payload={JSON.stringify(calcPayload)}>
       <div class="calc-row">
-        <div class="calc-label muted small">選擇情境</div>
+        <div class="calc-label muted small">情境</div>
         <div class="calc-pills" role="group" aria-label="預設生活情境">
           {sc.map((s) => (
             <button type="button" class:list={['calc-pill', { active: s.key === 'single_taipei' }]} data-scenario={s.key}>{s.label}</button>
           ))}
-          <button type="button" class="calc-pill" data-scenario="custom">自訂年支出</button>
+          <button type="button" class="calc-pill" data-scenario="custom">自訂</button>
         </div>
       </div>
 
@@ -215,33 +213,33 @@ const calcPayload = {
             <input id="calc-spend-range" type="range" min="36" max="300" step="2" value={Math.round(sTP.first_year_cost / 10000)} aria-label="年度支出滑桿（萬 NTD）" />
             <div class="spend-num">
               <input id="calc-spend-num" type="number" min="20" max="600" step="1" value={Math.round(sTP.first_year_cost / 10000)} aria-label="年度支出數值（萬 NTD）" />
-              <span class="muted small">萬 / 年（月均 <strong id="calc-monthly">{(sTP.first_year_cost / 120000).toFixed(1)}</strong> 萬）</span>
+              <span class="muted small">萬/年（月均 <strong id="calc-monthly">{(sTP.first_year_cost / 120000).toFixed(1)}</strong> 萬）</span>
             </div>
           </div>
         </label>
         <label class="calc-field">
-          <span class="muted small">報酬資料集</span>
+          <span class="muted small">報酬資料</span>
           <select id="calc-dataset" aria-label="報酬資料集">
-            <option value="vt_net" selected>VT 拼接（扣 {p1(e.vt_net_drag)} 成本，推薦）</option>
-            <option value="vt_gross">VT 拼接（毛報酬）</option>
-            <option value="sp500_gross">S&amp;P 500（毛報酬）</option>
+            <option value="vt_net" selected>VT 扣 {p1(e.vt_net_drag)} 成本（推薦）</option>
+            <option value="vt_gross">VT 毛報酬</option>
+            <option value="sp500_gross">S&amp;P 500 毛報酬</option>
           </select>
         </label>
       </div>
 
       <div class="grid grid-3 calc-results">
         <div class="calc-tier">
-          <div class="muted small">A：可削減，兼職 &lt; 5 年</div>
+          <div class="muted small">A：兼職 &lt; 5 年</div>
           <div class="calc-val" id="calc-cap-a">{wan(req(sTP, 'vt_net', 'capped_work_success_rate').capital)}</div>
           <div class="muted small">SWR <span id="calc-swr-a">{p1(req(sTP, 'vt_net', 'capped_work_success_rate').swr)}</span></div>
         </div>
         <div class="calc-tier highlight">
-          <div class="muted small">B：從不需回去工作（推薦）</div>
+          <div class="muted small">B：不需兼職（推薦）</div>
           <div class="calc-val pos" id="calc-cap-b">{wan(req(sTP, 'vt_net', 'comfortable_success_rate').capital)}</div>
           <div class="muted small">SWR <span id="calc-swr-b">{p1(req(sTP, 'vt_net', 'comfortable_success_rate').swr)}</span></div>
         </div>
         <div class="calc-tier">
-          <div class="muted small">C：從不削減開支</div>
+          <div class="muted small">C：不削減開支</div>
           <div class="calc-val" id="calc-cap-c">{wan(req(sTP, 'vt_net', 'no_cut_success_rate').capital)}</div>
           <div class="muted small">SWR <span id="calc-swr-c">{p1(req(sTP, 'vt_net', 'no_cut_success_rate').swr)}</span></div>
         </div>
@@ -249,18 +247,18 @@ const calcPayload = {
 
       <div class="calc-extras small muted">
         <span><strong>{e.cash_tent_size_years} 年現金帳篷：</strong><strong id="calc-tent" class="hi-text">{wan(sTP.first_year_cost * e.cash_tent_size_years)}</strong></span>
-        <span><strong>30× 門檻（可放 30% D）：</strong><strong id="calc-30x" class="hi-text">{wan(sTP.annual_cost * 30)}</strong></span>
-        <span id="calc-note">已套用「單身・台北」完整模擬結果。</span>
+        <span><strong>30× 門檻：</strong><strong id="calc-30x" class="hi-text">{wan(sTP.annual_cost * 30)}</strong></span>
+        <span id="calc-note">單身・台北模擬值</span>
       </div>
     </div>
   </section>
 
   <section id="capital">
     <h2>所需本金（成功率 ≥ 95%）</h2>
-    <p>本金 = 第一年支出 ÷ 安全提領率。主要結果以 <strong>VT 扣 {p1(e.vt_net_drag)} 成本</strong>計算：</p>
+    <p>本金 = 首年支出 ÷ 安全提領率（<strong>VT 扣 {p1(e.vt_net_drag)} 成本</strong>）：</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>情境</th><th class="num">第一年支出</th>{tiers.map((t) => <th class="num">{t.short}：{t.label}</th>)}</tr></thead>
+        <thead><tr><th>情境</th><th class="num">首年支出</th>{tiers.map((t) => <th class="num">{t.short}：{t.label}</th>)}</tr></thead>
         <tbody>
           {sc.map((s) => (
             <tr>
@@ -272,14 +270,14 @@ const calcPayload = {
       </table>
     </div>
     <Chart
-      title="所需本金（NTD 萬，VT 扣成本）"
+      title="所需本金（萬 NTD，VT 扣成本）"
       height={300}
       spec={{
         type: 'bar', format: 'num', labels: sc.map((s) => s.label),
         datasets: tiers.map((t, i) => ({ label: `${t.short}：${t.label}`, data: sc.map((s) => Math.round(req(s, 'vt_net', t.key).capital / 10000)), color: ['series-1', 'series-2', 'series-3'][i] })),
       }}
     />
-    <h3>三種報酬資料的比較（B：從不需回去工作）</h3>
+    <h3>三種報酬資料比較（B：不需兼職）</h3>
     <div class="table-wrap">
       <table>
         <thead><tr><th>情境</th>{datasets.map((ds) => <th class="num">{ds.label}</th>)}</tr></thead>
@@ -291,17 +289,17 @@ const calcPayload = {
       </table>
     </div>
     <ul class="small muted">
-      <li>育兒情境的提領率是以「含育兒費用的第一年支出」計算，22 年後支出會下降，所以安全提領率看起來比較高；請直接比較本金金額。</li>
-      <li>C（從不削減）的上限其實由護欄門檻決定：只要提領率曾經超過 {p1(e.tier_1_wr_threshold)} 就算削減，所以初始提領率必須低很多。</li>
+      <li>育兒情境 22 年後支出下降，首年提領率較高，請直接看本金金額。</li>
+      <li>C 級受限於 {p1(e.tier_1_wr_threshold)} 護欄門檻，初始提領率須壓低。</li>
     </ul>
   </section>
 
   <section id="sensitivity">
-    <h2>敏感度分析：哪個假設最影響結果？</h2>
-    <p>以單身・台北、VT 扣成本為基準，一次只改一個假設，看安全提領率（≥95%）的變化：</p>
+    <h2>敏感度分析</h2>
+    <p>以單身・台北（VT 扣成本）為基準，單次微調一項假設看安全提領率變化：</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>情境</th><th class="num">A：兼職 &lt; 5 年</th><th class="num">B：不需回去工作</th><th class="num">C：從不削減</th></tr></thead>
+        <thead><tr><th>情境</th><th class="num">A：兼職 &lt; 5 年</th><th class="num">B：不需兼職</th><th class="num">C：不削減</th></tr></thead>
         <tbody>
           {d.sensitivity.map((r) => (
             <tr class:list={{ best: r.case.includes('通膨') }}><td>{r.case}</td><td class="num">{p1(r.A)}</td><td class="num">{p1(r.B)}</td><td class="num">{p1(r.C)}</td></tr>
@@ -310,9 +308,7 @@ const calcPayload = {
       </table>
     </div>
     <div class="callout">
-      <strong>通膨假設是最大的槓桿。</strong>模型用美國 CPI（{yearSpan} 年均約 4.0%），而台灣近十年 CPI 平均約 1.3%。
-      若通膨少 1.5pp，不需回去工作的安全提領率從 {p1(sensBase.B)} 升到 {p1(sensInfl.B)}，本金可少約 {inflCapitalDropPct}%。
-      但模型的報酬是美元計價、沒有考慮匯率，台幣若長期升值會吃掉一部分好處，所以維持美國 CPI 是偏保守的做法。
+      <strong>通膨影響最大：</strong>模型採美國 CPI（{yearSpan} 年均 ~4.0%，台灣近十年 ~1.3%）；通膨少 1.5pp 時 B 級由 {p1(sensBase.B)} 升至 {p1(sensInfl.B)}（本金省 ~{inflCapitalDropPct}%）。考量美元計價未納入匯率，維持美國 CPI 較保守。
     </div>
   </section>
 
@@ -320,33 +316,30 @@ const calcPayload = {
   <section id="gk">
     <h2>我的護欄 vs Guyton-Klinger</h2>
     <p>
-      把 <a href="https://www.financialplanningassociation.org/sites/default/files/2021-11/2006%20-%20Guyton%20and%20Klinger%20-%20Decision%20Rules%20and%20SWR%20(1).PDF">Guyton-Klinger (2006)</a> 的三條規則實作出來，
-      和雙觸發護欄跑同一組 {e.horizon} 年滾動視窗（單身・台北、VT 扣成本、相同現金帳篷）：
+      同條件（單身・台北、VT 扣成本、{e.horizon} 年）對比 <a href="https://www.financialplanningassociation.org/sites/default/files/2021-11/2006%20-%20Guyton%20and%20Klinger%20-%20Decision%20Rules%20and%20SWR%20(1).PDF">Guyton-Klinger (2006)</a>：
     </p>
     <div class="grid grid-2">
       <div class="card">
         <h3 style="margin-top:0">雙觸發護欄（本計畫）</h3>
         <ul class="small">
-          <li>固定門檻：提領率 ≥ {p1(e.tier_1_wr_threshold)} 削減 {cutPct}%，≥ {p1(e.tier_2_wr_threshold)} 再加兼職</li>
-          <li><strong>削減只限當年</strong>，隔年提領率回落就恢復完整預算</li>
-          <li>沒有加薪規則</li>
-          <li>消費下限固定為目標的 {100 - cutPct}%</li>
+          <li>固定門檻：≥ {p1(e.tier_1_wr_threshold)} 減 {cutPct}%；≥ {p1(e.tier_2_wr_threshold)} 再加兼職</li>
+          <li><strong>削減僅限當年</strong>，隔年回落即恢復</li>
+          <li>無加薪規則；消費下限固定為 {100 - cutPct}%</li>
         </ul>
       </div>
       <div class="card">
         <h3 style="margin-top:0">Guyton-Klinger</h3>
         <ul class="small">
-          <li>相對門檻：提領率比初始值高 20% → 削減 10%；低 20% → 加薪 10%</li>
-          <li>虧損年後若提領率高於初始值，<strong>當年不做通膨調整</strong></li>
-          <li><strong>削減會累積</strong>，直到加薪規則觸發才恢復</li>
-          <li>最後 15 年不再削減；沒有兼職收入</li>
+          <li>相對門檻：高於初始提領率 20% 減 10%；低 20% 加薪 10%</li>
+          <li>虧損年後若提領率高於初始值，<strong>凍結當年通膨調整</strong></li>
+          <li><strong>削減會累積</strong>；最後 15 年不削減，無兼職</li>
         </ul>
       </div>
     </div>
 
     <Chart
-      title="最差情況的實質消費（第 5 百分位視窗中最低的一年）"
-      subtitle="以「依通膨調整後的目標預算」= 100%"
+      title="最差實質消費（P5 視窗最低一年）"
+      subtitle="以通膨調整後目標預算 = 100%"
       height={300}
       spec={{
         type: 'bar', format: 'pct', yMin: 0, yMax: 1, labels: gkWrs.map((w: number) => p1(w)), xTitle: '初始提領率',
@@ -357,8 +350,8 @@ const calcPayload = {
       }}
     />
     <Chart
-      title="典型的平均實質消費（各視窗平均消費的中位數）"
-      subtitle="超過 100% 代表因加薪規則花得比原預算多"
+      title="平均實質消費（各視窗中位數）"
+      subtitle="超過 100% 代表加薪規則提高消費"
       height={300}
       spec={{
         type: 'bar', format: 'pct', yMin: 0, labels: gkWrs.map((w: number) => p1(w)), xTitle: '初始提領率',
@@ -371,7 +364,7 @@ const calcPayload = {
 
     <div class="table-wrap">
       <table>
-        <thead><tr><th class="num">初始提領率</th><th class="text">方法</th><th class="num">存活率</th><th class="num">平均消費（中位數）</th><th class="num">最低消費（P5）</th><th class="num">最低消費（最差）</th><th class="num">消費 &lt; 75% 年數</th><th class="num">兼職年數</th><th class="num">期末實質資產（倍數）</th></tr></thead>
+        <thead><tr><th class="num">初始提領率</th><th class="text">方法</th><th class="num">存活率</th><th class="num">平均消費（中位）</th><th class="num">最低（P5）</th><th class="num">最低（最差）</th><th class="num">消費 &lt; 75% 年數</th><th class="num">兼職年數</th><th class="num">期末實質資產</th></tr></thead>
         <tbody>
           {gk.table.map((r: any) => (
             <tr>
@@ -385,73 +378,53 @@ const calcPayload = {
         </tbody>
       </table>
     </div>
-    <p class="scroll-hint">← 左右滑動查看完整表格 →</p>
-    <p class="muted small">消費年數與兼職年數為 {dr.years} 個視窗的平均；期末實質資產為「期末資產 ÷ 初始本金」的實質倍數中位數。</p>
+    <p class="scroll-hint">左右滑動看全表</p>
+    <p class="muted small">年數為 {dr.years} 個視窗平均；期末實質資產為「期末 ÷ 初始」中位數倍數。</p>
 
-    <h3>結論：各自的優劣</h3>
+    <h3>優劣對比</h3>
     <div class="grid grid-2">
       <div class="card">
-        <h3 style="margin-top:0">雙觸發護欄的優點</h3>
+        <h3 style="margin-top:0">雙觸發護欄</h3>
         <ul class="small">
-          <li><strong>消費有明確下限</strong>：最差也只是 {100 - cutPct}% 預算；GK 在 4% 提領率時最差一年只剩約 {pct0(gkAt('guyton_klinger', 0.04).worst_min_spend)}。</li>
-          <li><strong>削減不會累積</strong>：市場回升就恢復原本的生活水準，GK 的削減與「凍結通膨調整」會一路累積（1970 年代高通膨期特別明顯）。</li>
-          <li>有兼職收入這個額外槓桿，規則簡單、容易執行。</li>
-        </ul>
-        <h3>缺點</h3>
-        <ul class="small">
-          <li><strong>沒有加薪規則，容易花太少</strong>：3% 提領率時期末實質資產中位數還有 {gkAt('dual_trigger', 0.03).median_end_real_multiple.toFixed(1)} 倍，GK 同條件下平均可以多花約 {pct0(gkAt('guyton_klinger', 0.03).median_mean_spend - gkAt('dual_trigger', 0.03).median_mean_spend)}。</li>
-          <li>門檻是絕對值，與初始提領率無關：從 3% 開始要跌很深才會觸發；從 4.5% 開始則幾乎一退休就觸發。</li>
-          <li>{cutPct}% 的削減是「懸崖式」的；提領率在 {p1(e.tier_1_wr_threshold)} 附近時，可能一年削減、一年恢復地來回切換。</li>
-          <li>初始提領率 ≥ 4.5% 時，平均要回去兼職 {gkAt('dual_trigger', 0.045).avg_years_worked.toFixed(1)} 年以上。</li>
+          <li><strong>優點：</strong>消費下限明確（{100 - cutPct}%）、削減不累積、有兼職退路且規則簡單。</li>
+          <li><strong>缺點：</strong>無加薪規則容易留大筆遺產（3% 時中位期末 {gkAt('dual_trigger', 0.03).median_end_real_multiple.toFixed(1)}×，比 GK 少花約 {pct0(gkAt('guyton_klinger', 0.03).median_mean_spend - gkAt('dual_trigger', 0.03).median_mean_spend)}）。</li>
+          <li>門檻為絕對值，在 {p1(e.tier_1_wr_threshold)} 附近易懸崖式來回切換；初始 ≥ 4.5% 時平均需兼職 {gkAt('dual_trigger', 0.045).avg_years_worked.toFixed(1)} 年以上。</li>
         </ul>
       </div>
       <div class="card">
-        <h3 style="margin-top:0">Guyton-Klinger 的優點</h3>
+        <h3 style="margin-top:0">Guyton-Klinger</h3>
         <ul class="small">
-          <li><strong>幾乎不會破產</strong>：5.5% 初始提領率仍 {pct0(gkAt('guyton_klinger', 0.055).survival)} 存活，也不需要兼職。</li>
-          <li><strong>好年會加薪</strong>：低提領率時能把多餘的錢花掉，而不是留下大筆遺產。</li>
-          <li>門檻與初始提領率連動，保護程度一致。</li>
-        </ul>
-        <h3>缺點</h3>
-        <ul class="small">
-          <li><strong>消費沒有下限</strong>：存活靠的是把支出砍到很低，4–5% 提領率時最差的一年只剩 {pct0(gkAt('guyton_klinger', 0.05).worst_min_spend)}–{pct0(gkAt('guyton_klinger', 0.04).worst_min_spend)} 預算。</li>
-          <li>高通膨期的「凍結通膨調整」會一路累積，嚴重壓縮實質生活水準。這也是 <a href="https://www.kitces.com/blog/guyton-klinger-guardrails-retirement-income-rules-risk-based/">Kitces</a> 對 GK 的主要批評。</li>
-          <li>以「存活 + 消費從不低於 70%」為標準（≥95%），雙觸發可達 {p1(gkSafe70.dual_trigger)}，GK 僅 {gkSafe70.guyton_klinger ? p1(gkSafe70.guyton_klinger) : '在 2–7% 範圍內無解'}；若提高到底線 80%，GK 在 2–7% 範圍內無解（雙觸發為 {p1(gkSafe80.dual_trigger)}）。</li>
+          <li><strong>優點：</strong>5.5% 仍 {pct0(gkAt('guyton_klinger', 0.055).survival)} 存活、不需兼職、好年會加薪，門檻隨初始提領率連動。</li>
+          <li><strong>缺點：</strong>消費無下限（4–5% 最差一年僅剩 {pct0(gkAt('guyton_klinger', 0.05).worst_min_spend)}–{pct0(gkAt('guyton_klinger', 0.04).worst_min_spend)}），高通膨期凍結通膨會累積壓縮實質消費（見 <a href="https://www.kitces.com/blog/guyton-klinger-guardrails-retirement-income-rules-risk-based/">Kitces</a>）。</li>
+          <li>若要求「存活且消費 ≥ 70%（≥95%）」，雙觸發可達 {p1(gkSafe70.dual_trigger)}、GK 僅 {gkSafe70.guyton_klinger ? p1(gkSafe70.guyton_klinger) : '2–7% 無解'}；門檻拉到 80% 時 GK 無解（雙觸發 {p1(gkSafe80.dual_trigger)}）。</li>
         </ul>
       </div>
     </div>
     <div class="callout">
-      <strong>適合誰：</strong>需要穩定的生活底線、願意必要時兼職 → 雙觸發護欄較適合。
-      生活支出彈性很大、討厭回去工作、希望好年多花一點 → GK 較適合。
-      我選擇維持雙觸發護欄、<strong>不加加薪規則</strong>：期末留下的多餘資產當作長壽、醫療與未知支出的緩衝。
+      <strong>選擇：</strong>要穩定生活底線、願必要時兼職 → 雙觸發；支出彈性大、不想兼職 → GK。我維持雙觸發且不加薪，把期末餘額當作長壽與醫療緩衝。
     </div>
   </section>
 
   <section id="allocation">
-    <h2>退休後的資產配置：全部放 VT 嗎？</h2>
+    <h2>退休資產配置：全部放 VT 嗎？</h2>
     <p>
-      上面的模擬都假設資產 100% 放 VT。第二輪研究（2026-12）用新的<strong>日度引擎</strong>
-      （護欄與現金帳篷照舊，加上台灣最低稅負制、成本基礎追蹤、12 月獲利實現、單向 5bp 換手成本）回答兩個問題：
-      資產是開銷的幾倍時，可以放一部分 <a href={`${base}/trade-bot/`}>Trade Bot 的 D 策略</a>（3 倍 NDX）繼續成長？
-      以及有沒有比 VT 回撤更小、Sharpe 更高的低風險組合？
-      低風險組合用的是 <a href={`${base}/trade-bot/low-risk/`}>Trade Bot 低風險版本</a> 的訊號。
+      第二輪改用<strong>日度引擎</strong>（加入台灣 AMT、成本基礎、12 月獲利實現與 5bp 換手成本），回答兩題：資產幾倍開銷時可配部分 <a href={`${base}/trade-bot/`}>Trade Bot D 策略</a>（3× NDX）？以及有沒有比 VT 更穩的 <a href={`${base}/trade-bot/low-risk/`}>低風險趨勢組合</a>？
     </p>
     <div class="grid grid-4">
-      <Stat value="30×" label="可以放 D 的門檻" note="25× 是勉強，20× 第一年就觸發護欄" />
-      <Stat value="30%" label="建議 D 比重" note="其餘 70% 放低風險趨勢組合" />
-      <Stat value="−31～−34%" label="最差情況的最大回撤" note="100% D 約 −65～−70%" />
-      <Stat value="0%" label="低風險組合跌破 2/3 的機率" note="3000 萬起、20 年；VT 為 65–83%" tone="good" />
+      <Stat value="30×" label="配 D 門檻" note="25× 勉強，20× 首年觸發護欄" />
+      <Stat value="30%" label="建議 D 比重" note="其餘 70% 放低風險組合" />
+      <Stat value="−31～−34%" label="最差回撤" note="100% D 約 −65～−70%" />
+      <Stat value="0%" label="跌破 2/3 機率" note="3000 萬起 20 年；VT 65–83%" tone="good" />
     </div>
 
-    <h3>1. 幾倍開銷可以放 D？要看你能承受多大回撤</h3>
+    <h3>1. 幾倍開銷可配 D？看回撤上限</h3>
     <p>
-      「穩定」的定義：不需兼職、砍預算機率 ≤ 5%、實質資產跌破起始 2/3 的機率 ≤ 5%、20 年期末實質不低於起始，
-      而且要在 20 年期、10 年期、2008 年後 10 年期三組窗口同時成立。
-      到了 30 倍以後，<strong>D 能放多少主要由回撤上限決定，倍數本身影響不大</strong>：D 的大回撤會打在整個組合上，30 倍到 60 倍可以放的比重幾乎一樣。
+      穩定條件（20 年、10 年、2008+ 10 年同時成立）：不需兼職、砍預算 ≤ 5%、跌破起始 2/3 ≤ 5%、期末實質 ≥ 1×。
+      滿 30× 後，<strong>D 的比重由可承受回撤決定</strong>（30× 到 60× 幾乎相同）：
     </p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>可承受的最大回撤</th><th class="text">D 比重（其餘放低風險組合）</th><th class="num">20 年實質成長中位（原始 D）</th><th class="num">20 年實質成長中位（D 報酬打折）</th></tr></thead>
+        <thead><tr><th>可承受最大回撤</th><th class="text">D 比重（餘額低風險）</th><th class="num">20 年實質成長（原始 D）</th><th class="num">20 年實質成長（D 打折）</th></tr></thead>
         <tbody>
           {fa.dShare.map((r) => (
             <tr class:list={{ best: r.best }}><td>{r.maxDd}</td><td class="text">{r.dShare}</td><td class="num">{r.growthRaw}</td><td class="num">{r.growthHaircut}</td></tr>
@@ -459,17 +432,15 @@ const calcPayload = {
         </tbody>
       </table>
     </div>
-    <p class="muted">
-      對照：100% 低風險組合 20 年實質成長 1.8–2.4×，100% D 是 22–23×，但 100% D 實質資產跌破 2/3 的機率是 29–42%。
-      「D 報酬打折」是壓力測試：3 倍 NDX 每年多扣 10%，D 的年化從約 22% 降到 14.6%，模擬 NDX 不再是最強指數、參數過度擬合的情況。
-      打折後，回撤上限放寬到 −45% 以上，報酬幾乎不再增加，所以<strong>靜態 30% D</strong> 是兩種情境下都通過的選擇。
+    <p class="muted small">
+      對照：100% 低風險 20 年實質成長 1.8–2.4×；100% D 為 22–23×，但跌破 2/3 機率高達 29–42%。
+      「D 打折」為 3× NDX 每年多扣 10%（年化降至 14.6%）壓力測試；打折後放寬回撤至 −45% 以上報酬幾無增加，故<strong>靜態 30% D</strong> 為兩情境交集。
     </p>
 
     <h3>2. 比 VT 更穩的低風險組合</h3>
     <div class="grid grid-2">
       <Chart
         title="Sharpe（超額報酬，1993–2026）"
-        subtitle="數值越高越好"
         height={295}
         spec={{ type: 'bar', horizontal: true, format: 'num', labels: lowRisk.map((r) => r.name),
           datasets: [{ label: 'Sharpe', data: lowRisk.map((r) => r.sharpe), color: 'series-1' }] }}
@@ -484,7 +455,7 @@ const calcPayload = {
     </div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>策略</th><th class="num">年化</th><th class="num">Sharpe</th><th class="num">最大回撤</th><th class="num">2009 年後 Sharpe</th><th class="num">2008</th><th class="num">2022</th><th class="num">跌破 2/3*</th><th class="num">20 年實質中位*</th></tr></thead>
+        <thead><tr><th>策略</th><th class="num">年化</th><th class="num">Sharpe</th><th class="num">最大回撤</th><th class="num">2009+ Sharpe</th><th class="num">2008</th><th class="num">2022</th><th class="num">跌破 2/3*</th><th class="num">20 年中位*</th></tr></thead>
         <tbody>
           {lowRisk.map((r) => (
             <tr class:list={{ best: r.best }}>
@@ -496,51 +467,46 @@ const calcPayload = {
         </tbody>
       </table>
     </div>
-    <p class="scroll-hint">← 左右滑動查看完整表格 →</p>
-    <p class="muted small">* FIRE 模擬：起始 3000 萬、年開銷 100 萬（30 倍）、20 年，護欄 + 帳篷 + 最低稅負，168 個起點。「跌破 2/3」是實質資產曾低於起始的 2/3；「20 年實質中位」是期末實質資產 ÷ 起始。年化與 Sharpe 已扣費用和預扣稅、未扣最低稅負。</p>
+    <p class="scroll-hint">左右滑動看全表</p>
+    <p class="muted small">* 3000 萬起、年開銷 100 萬（30×）、20 年，168 個起點（含護欄、帳篷、AMT）；年化與 Sharpe 已扣費用與預扣稅。</p>
     <ul>
-      <li><strong>A1</strong> = D 的在場訊號 → S&amp;P 500 1×，出場放現金。<strong>VTATR_bond</strong> = VT 自身 SMA200 ±2.5·ATR 帶、不停損，出場放動能閘中期美債。<strong>永久組合</strong> = S&amp;P、長債、黃金、現金各 25%。<strong>GTAA4</strong> = S&amp;P、國際股、長債、黃金各 25%，低於 10 個月均線放現金。</li>
-      <li><strong>VTATR_bond + 永久組合</strong>是排名最穩定的一個：前後兩半樣本都排在前段，拔靴法跌破 2/3 的機率只有 0.1%。</li>
-      <li><strong>永久組合</strong>完全不用訊號、2009 年後 Sharpe 最高（0.79）、幾乎不產生最低稅負，但年化只有 6.3%，要 60 倍以上才夠用。</li>
-      <li><strong>不推薦</strong>：波動率目標、不加槓桿的風險平價、60/40（在年開銷 100 萬時有 33%–63% 機率跌破 2/3）；All Weather 雖在歷史起點跌破 2/3 為 0%，但長債權重過高（2022 年 −19%）、Sharpe（0.60）明顯低於趨勢類且期末中位僅 1.15×。</li>
-      <li><strong>哪一個 Sharpe 最高並不穩定</strong>：前後兩半樣本的排名相關係數只有 −0.14。但「1 倍趨勢或多資產組合的回撤遠小於 VT」在每個子樣本、參數與拔靴法下都成立，所以建議<strong>組合兩到三套互相獨立的方法</strong>，不要押單一策略。</li>
+      <li><strong>名詞</strong>：<strong>A1</strong> = D 訊號 → S&amp;P 1×（出場現金）；<strong>VTATR_bond</strong> = VT SMA200 ±2.5·ATR（無停損，出場動能閘中債）；<strong>永久組合</strong> = 股/長債/金/現各 25%；<strong>GTAA4</strong> = 美股/國際股/長債/金各 25%，破 10 月均線轉現金。</li>
+      <li><strong>VTATR_bond + 永久組合</strong>排名最穩（前後半樣本皆前段，拔靴法跌破 2/3 僅 0.1%）。</li>
+      <li><strong>永久組合</strong>無訊號、2009+ Sharpe 最高（0.79）且幾乎免 AMT，但年化僅 6.3%（需 60× 以上）。</li>
+      <li><strong>不推薦</strong>：波動率目標、無槓桿風險平價、60/40（跌破 2/3 機率 33%–63%）；All Weather 雖 0% 跌破 2/3，但長債過重（2022 −19%）、Sharpe 0.60、期末中位僅 1.15×。</li>
+      <li><strong>勿押單一策略</strong>：前後半樣本 Sharpe 排名相關僅 −0.14，但「回撤遠小於 VT」穩健成立，建議混搭 2–3 套獨立方法。</li>
     </ul>
 
-    <h3>3. 依目前倍數的做法</h3>
+    <h3>3. 依倍數分階段配置</h3>
     <div class="table-wrap">
       <table>
         <thead><tr><th>資產 ÷ 年開銷</th><th class="text">做法</th></tr></thead>
         <tbody>
-          <tr><td>&lt; 25×（還在工作）</td><td class="text">100% D 加速累積，要接受 −65～−70% 的回撤。1000 萬、年開銷 50 萬時，10 年內達到 3000 萬的機率約 82%。</td></tr>
-          <tr><td>25–30×</td><td class="text">開始轉換：10–20% D + 80–90% 低風險組合。</td></tr>
-          <tr class="best"><td>≥ 30×</td><td class="text"><strong>30% D + 70% 低風險組合（A1 + VTATR_bond 各半，或 VTATR_bond + 永久組合），每月再平衡。</strong>最差回撤約 −31～−34%，20 年實質成長中位 3.7–6.5×。</td></tr>
-          <tr><td>≥ 30× 且能承受 −45%</td><td class="text">CPPI：D 比重 = 1.5 ×（1 − 25 ÷ 目前倍數），上限 50%。只在相信 D 報酬維持原狀時才划算。</td></tr>
+          <tr><td>&lt; 25×（累積期）</td><td class="text">100% D（接受 −65～−70% 回撤）。1000 萬起、年開銷 50 萬時，10 年達 3000 萬機率約 82%。</td></tr>
+          <tr><td>25–30×</td><td class="text">過渡：10–20% D + 80–90% 低風險組合。</td></tr>
+          <tr class="best"><td>≥ 30×</td><td class="text"><strong>30% D + 70% 低風險（A1 + VTATR_bond 或 VTATR_bond + 永久組合），每月再平衡。</strong>最差回撤 −31～−34%，20 年實質成長中位 3.7–6.5×。</td></tr>
+          <tr><td>≥ 30× 且扛 −45%</td><td class="text">CPPI：D 比重 = 1.5 ×（1 − 25 ÷ 倍數），上限 50%（僅在假設 D 不打折時划算）。</td></tr>
         </tbody>
       </table>
     </div>
     <div class="callout">
-      <strong>跟本文的連結：</strong>單身台北 B 級（不需兼職）的 {p1(req(S.single_taipei, 'vt_net', 'comfortable_success_rate').swr)} 提領率，
-      約等於 {(1 / req(S.single_taipei, 'vt_net', 'comfortable_success_rate').swr).toFixed(0)} 倍年開銷，剛好落在接近或達到「可以放 30% D」的區間。
-      另外兩點：<strong>不要在某個倍數一次從 100% D 切到低風險</strong>——在 30 倍以前全放 D，實質資產跌破 2/3 的機率是 25–45%；
-      D 從 100% 降到 30% 的過程，建議分在 12 月和隔年 1 月兩個稅年，或趁 D 在場外時操作，以降低最低稅負。
+      <strong>銜接：</strong>單身台北 B 級 {p1(req(S.single_taipei, 'vt_net', 'comfortable_success_rate').swr)} 約為 {(1 / req(S.single_taipei, 'vt_net', 'comfortable_success_rate').swr).toFixed(0)}× 年開銷，接近 30× 門檻。切勿在 30× 前全押 D（跌破 2/3 機率 25–45%）；降倉建議跨 12 月／隔年 1 月或趁 D 空手時執行以壓低 AMT。
     </div>
-    <h3>這一輪的限制</h3>
+    <h3>日度模擬限制</h3>
     <ul class="muted">
-      <li><strong>後見之明</strong>：原始 D 的成長來自 NDX 這 30 年的表現，「D 報酬打折」的數字比較接近保守規劃。</li>
-      <li><strong>起點樣本少</strong>：20 年期起點只有 1993–2006，最壞情況大多由 2000–02 和 2008 決定。</li>
-      <li><strong>資料拼接</strong>：VT 在 2008 年前是美國與國際基金拼接；黃金在 2001 年前是月度插值，含黃金的策略早期波動被低估。</li>
-      <li><strong>沒有模擬</strong>台幣匯率、美國遺產稅、最低稅負與一般所得稅取高者、滑價（已扣單向 5bp 換手成本）。債券預扣稅用 30% 估計，非常保守，改用愛爾蘭 UCITS ETF 會更低。</li>
-      <li>日度引擎的 <code>d_signal</code> 已修正對齊 trade_bot 的雙訊號遲滯與 60 日冷卻規則（2008 年 −23.3%）。</li>
+      <li><strong>後見之明</strong>：保守規劃請看「D 打折」數字。</li>
+      <li><strong>起點少且早期拼接</strong>：20 年起點僅 1993–2006；2008 前 VT 為拼接、2001 前黃金為月插值。</li>
+      <li><strong>未模擬項目</strong>：台幣匯率、美國遺產稅、AMT 與一般所得稅取高者、滑價（已扣 5bp 換手成本）；債券預扣稅按 30% 偏保守估算。</li>
+      <li>日度 <code>d_signal</code> 已對齊 trade_bot 雙訊號遲滯與 60 日冷卻（2008 年 −23.3%）。</li>
     </ul>
-    <p class="muted">資料來源：fire_plan_simulation repo 的 <code>docs/research/FIRE_research_round2.md</code>（日度引擎 <code>src/daily/</code>）與 <code>docs/research/FIRE_research_handoff.md</code>。</p>
   </section>
 
   <section id="verify">
     <div class="verify-head">
-      <h2>資料驗證與參考來源</h2>
+      <h2>資料驗證與參考</h2>
       <button type="button" id="verify-toggle-all" class="toggle-btn">展開全部</button>
     </div>
-    <p>以下逐項核對模型使用的資料與假設（共 16 項 ✅ 吻合、5 項 ⚠️ 需注意）；點擊各分類可展開明細與原始出處：</p>
+    <p>逐項核對資料與假設（16 ✅ · 5 ⚠️），點擊展開明細：</p>
 
     <details class="accordion">
       <summary>
@@ -552,14 +518,14 @@ const calcPayload = {
           <table class="verify">
             <thead><tr><th>項目</th><th>結果</th><th>參考</th></tr></thead>
             <tbody>
-              <tr><td>✅ S&amp;P 500 含息年報酬 {yearSpan}</td><td>1970–2024 全部在 ±0.61pp 內（幾何平均 10.91% vs 10.86%）；2025 依 VFINX 總報酬補入 +17.7%。</td><td><a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">Damodaran (NYU Stern)</a></td></tr>
+              <tr><td>✅ S&amp;P 500 含息年報酬 {yearSpan}</td><td>1970–2024 全部在 ±0.61pp 內（幾何平均 10.91% vs 10.86%）；2025 依 VFINX 補入 +17.7%。</td><td><a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">Damodaran (NYU Stern)</a></td></tr>
               <tr><td>✅ 3 個月美國國庫券殖利率</td><td>1970–2024 全部在 ±0.39pp 內；2025 依 <code>^IRX</code> 年均補入 4.1%。</td><td><a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">Damodaran (NYU Stern)</a></td></tr>
-              <tr><td>✅ MSCI World 毛報酬 1970–1987</td><td>全段在 ±1.5pp 內（1970 −1.98%、1980 +27.72% 完全一致）。</td><td><a href="https://en.wikipedia.org/wiki/MSCI_World">Wikipedia：MSCI World 年報酬（引用 MSCI）</a></td></tr>
-              <tr><td>✅ 1977 年（已修正）</td><td>已從舊值 +2.0% 修正為 MSCI World 公布值 +5.0%。</td><td><a href="https://en.wikipedia.org/wiki/MSCI_World">Wikipedia：MSCI World</a></td></tr>
-              <tr><td>⚠️ MSCI ACWI 1988–2008</td><td>找不到公開的完整年度表，無法逐年驗證。與 MSCI World 相比大多在 ±1.5pp 內，1993、1998、2007、2008 差 1.6–2.8pp，符合 ACWI 含新興市場的差異方向。</td><td><a href="https://www.msci.com/documents/10199/a71b65b5-d0ea-4b5c-a709-24b1213bc3c5">MSCI ACWI factsheet</a>（僅涵蓋近年）</td></tr>
-              <tr><td>✅ VT 總報酬 2019–2025</td><td>2019 +26.8%、2020 +16.6%、2021 +18.3%、2022 −18.0%、2023 +22.0%、2024 +16.5%、2025 +22.4%，與資料集一致。</td><td><a href="https://uk.finance.yahoo.com/quote/VT/performance">Yahoo Finance：VT 年報酬</a>、<a href="https://www.wisesheets.io/etf/VT/performance">Wisesheets</a></td></tr>
-              <tr><td>⚠️ VT 2009</td><td>資料集 +32.4%，ChartRow 顯示 2009 為 +34.1%（VT 2008 年 6 月才上市，2009 為第一個完整年度）。差異小且偏保守（見敏感度表）。</td><td><a href="https://chartrow.com/quote/vt/returns">ChartRow：VT returns by year</a></td></tr>
-              <tr><td>✅ ACWI 2022–2024</td><td>README 註記的 −17.96% / +22.81% / +18.02% 為 ACWI 毛報酬；VT 實際為 −18.0% / +22.0% / ~+16.5%，資料集採用的是 VT 值，正確。</td><td><a href="https://www.msci.com/documents/10199/a71b65b5-d0ea-4b5c-a709-24b1213bc3c5">MSCI ACWI factsheet</a></td></tr>
+              <tr><td>✅ MSCI World 毛報酬 1970–1987</td><td>全段在 ±1.5pp 內（1970 −1.98%、1980 +27.72% 一致）。</td><td><a href="https://en.wikipedia.org/wiki/MSCI_World">Wikipedia：MSCI World</a></td></tr>
+              <tr><td>✅ 1977 年（已修正）</td><td>已由 +2.0% 修正為 MSCI World 公布值 +5.0%。</td><td><a href="https://en.wikipedia.org/wiki/MSCI_World">Wikipedia：MSCI World</a></td></tr>
+              <tr><td>⚠️ MSCI ACWI 1988–2008</td><td>無公開完整年度表可逐年核對；與 MSCI World 多在 ±1.5pp 內，1993/98/07/08 差 1.6–2.8pp（符合含新興市場方向）。</td><td><a href="https://www.msci.com/documents/10199/a71b65b5-d0ea-4b5c-a709-24b1213bc3c5">MSCI ACWI factsheet</a></td></tr>
+              <tr><td>✅ VT 總報酬 2019–2025</td><td>2019 +26.8%、2020 +16.6%、2021 +18.3%、2022 −18.0%、2023 +22.0%、2024 +16.5%、2025 +22.4%，與資料集一致。</td><td><a href="https://uk.finance.yahoo.com/quote/VT/performance">Yahoo Finance</a>、<a href="https://www.wisesheets.io/etf/VT/performance">Wisesheets</a></td></tr>
+              <tr><td>⚠️ VT 2009</td><td>資料集 +32.4% vs ChartRow +34.1%，差異小且偏保守（見敏感度表）。</td><td><a href="https://chartrow.com/quote/vt/returns">ChartRow</a></td></tr>
+              <tr><td>✅ ACWI 2022–2024</td><td>README 註記為 ACWI 毛報酬；資料集採用 VT 實際總報酬（−18.0% / +22.0% / ~+16.5%）。</td><td><a href="https://www.msci.com/documents/10199/a71b65b5-d0ea-4b5c-a709-24b1213bc3c5">MSCI ACWI factsheet</a></td></tr>
             </tbody>
           </table>
         </div>
@@ -576,10 +542,10 @@ const calcPayload = {
           <table class="verify">
             <thead><tr><th>項目</th><th>結果</th><th>參考</th></tr></thead>
             <tbody>
-              <tr><td>✅ VT 內扣費用</td><td>Vanguard 公告為 0.06%（包含於 0.7% 年度成本拖累假設中）。</td><td><a href="https://fund-docs.vanguard.com/F3141.pdf">Vanguard VT fact sheet</a></td></tr>
-              <tr><td>✅ 美國股利預扣稅 30%</td><td>台美尚無租稅協定，台灣居民即使填 W-8BEN 仍適用 30%。「台美避免雙重課稅法案」(H.R. 33) 2025 年 1 月眾院通過、尚未生效，若生效可降為 15%。</td><td><a href="https://www.bogleheads.org/wiki/Nonresident_alien_taxation">Bogleheads：NRA taxation</a>、<a href="https://www.taxesforexpats.com/country-guides/taiwan/us-taiwan-tax-treaty.html">Taxes for Expats：US-Taiwan treaty</a>、<a href="https://www.finance.senate.gov/imo/media/doc/taiwan_tax_chairmans_mark_summary_91223.pdf">US Senate Finance：Taiwan tax bill</a></td></tr>
-              <tr><td>✅ 0.7% 年度拖累</td><td>VT 殖利率約 1.7–1.9% × 30% ≈ 0.5–0.6%，加上 0.06% 費用 ≈ 0.6–0.65%。0.7% 略偏保守。</td><td><a href="https://www.tradingview.com/symbols/BVL-VT/analysis">TradingView：VT 殖利率</a>、<a href="https://www.fool.com/investing/how-to-invest/etfs/how-to-invest-in-vt-etf">Motley Fool</a></td></tr>
-              <tr><td>✅ 台灣最低稅負制（海外所得）</td><td>全戶海外所得 ≥100 萬須計入基本所得額，但超過 750 萬才課 20%。以本計畫的提領規模（每年股利 + 賣出獲利遠低於 750 萬），實務上不會產生台灣稅負，仍需依規定申報。</td><td><a href="https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-saving-manual/national/individual-income-tax/6xKrvGR">財政部稅務入口網</a>、<a href="https://udn.com/news/story/7243/9367169">聯合報</a></td></tr>
+              <tr><td>✅ VT 內扣費用</td><td>Vanguard 公告 0.06%（已計入 0.7% 年度拖累）。</td><td><a href="https://fund-docs.vanguard.com/F3141.pdf">Vanguard VT fact sheet</a></td></tr>
+              <tr><td>✅ 美國股利預扣稅 30%</td><td>台美尚無租稅協定，填 W-8BEN 仍適用 30%（H.R. 33 尚未生效，若生效可降為 15%）。</td><td><a href="https://www.bogleheads.org/wiki/Nonresident_alien_taxation">Bogleheads</a>、<a href="https://www.taxesforexpats.com/country-guides/taiwan/us-taiwan-tax-treaty.html">Taxes for Expats</a>、<a href="https://www.finance.senate.gov/imo/media/doc/taiwan_tax_chairmans_mark_summary_91223.pdf">US Senate Finance</a></td></tr>
+              <tr><td>✅ 0.7% 年度拖累</td><td>殖利率 1.7–1.9% × 30% + 0.06% 內扣 ≈ 0.6–0.65%，0.7% 略偏保守。</td><td><a href="https://www.tradingview.com/symbols/BVL-VT/analysis">TradingView</a>、<a href="https://www.fool.com/investing/how-to-invest/etfs/how-to-invest-in-vt-etf">Motley Fool</a></td></tr>
+              <tr><td>✅ 台灣最低稅負制</td><td>海外所得 ≥100 萬須申報、逾 750 萬才課 20%；本計畫提領規模實務上不產生台灣稅負。</td><td><a href="https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-saving-manual/national/individual-income-tax/6xKrvGR">財政部稅務入口網</a>、<a href="https://udn.com/news/story/7243/9367169">聯合報</a></td></tr>
             </tbody>
           </table>
         </div>
@@ -588,7 +554,7 @@ const calcPayload = {
 
     <details class="accordion">
       <summary>
-        <span>3. 台灣生活成本與收入假設</span>
+        <span>3. 台灣生活成本與收入</span>
         <span class="tag">4 ✅ · 2 ⚠️</span>
       </summary>
       <div class="acc-body">
@@ -596,12 +562,12 @@ const calcPayload = {
           <table class="verify">
             <thead><tr><th>項目</th><th>結果</th><th>參考</th></tr></thead>
             <tbody>
-              <tr><td>✅ 台北單身房租 20,000</td><td>內政部租金補貼資料：2026 上半年台北市獨立套房租金中位數 1.5 萬、精華區 1.8–1.95 萬；模型抓 2.0 萬（含管理費）貼近實際市場行情。</td><td><a href="https://money.udn.com/money/story/5621/9700782">經濟日報</a></td></tr>
-              <tr><td>✅ 健保 1,000（單身）</td><td>無工作者以第六類投保，健保自付每人每月 826 元；模型抓 1,000 元涵蓋掛號費與未來保費微調（未計商業保險與國民年金）。</td><td><a href="https://health.tvbs.com.tw/life/364163">TVBS 健康2.0</a></td></tr>
-              <tr><td>✅ 兼職收入 24 萬/年</td><td>每月 2 萬 ≈ 2026 最低時薪 196 元 × 約 102 小時，屬於可行的兼職規模（2026 最低月薪 29,500）。</td><td><a href="https://www.mol.gov.tw/1607/1632/1633/87257/">勞動部</a></td></tr>
-              <tr><td>✅ 育兒教育費 8,000–10,000/月</td><td>專家估算：幼兒園期每月約 1 萬，小學後補習安親每年 16–20 萬（約 1.3–1.7 萬/月）；22 年平均 8,000–10,000 在合理區間。未計入 0–6 歲育兒津貼與幼兒園補助，偏保守。</td><td><a href="https://www.storm.mg/lifestyle/5233886">風傳媒</a>、<a href="https://udn.com/news/story/7272/9779558">聯合報（主計總處家庭教育支出）</a></td></tr>
-              <tr><td>⚠️ 現金帳篷殖利率</td><td>模型用美國國庫券（{dr.years} 年平均約 4.5%），台幣一年定儲約 1.7%。若放台幣，實際收益較低；但敏感度顯示影響有限。</td><td><a href="https://rate.bot.com.tw/twd">台灣銀行牌告利率</a></td></tr>
-              <tr><td>⚠️ 通膨</td><td>模型用美國 CPI-U（2025 年為 2.6%）；台灣近十年平均約 1.3%、2024 年 2.18%。用美國 CPI 偏保守（見敏感度分析）。</td><td><a href="https://www.focus-economics.com/country-indicator/taiwan/inflation/">FocusEconomics</a>、<a href="https://www.stat.gov.tw/cp.aspx?n=4583">主計總處物價指數</a></td></tr>
+              <tr><td>✅ 台北單身房租 20,000</td><td>內政部 2026 上半年台北套房中位數 1.5 萬、精華區 1.8–1.95 萬；模型抓 2.0 萬（含管理費）貼近市價。</td><td><a href="https://money.udn.com/money/story/5621/9700782">經濟日報</a></td></tr>
+              <tr><td>✅ 健保 1,000（單身）</td><td>第六類健保自付 826 元/月；模型抓 1,000 元涵蓋掛號費與微調（未計商保與國保）。</td><td><a href="https://health.tvbs.com.tw/life/364163">TVBS 健康2.0</a></td></tr>
+              <tr><td>✅ 兼職收入 24 萬/年</td><td>月收 2 萬 ≈ 2026 最低時薪 196 元 × 102 小時（最低月薪 29,500）。</td><td><a href="https://www.mol.gov.tw/1607/1632/1633/87257/">勞動部</a></td></tr>
+              <tr><td>✅ 育兒教育費 8,000–10,000/月</td><td>幼兒園約 1 萬/月、小學安親補習 1.3–1.7 萬/月；22 年平均合理，未計育兒津貼偏保守。</td><td><a href="https://www.storm.mg/lifestyle/5233886">風傳媒</a>、<a href="https://udn.com/news/story/7272/9779558">聯合報</a></td></tr>
+              <tr><td>⚠️ 現金帳篷殖利率</td><td>模型用美國國庫券（{dr.years} 年均 ~4.5%），台幣定儲約 1.7%；敏感度顯示影響有限。</td><td><a href="https://rate.bot.com.tw/twd">台灣銀行</a></td></tr>
+              <tr><td>⚠️ 通膨</td><td>模型用美國 CPI-U（2025 年 2.6%）；台灣近十年均 ~1.3%、2024 年 2.18%，偏保守。</td><td><a href="https://www.focus-economics.com/country-indicator/taiwan/inflation/">FocusEconomics</a>、<a href="https://www.stat.gov.tw/cp.aspx?n=4583">主計總處</a></td></tr>
             </tbody>
           </table>
         </div>
@@ -610,7 +576,7 @@ const calcPayload = {
 
     <details class="accordion">
       <summary>
-        <span>4. 方法論與結果交叉比對</span>
+        <span>4. 方法論交叉比對</span>
         <span class="tag">2 ✅ · 1 ⚠️</span>
       </summary>
       <div class="acc-body">
@@ -618,9 +584,9 @@ const calcPayload = {
           <table class="verify">
             <thead><tr><th>項目</th><th>結果</th><th>參考</th></tr></thead>
             <tbody>
-              <tr><td>⚠️ 與 Guyton-Klinger 原始規則的差異</td><td>原始規則：提領率比「初始提領率」高 20% 時削減 10%，另有繁榮規則（提領率低時加薪）。本模型改用固定門檻（{p1(e.tier_1_wr_threshold)} / {p1(e.tier_2_wr_threshold)}）、削減 {cutPct}%、只削當年且沒有加薪規則。稱為「GK 啟發的護欄」較精確，詳細比較見<a href="#gk">「我的護欄 vs Guyton-Klinger」一節</a>。</td><td><a href="https://www.financialplanningassociation.org/sites/default/files/2021-11/2006%20-%20Guyton%20and%20Klinger%20-%20Decision%20Rules%20and%20SWR%20(1).PDF">Guyton &amp; Klinger (2006), JFP</a>、<a href="https://www.kitces.com/blog/guyton-klinger-guardrails-retirement-income-rules-risk-based/">Kitces</a></td></tr>
-              <tr><td>✅ 長期退休安全提領率約 3.1–3.6%</td><td>ERN 的 SWR 系列指出 100% 股票、長期退休需把提領率降到約 3.25% 才有約 97% 成功率；Morningstar 估計 50 年退休期約 2.9%（股債 40/60、90% 成功率）。本模型在加入護欄與現金帳篷後，B 級落在 {p1(req(sTP, 'vt_net', 'comfortable_success_rate').swr)} 左右（C 級不削減開支為 {p1(req(sTP, 'vt_net', 'no_cut_success_rate').swr)}）。</td><td><a href="https://earlyretirementnow.com/2016/12/21/the-ultimate-guide-to-safe-withdrawal-rates-part-3-equity-valuation/">Early Retirement Now Part 3</a>、<a href="https://earlyretirementnow.com/2019/06/26/does-a-4-percent-withdrawal-rate-survive-a-60-year-retirement/">ERN：4% 能撐 60 年嗎？</a>、<a href="https://www.morningstar.com/retirement/how-much-can-you-safely-withdraw-if-you-retire-early">Morningstar</a></td></tr>
-              <tr><td>✅ 循環接續（wraparound）回測</td><td>與 cFIREsim / FIRECalc 處理短歷史資料的方式相同。注意 {dr.years} 個起點彼此高度重疊，不是獨立樣本。</td><td><a href="https://earlyretirementnow.com/2016/12/07/the-ultimate-guide-to-safe-withdrawal-rates-part-1/">ERN Part 1</a></td></tr>
+              <tr><td>⚠️ 與 Guyton-Klinger 差異</td><td>本模型改用固定門檻（{p1(e.tier_1_wr_threshold)} / {p1(e.tier_2_wr_threshold)}）、單年減 {cutPct}%、無加薪，屬「GK 啟發護欄」，詳見<a href="#gk">對比節</a>。</td><td><a href="https://www.financialplanningassociation.org/sites/default/files/2021-11/2006%20-%20Guyton%20and%20Klinger%20-%20Decision%20Rules%20and%20SWR%20(1).PDF">Guyton &amp; Klinger (2006)</a>、<a href="https://www.kitces.com/blog/guyton-klinger-guardrails-retirement-income-rules-risk-based/">Kitces</a></td></tr>
+              <tr><td>✅ 長期安全提領率</td><td>ERN 100% 股長期約 3.25%（~97%）；Morningstar 50 年 40/60 約 2.9%。本模型加護欄與帳篷後 B 級 {p1(req(sTP, 'vt_net', 'comfortable_success_rate').swr)}、C 級 {p1(req(sTP, 'vt_net', 'no_cut_success_rate').swr)}。</td><td><a href="https://earlyretirementnow.com/2016/12/21/the-ultimate-guide-to-safe-withdrawal-rates-part-3-equity-valuation/">ERN Part 3</a>、<a href="https://earlyretirementnow.com/2019/06/26/does-a-4-percent-withdrawal-rate-survive-a-60-year-retirement/">ERN 60y</a>、<a href="https://www.morningstar.com/retirement/how-much-can-you-safely-withdraw-if-you-retire-early">Morningstar</a></td></tr>
+              <tr><td>✅ 循環接續回測</td><td>同 cFIREsim / FIRECalc 做法；{dr.years} 個起點高度重疊，非獨立樣本。</td><td><a href="https://earlyretirementnow.com/2016/12/07/the-ultimate-guide-to-safe-withdrawal-rates-part-1/">ERN Part 1</a></td></tr>
             </tbody>
           </table>
         </div>
@@ -629,11 +595,11 @@ const calcPayload = {
   </section>
 
   <section id="caveats">
-    <h2>限制與假設</h2>
+    <h2>限制</h2>
     <ul class="muted">
-      <li>報酬為美元計價，未模擬台幣匯率變動；支出與兼職收入是台幣。</li>
-      <li>1988–2008 的 ACWI 數值未能逐年驗證，2009 年 VT 數值偏保守。</li>
-      <li>只用 {dr.years} 年的歷史資料，循環接續會重複使用同一段歷史，並不代表未來報酬分布。</li>
+      <li>美元報酬、台幣支出與兼職收入，未模擬匯率。</li>
+      <li>1988–2008 ACWI 未能逐年驗證；2009 VT 數值偏保守。</li>
+      <li>{dr.years} 年歷史循環接續，不代表未來報酬分布。</li>
     </ul>
   </section>
 
@@ -642,7 +608,7 @@ const calcPayload = {
     next={{ href: '/trade-bot/', label: '累積期策略', title: 'TQQQ Trend-Follower Bot：策略簡介' }}
   />
 
-  <p class="disclaimer">本頁為個人財務規劃研究，不構成投資或理財建議。稅務規定請以財政部及 IRS 最新公告為準。</p>
+  <p class="disclaimer">稅務規定請以財政部及 IRS 最新公告為準。</p>
 </Base>
 
 <script>
@@ -692,8 +658,8 @@ const calcPayload = {
         b = preset.required[ds].comfortable_success_rate;
         c = preset.required[ds].no_cut_success_rate;
         noteEl.textContent = preset.has_child
-          ? `已套用「${preset.label}」完整模擬（含前 22 年育兒費；30× 門檻以基本年支出計）。`
-          : `已套用「${preset.label}」完整模擬結果。`;
+          ? `${preset.label}（含前 22 年育兒費；30× 依基本支出計）`
+          : `${preset.label}模擬值`;
       } else {
         const wanVal = Math.max(20, Math.min(600, Number(numEl.value) || 80));
         firstYearNtd = wanVal * 10000;
@@ -702,7 +668,7 @@ const calcPayload = {
         a = { swr: swrs.A, capital: firstYearNtd / swrs.A };
         b = { swr: swrs.B, capital: firstYearNtd / swrs.B };
         c = { swr: swrs.C, capital: firstYearNtd / swrs.C };
-        noteEl.textContent = `自訂年支出依無育兒基準 SWR 換算（B、C 級具規模不變性；A 級為含 24 萬兼職之近似值）。`;
+        noteEl.textContent = `依無育兒基準 SWR 換算（A 級含 24 萬兼職近似）`;
       }
 
       monthlyEl.textContent = (firstYearNtd / 120000).toFixed(1);
