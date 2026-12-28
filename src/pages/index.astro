@@ -14,62 +14,60 @@ const tradeBotArticles = [
   {
     step: '01',
     href: '/trade-bot/',
-    title: 'TQQQ Trend-Follower Bot：策略簡介',
-    desc: 'SMA 200 + ATR、雙指數一致訊號、S&P 500 移動停損與 A2 分批出場四層架構，以及 26 年滾動回測表現。',
+    title: '策略簡介：TQQQ Trend-Follower Bot',
+    desc: '四層趨勢架構與 26 年滾動回測表現。',
   },
   {
     step: '02',
     href: '/trade-bot/scenarios/',
-    title: '同一套趨勢策略，三種情境都勝過單純持有',
-    desc: '高收益 TQQQ、穩定累積 QQQ、保守 VT：每年交易不到一次，報酬或 Sharpe 都勝過買進持有，回撤大幅縮小。',
+    title: '三種情境比較：TQQQ / QQQ / VT',
+    desc: '高收益、穩定累積與保守配置，皆優於單純買進持有。',
   },
   {
     step: '03',
     href: '/trade-bot/research/',
     title: '為什麼最後選 SMA？',
-    desc: 'SMA / EMA / VIX / RSI 比較、訊號來源、樣本外驗證，以及試過但沒採用的改良（選擇權、波動率目標）。',
+    desc: '指標比較、樣本外驗證與放棄的改良方向。',
   },
   {
     step: '04',
     href: '/trade-bot/low-risk/',
     title: '低風險版本：保留訊號、拿掉槓桿',
-    desc: '把趨勢訊號用在 1 倍 S&P 500 / VT，出場持有動能閘美債：Sharpe 0.8–0.9、回撤約 −15%，銜接退休期配置。',
+    desc: '1 倍 S&P 500 / VT 搭配動能閘美債，回撤降至約 −15%。',
   },
 ];
 ---
-<Base title="Jerry" description="Jerry 的個人研究筆記：累積期量化趨勢交易策略（Trade Bot）與台灣 FIRE 提領護欄及退休資產配置研究。">
+<Base title="Jerry" description="量化趨勢交易策略（Trade Bot）與台灣 FIRE 提領與資產配置研究。">
   <section class="hero">
-    <span class="tag">個人量化研究筆記</span>
     <h1>累積期靠紀律成長，退休後靠護欄與低回撤活下來</h1>
     <p class="lead">
-      這裡整理兩個互相銜接的開源研究專案：用簡單、低頻的趨勢濾網度過大熊市來累積資產（<strong>Trade Bot</strong>），
-      再用 {dr.years} 年歷史回測與台灣稅制規劃安全提領率與退休配置（<strong>FIRE 計畫</strong>）。所有數字皆由 GitHub 專案自動同步。
+      兩個互相銜接的個人研究：用低頻趨勢濾網度過熊市累積資產（<strong>Trade Bot</strong>），達標後以 {dr.years} 年歷史回測規劃台灣 FIRE 提領與配置。
     </p>
     <div class="grid grid-2 pillars">
       <a class="card pillar" href={`${base}/trade-bot/`}>
         <div class="pillar-top">
-          <span class="tag">主題一 · 累積期</span>
-          <span class="arrow">進入閱讀 →</span>
+          <span class="tag">累積期</span>
+          <span class="arrow">→</span>
         </div>
         <h2>Trade Bot 趨勢策略</h2>
-        <p class="muted small">雙指數 SMA 200 + ATR、S&amp;P 8% 移動停損與 A2 分批出場，每日收盤自動運算推送。</p>
+        <p class="muted small">雙指數 SMA 200 + ATR、S&amp;P 8% 停損、A2 分批出場。</p>
         <div class="metrics">
           <div><strong>{recHead.avg.toFixed(1)}%</strong><span class="muted small">26 年平均年化</span></div>
-          <div><strong>−{Math.round(Math.abs(recHead.dd))}%</strong><span class="muted small">最差回撤（BH −100%）</span></div>
+          <div><strong>−{Math.round(Math.abs(recHead.dd))}%</strong><span class="muted small">最差回撤</span></div>
           <div><strong>~{recHead.trades} 次</strong><span class="muted small">26 年交易數</span></div>
         </div>
       </a>
       <a class="card pillar" href={`${base}/fire/`}>
         <div class="pillar-top">
-          <span class="tag">主題二 · 提領期</span>
-          <span class="arrow">進入閱讀 →</span>
+          <span class="tag">提領期</span>
+          <span class="arrow">→</span>
         </div>
         <h2>台灣 FIRE 計畫研究</h2>
-        <p class="muted small">{dr.start_year}–{dr.end_year} 歷史滾動回測：現金帳篷、雙觸發護欄、兼職備案與 30× 後的退休資產配置。</p>
+        <p class="muted small">現金帳篷、雙觸發護欄、互動本金試算與 30× 退休配置。</p>
         <div class="metrics">
-          <div><strong>{(tpB.swr * 100).toFixed(1)}%</strong><span class="muted small">安全提領率（不需兼職）</span></div>
+          <div><strong>{(tpB.swr * 100).toFixed(1)}%</strong><span class="muted small">安全提領率</span></div>
           <div><strong>{wan(tpB.capital)}</strong><span class="muted small">單身・台北本金</span></div>
-          <div><strong>{fire.engine.horizon} 年</strong><span class="muted small">退休模擬期間</span></div>
+          <div><strong>{fire.engine.horizon} 年</strong><span class="muted small">退休期間</span></div>
         </div>
       </a>
     </div>
@@ -77,8 +75,8 @@ const tradeBotArticles = [
 
   <section class="track">
     <div class="track-head">
-      <h2>Trade Bot 系列文章</h2>
-      <span class="muted small">建議依 01 → 04 順序閱讀</span>
+      <h2>Trade Bot 系列</h2>
+      <span class="muted small">01 → 04</span>
     </div>
     <ol class="articles">
       {tradeBotArticles.map((a) => (
@@ -94,31 +92,11 @@ const tradeBotArticles = [
       ))}
     </ol>
   </section>
-
-  <section class="track">
-    <div class="track-head">
-      <h2>FIRE 財務自由研究</h2>
-      <span class="muted small">附互動本金試算器與資料驗證</span>
-    </div>
-    <ul class="articles single">
-      <li>
-        <a href={`${base}/fire/`}>
-          <span class="step">FIRE</span>
-          <div class="art-body">
-            <h3>FIRE 計畫研究：在台灣提早退休，要存多少才夠？</h3>
-            <p class="muted small">
-              現金帳篷 + 雙觸發護欄 + 兼職備案的 {dr.years} 年歷史回測、與 Guyton-Klinger 規則對比、六種台灣生活情境試算，以及退休後 30% D + 70% 低風險趨勢組合的日度模擬。
-            </p>
-          </div>
-        </a>
-      </li>
-    </ul>
-  </section>
 </Base>
 
 <style>
   .hero { padding: 2rem 0 .5rem; }
-  .hero h1 { margin-top: .6rem; font-size: clamp(1.75rem, 3.6vw, 2.35rem); max-width: 44rem; }
+  .hero h1 { margin-top: .25rem; font-size: clamp(1.75rem, 3.6vw, 2.35rem); max-width: 44rem; }
   .pillars { margin-top: 1.5rem; }
   .pillar {
     display: flex; flex-direction: column; gap: .45rem;
@@ -128,7 +106,7 @@ const tradeBotArticles = [
   .pillar:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
   .pillar:hover h2, .pillar:hover .arrow { color: var(--accent); }
   .pillar-top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
-  .arrow { font-size: .85rem; color: var(--text-secondary); font-weight: 500; }
+  .arrow { font-size: 1rem; color: var(--text-secondary); font-weight: 500; }
   .pillar h2 { margin: .15rem 0 0; padding: 0; font-size: 1.3rem; }
   .pillar p { margin: 0; }
   .metrics {
@@ -144,16 +122,16 @@ const tradeBotArticles = [
   .track-head h2 { margin: 0; padding: 0; font-size: 1.35rem; }
   .articles { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--border); }
   .articles li { border-bottom: 1px solid var(--border); }
-  .articles a { display: flex; align-items: flex-start; gap: 1rem; padding: 1.1rem 0; color: inherit; }
+  .articles a { display: flex; align-items: flex-start; gap: 1rem; padding: 1.05rem 0; color: inherit; }
   .articles a:hover { text-decoration: none; }
   .articles a:hover h3 { color: var(--accent); }
   .step {
-    flex-shrink: 0; min-width: 2.6rem; text-align: center;
+    flex-shrink: 0; min-width: 2.4rem; text-align: center;
     font-size: .78rem; font-weight: 700; font-variant-numeric: tabular-nums;
     padding: .2rem .45rem; border-radius: 6px; margin-top: .15rem;
     background: var(--surface-2); color: var(--accent); border: 1px solid var(--border);
   }
   .art-body { min-width: 0; }
-  .art-body h3 { margin: 0 0 .25rem; font-size: 1.1rem; }
+  .art-body h3 { margin: 0 0 .2rem; font-size: 1.08rem; }
   .art-body p { margin: 0; }
 </style>

@@ -75,11 +75,11 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString(
         <span aria-hidden="true">·</span>
         <a href="https://github.com/jerry0815">GitHub</a>
         <span aria-hidden="true">·</span>
-        <span>本站內容僅為個人研究紀錄，不構成任何投資建議。</span>
+        <span>個人研究紀錄，不構成投資建議。</span>
       </p>
       {dataSources.length > 0 && (
         <p class="muted small">
-          資料自動同步自：{dataSources.map((v) => (<span class="src"><a href={v.href}>{v.label}</a>（{v.date}）</span>))}
+          資料來源：{dataSources.map((v) => (<span class="src"><a href={v.href}>{v.label}</a>（{v.date}）</span>))}
         </p>
       )}
     </footer>
