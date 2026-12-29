@@ -40,6 +40,7 @@ python scripts/export_site_data.py --out <dir>
 | :--- | :--- | :--- | :--- |
 | `tradebot` | trade_bot | `src/data/tradebot.json` | `/`, `/trade-bot/`, `/trade-bot/research/`, `/trade-bot/scenarios/` |
 | `lowrisk` | trade_bot | `src/data/lowrisk.json` | `/trade-bot/low-risk/`, `/trade-bot/scenarios/` |
+| `risk_dashboard` | trade_bot | `src/data/risk_dashboard.json` | `/trade-bot/risk/` |
 | `fire` | fire_plan_simulation | `src/data/fire.json` | `/`, `/fire/` |
 | `fire_allocation` | fire_plan_simulation | `src/data/fire_allocation.json` | `/fire/#allocation` |
 
@@ -56,8 +57,9 @@ exits non-zero).
 Conventions inside `data`:
 
 - Labels are Traditional Chinese, as shown on the site.
-- Percent values follow the existing file: `tradebot.json` and `lowrisk.json`
-  use percent numbers (`9.4` = 9.4%), except `lowrisk.json`'s `fire[].pBelow20m`
+- Percent values follow the existing file: `tradebot.json`, `lowrisk.json`,
+  and `risk_dashboard.json` use percent numbers (`9.4` = 9.4%), except
+  `lowrisk.json`'s `fire[].pBelow20m`
   which is a fraction (`0.54`); `fire.json` uses fractions (`0.036`).
   `fire_allocation.json` uses percent numbers except `below` (fraction).
 - Money is NTD as a plain number.
