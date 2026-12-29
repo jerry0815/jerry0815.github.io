@@ -14,6 +14,7 @@ const stagedD = staged?.rows?.find((r: any) => r.cfg === 'D');
 const stagedDA2 = staged?.rows?.find((r: any) => r.cfg === 'D+A2');
 const rowD = d.tenYear.rows.find((r) => r.cfg === 'D')!;
 const rowBH = d.tenYear.rows.find((r) => r.cfg === 'BH')!;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const headlineLabel = (cfg: string, i: number) =>
   i === 0 ? '雙訊號 + 移動停損（策略 D，推薦）' : i === 1 ? '雙訊號，無停損（策略 C，美國應稅）' : cfg;
 ---
@@ -63,7 +64,7 @@ const headlineLabel = (cfg: string, i: number) =>
       {stagedDA2 && <>（加上分批出場 <a href="#staged">A2</a> 後為 {pct1(stagedDA2.cagrFull)} / {pct0(stagedDA2.maxddFull)} / Sharpe {stagedDA2.sharpe.toFixed(2)}）</>}。
     </p>
     <div class="callout">
-      <strong>重點：</strong>買進持有 3× 在 2000 與 2008 年近乎歸零；趨勢規則把它變成年化約 {Math.round(recHead.avg)}% 的複利工具，代價是最差仍有約 {pct0(recHead.dd)} 回撤（改 2× 可明顯縮小回撤、改 1× 則可縮減逾半）。
+      <strong>重點：</strong>買進持有 3× 在 2000 與 2008 年近乎歸零；趨勢規則把它變成年化約 {Math.round(recHead.avg)}% 的複利工具，代價是最差仍有約 {pct0(recHead.dd)} 回撤（改 2.5× / 2× 可明顯縮小回撤、改 1× 則可縮減逾半，詳見<a href={`${base}/trade-bot/risk/`}>深度風險與槓桿取捨</a>）。
     </div>
   </section>
 

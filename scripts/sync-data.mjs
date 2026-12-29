@@ -17,6 +17,7 @@ const SCHEMA_VERSION = 1;
 export const DATASETS = {
   tradebot: 'jerry0815/trade_bot',
   lowrisk: 'jerry0815/trade_bot',
+  risk_dashboard: 'jerry0815/trade_bot',
   fire: 'jerry0815/fire_plan_simulation',
   fire_allocation: 'jerry0815/fire_plan_simulation',
 };

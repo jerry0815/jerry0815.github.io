@@ -8,6 +8,7 @@ Static site built with [Astro](https://astro.build) + [Chart.js](https://www.cha
 | Trade Bot strategy | `/trade-bot/` | `src/data/tradebot.json` ([`jerry0815/trade_bot`](https://github.com/jerry0815/trade_bot)) |
 | Trend strategy in 3 scenarios | `/trade-bot/scenarios/` | `src/data/tradebot.json` + `src/data/lowrisk.json` |
 | Research: why SMA | `/trade-bot/research/` | `src/data/tradebot.json` |
+| Risk dashboard & leverage | `/trade-bot/risk/` | `src/data/risk_dashboard.json` |
 | Low-risk variant | `/trade-bot/low-risk/` | `src/data/lowrisk.json` |
 | FIRE plan study | `/fire/` | `src/data/fire.json` + `src/data/fire_allocation.json` ([`jerry0815/fire_plan_simulation`](https://github.com/jerry0815/fire_plan_simulation)) |
 
@@ -22,7 +23,7 @@ npm run build    # outputs to dist/
 
 ## Updating content & data sync
 
-- Structured research numbers live in `src/data/{tradebot,lowrisk,fire,fire_allocation}.json` (committed snapshots serve as the fallback and schema reference; `src/data/sources.json` records the synced source commits at build time).
+- Structured research numbers live in `src/data/{tradebot,lowrisk,risk_dashboard,fire,fire_allocation}.json` (committed snapshots serve as the fallback and schema reference; `src/data/sources.json` records the synced source commits at build time).
 - At deploy time, `.github/workflows/deploy.yml` checks out `jerry0815/trade_bot` and `jerry0815/fire_plan_simulation`, runs each repo's `scripts/export_site_data.py`, and syncs the outputs with `npm run sync-data -- <dir1> <dir2>`. See [DATA_CONTRACT.md](DATA_CONTRACT.md) for the schema v1 contract.
 - Chart colors are CSS variables (`--series-1..4`) in `src/styles/global.css`, with light & dark values.
 

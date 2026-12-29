@@ -1,0 +1,925 @@
+{
+  "source": "https://github.com/jerry0815/trade_bot",
+  "meta": {
+    "startDate": "1986-04-29",
+    "endDate": "2026-12-28",
+    "bootstrapPaths": 2000,
+    "bootstrapHorizon": 26,
+    "blockDays": 1500
+  },
+  "summary": [
+    {
+      "label": "D+A2 3×（免稅主力）",
+      "cagr": 22.5,
+      "vol": 49.5,
+      "sharpeRf0": 0.66,
+      "sharpeEx": 0.6,
+      "maxdd": -64.5,
+      "calmar": 0.35,
+      "ui": 31.9,
+      "upiRf0": 0.71,
+      "upiEx": 0.61,
+      "cerG2": 17.8,
+      "cerG3": 12.1,
+      "maxUw": 6,
+      "dd30": 41.3,
+      "dd50": 10.4,
+      "mdd5yMed": -50.5,
+      "loss5y": 7,
+      "p5Cagr5y": -3.8,
+      "cvar21d": -27.1,
+      "worst21d": -49.1,
+      "daysLt10": 78,
+      "best": true
+    },
+    {
+      "label": "D 3×（不含分批出場）",
+      "cagr": 21.3,
+      "vol": 48.6,
+      "sharpeRf0": 0.64,
+      "sharpeEx": 0.58,
+      "maxdd": -64.8,
+      "calmar": 0.33,
+      "ui": 32,
+      "upiRf0": 0.67,
+      "upiEx": 0.57,
+      "cerG2": 17.2,
+      "cerG3": 12,
+      "maxUw": 10.6,
+      "dd30": 40.1,
+      "dd50": 9.9,
+      "mdd5yMed": -48.7,
+      "loss5y": 6.1,
+      "p5Cagr5y": -2.4,
+      "cvar21d": -27,
+      "worst21d": -48.6,
+      "daysLt10": 77
+    },
+    {
+      "label": "C+A2 3×（應稅・稅前）",
+      "cagr": 23.1,
+      "vol": 58.4,
+      "sharpeRf0": 0.65,
+      "sharpeEx": 0.6,
+      "maxdd": -84.1,
+      "calmar": 0.27,
+      "ui": 50.9,
+      "upiRf0": 0.45,
+      "upiEx": 0.39,
+      "cerG2": 15.8,
+      "cerG3": 7.2,
+      "maxUw": 13.6,
+      "dd30": 61.6,
+      "dd50": 46,
+      "mdd5yMed": -60.2,
+      "loss5y": 11,
+      "p5Cagr5y": -7.1,
+      "cvar21d": -31.7,
+      "worst21d": -69.1,
+      "daysLt10": 118
+    },
+    {
+      "label": "C+A2 3×（應稅・稅後）",
+      "cagr": 20.8,
+      "vol": 58.5,
+      "sharpeRf0": 0.62,
+      "sharpeEx": 0.57,
+      "maxdd": -86.2,
+      "calmar": 0.24,
+      "ui": 54,
+      "upiRf0": 0.39,
+      "upiEx": 0.33,
+      "cerG2": 13.9,
+      "cerG3": 5.5,
+      "maxUw": 13.9,
+      "dd30": 65.5,
+      "dd50": 52.8,
+      "mdd5yMed": -61.3,
+      "loss5y": 11.2,
+      "p5Cagr5y": -7.8,
+      "cvar21d": -31.7,
+      "worst21d": -69.1,
+      "daysLt10": 120
+    },
+    {
+      "label": "D+A2 2.5×（半 TQQQ + 半 QLD）",
+      "cagr": 21.1,
+      "vol": 41.2,
+      "sharpeRf0": 0.67,
+      "sharpeEx": 0.6,
+      "maxdd": -55.1,
+      "calmar": 0.38,
+      "ui": 26.2,
+      "upiRf0": 0.81,
+      "upiEx": 0.69,
+      "cerG2": 17.8,
+      "cerG3": 13.5,
+      "maxUw": 4.2,
+      "dd30": 30.7,
+      "dd50": 3.9,
+      "mdd5yMed": -43.9,
+      "loss5y": 5.8,
+      "p5Cagr5y": -1.1,
+      "cvar21d": -22.8,
+      "worst21d": -42.5,
+      "daysLt10": 42,
+      "best": true
+    },
+    {
+      "label": "D+A2 2×（QLD）",
+      "cagr": 18.9,
+      "vol": 33,
+      "sharpeRf0": 0.69,
+      "sharpeEx": 0.6,
+      "maxdd": -46.2,
+      "calmar": 0.41,
+      "ui": 20.8,
+      "upiRf0": 0.91,
+      "upiEx": 0.76,
+      "cerG2": 16.8,
+      "cerG3": 13.8,
+      "maxUw": 3.5,
+      "dd30": 15.3,
+      "dd50": 0,
+      "mdd5yMed": -36.6,
+      "loss5y": 4.4,
+      "p5Cagr5y": 1.1,
+      "cvar21d": -18.5,
+      "worst21d": -35.4,
+      "daysLt10": 13,
+      "best": true
+    },
+    {
+      "label": "D+A2 1×（NDX）",
+      "cagr": 12.8,
+      "vol": 16.5,
+      "sharpeRf0": 0.81,
+      "sharpeEx": 0.63,
+      "maxdd": -25.5,
+      "calmar": 0.5,
+      "ui": 9.6,
+      "upiRf0": 1.34,
+      "upiEx": 1.02,
+      "cerG2": 12.3,
+      "cerG3": 11.3,
+      "maxUw": 3,
+      "dd30": 0,
+      "dd50": 0,
+      "mdd5yMed": -18.6,
+      "loss5y": 0,
+      "p5Cagr5y": 4.2,
+      "cvar21d": -9.3,
+      "worst21d": -19,
+      "daysLt10": 0
+    },
+    {
+      "label": "D 1×（S&P 500 低風險）",
+      "cagr": 7.8,
+      "vol": 10.7,
+      "sharpeRf0": 0.76,
+      "sharpeEx": 0.47,
+      "maxdd": -14,
+      "calmar": 0.56,
+      "ui": 6.1,
+      "upiRf0": 1.28,
+      "upiEx": 0.77,
+      "cerG2": 7.5,
+      "cerG3": 7.3,
+      "maxUw": 3.4,
+      "dd30": 0,
+      "dd50": 0,
+      "mdd5yMed": -12.4,
+      "loss5y": 0,
+      "p5Cagr5y": 3.1,
+      "cvar21d": -6.7,
+      "worst21d": -13.8,
+      "daysLt10": 0
+    },
+    {
+      "label": "買進持有 1×（NDX）",
+      "cagr": 13.3,
+      "vol": 26,
+      "sharpeRf0": 0.61,
+      "sharpeEx": 0.49,
+      "maxdd": -83,
+      "calmar": 0.16,
+      "ui": 36.7,
+      "upiRf0": 0.36,
+      "upiEx": 0.28,
+      "cerG2": 9.9,
+      "cerG3": 5.8,
+      "maxUw": 16.5,
+      "dd30": 33.3,
+      "dd50": 26.8,
+      "mdd5yMed": -32.9,
+      "loss5y": 12.4,
+      "p5Cagr5y": -7.5,
+      "cvar21d": -15.4,
+      "worst21d": -37.4,
+      "daysLt10": 4,
+      "bench": true
+    },
+    {
+      "label": "買進持有 1×（S&P 500）",
+      "cagr": 8.8,
+      "vol": 18.3,
+      "sharpeRf0": 0.55,
+      "sharpeEx": 0.38,
+      "maxdd": -56.8,
+      "calmar": 0.15,
+      "ui": 15.4,
+      "upiRf0": 0.57,
+      "upiEx": 0.37,
+      "cerG2": 7.2,
+      "cerG3": 5.9,
+      "maxUw": 7.2,
+      "dd30": 7.7,
+      "dd50": 0.2,
+      "mdd5yMed": -27.6,
+      "loss5y": 20,
+      "p5Cagr5y": -3.4,
+      "cvar21d": -10.8,
+      "worst21d": -33,
+      "daysLt10": 2,
+      "bench": true
+    },
+    {
+      "label": "買進持有 3×（TQQQ）",
+      "cagr": 9.3,
+      "vol": 78.1,
+      "sharpeRf0": 0.51,
+      "sharpeEx": 0.47,
+      "maxdd": -100,
+      "calmar": 0.09,
+      "ui": 82,
+      "upiRf0": 0.11,
+      "upiEx": 0.08,
+      "cerG2": -40,
+      "cerG3": -54.9,
+      "maxUw": 26.8,
+      "dd30": 81.1,
+      "dd50": 73.7,
+      "mdd5yMed": -77.8,
+      "loss5y": 30.8,
+      "p5Cagr5y": -57.8,
+      "cvar21d": -43.2,
+      "worst21d": -81.2,
+      "daysLt10": 269,
+      "bench": true
+    }
+  ],
+  "episodes": [
+    {
+      "rank": "#1",
+      "depth": -64.5,
+      "peak": "1987-10-05",
+      "trough": "1990-08-23",
+      "recovery": "1992-01-08",
+      "years": 4.26,
+      "unrecovered": false,
+      "note": "1987 股災 + 1990 波灣衰退"
+    },
+    {
+      "rank": "#2",
+      "depth": -62.9,
+      "peak": "2000-07-17",
+      "trough": "2000-10-12",
+      "recovery": "2004-01-12",
+      "years": 3.49,
+      "unrecovered": false,
+      "note": "2000 網路泡沫（停損救回大半）"
+    },
+    {
+      "rank": "#3",
+      "depth": -62,
+      "peak": "2004-01-16",
+      "trough": "2006-07-21",
+      "recovery": "2010-01-04",
+      "years": 5.97,
+      "unrecovered": false,
+      "note": "無股災高波動橫盤慢熬 + 2008"
+    },
+    {
+      "rank": "#4",
+      "depth": -53.4,
+      "peak": "1992-01-15",
+      "trough": "1992-08-24",
+      "recovery": "1994-01-31",
+      "years": 2.05,
+      "unrecovered": false,
+      "note": "1992 科技股修正"
+    },
+    {
+      "rank": "#5",
+      "depth": -51.1,
+      "peak": "2024-07-10",
+      "trough": "2025-04-04",
+      "recovery": "尚未創高",
+      "years": 2.47,
+      "unrecovered": true,
+      "note": "2024–2026 震盪／關稅／雙巴（進行中）"
+    },
+    {
+      "rank": "#6",
+      "depth": -50.5,
+      "peak": "2020-02-19",
+      "trough": "2020-03-20",
+      "recovery": "2020-08-25",
+      "years": 0.51,
+      "unrecovered": false,
+      "note": "COVID 閃崩（21 日內 −49.1%）"
+    },
+    {
+      "rank": "#7",
+      "depth": -49.8,
+      "peak": "2021-11-19",
+      "trough": "2023-03-10",
+      "recovery": "2023-06-15",
+      "years": 1.57,
+      "unrecovered": false,
+      "note": "2022 升息熊市"
+    }
+  ],
+  "eras": [
+    {
+      "era": "1986–2009（含 87/00/08 股災）",
+      "d3x": {
+        "cagr": 23.4,
+        "maxdd": -64.5,
+        "ui": 36.6,
+        "upiEx": 0.53,
+        "mdd5yMed": -62
+      },
+      "c3x": {
+        "cagr": 20.4,
+        "maxdd": -84.1,
+        "ui": 60.9,
+        "upiEx": 0.27,
+        "mdd5yMed": -62
+      },
+      "d2x": {
+        "cagr": 20.5,
+        "maxdd": -46.2,
+        "ui": 23.8,
+        "upiEx": 0.69,
+        "mdd5yMed": -42.9
+      },
+      "bhNdx": {
+        "cagr": 10.7,
+        "maxdd": -83,
+        "ui": 42.7,
+        "upiEx": 0.16,
+        "mdd5yMed": -35.8
+      }
+    },
+    {
+      "era": "2003–2026（網路泡沫後）",
+      "d3x": {
+        "cagr": 18.7,
+        "maxdd": -62,
+        "ui": 28.1,
+        "upiEx": 0.6,
+        "mdd5yMed": -48.6
+      },
+      "c3x": {
+        "cagr": 23.1,
+        "maxdd": -70,
+        "ui": 28.8,
+        "upiEx": 0.73,
+        "mdd5yMed": -49.7
+      },
+      "d2x": {
+        "cagr": 15.1,
+        "maxdd": -42.9,
+        "ui": 18,
+        "upiEx": 0.73,
+        "mdd5yMed": -34.5
+      },
+      "bhNdx": {
+        "cagr": 14.6,
+        "maxdd": -53.8,
+        "ui": 12.4,
+        "upiEx": 1.02,
+        "mdd5yMed": -31.7
+      }
+    },
+    {
+      "era": "2010–2026（TQQQ 上市後）",
+      "d3x": {
+        "cagr": 21,
+        "maxdd": -51.1,
+        "ui": 23.7,
+        "upiEx": 0.81,
+        "mdd5yMed": -50.5
+      },
+      "c3x": {
+        "cagr": 26.5,
+        "maxdd": -70,
+        "ui": 24.9,
+        "upiEx": 1,
+        "mdd5yMed": -57
+      },
+      "d2x": {
+        "cagr": 16.5,
+        "maxdd": -36.6,
+        "ui": 15.7,
+        "upiEx": 0.94,
+        "mdd5yMed": -35.8
+      },
+      "bhNdx": {
+        "cagr": 17,
+        "maxdd": -35.7,
+        "ui": 8.9,
+        "upiEx": 1.72,
+        "mdd5yMed": -28
+      }
+    },
+    {
+      "era": "2020–2026（高利率與 V 轉震盪）",
+      "d3x": {
+        "cagr": 8.7,
+        "maxdd": -51.1,
+        "ui": 29.6,
+        "upiEx": 0.18,
+        "mdd5yMed": -51.1
+      },
+      "c3x": {
+        "cagr": 23.8,
+        "maxdd": -70,
+        "ui": 29.3,
+        "upiEx": 0.7,
+        "mdd5yMed": -57
+      },
+      "d2x": {
+        "cagr": 9.8,
+        "maxdd": -36.6,
+        "ui": 19.5,
+        "upiEx": 0.34,
+        "mdd5yMed": -35.8
+      },
+      "bhNdx": {
+        "cagr": 17.7,
+        "maxdd": -35.7,
+        "ui": 12.4,
+        "upiEx": 1.16,
+        "mdd5yMed": -35.7
+      }
+    }
+  ],
+  "whipsaw": {
+    "d3xYears": 8,
+    "totalYears": 40,
+    "d3xPct": 20,
+    "c3xYears": 9,
+    "c3xPct": 22.5
+  },
+  "recentYears": [
+    {
+      "year": 2018,
+      "d3x": -0.4,
+      "c3x": -10.2,
+      "d2x": 2.2,
+      "bhNdx": -1.2,
+      "bhGspc": -6.3
+    },
+    {
+      "year": 2019,
+      "d3x": 56,
+      "c3x": 56,
+      "d2x": 37.5,
+      "bhNdx": 37.7,
+      "bhGspc": 28.8
+    },
+    {
+      "year": 2020,
+      "d3x": 22.8,
+      "c3x": 103,
+      "d2x": 19.8,
+      "bhNdx": 47.3,
+      "bhGspc": 16.2
+    },
+    {
+      "year": 2021,
+      "d3x": 75.9,
+      "c3x": 75.9,
+      "d2x": 51.1,
+      "bhNdx": 26.4,
+      "bhGspc": 26.9
+    },
+    {
+      "year": 2022,
+      "d3x": -35,
+      "c3x": -44.3,
+      "d2x": -23.5,
+      "bhNdx": -33.1,
+      "bhGspc": -19.5
+    },
+    {
+      "year": 2023,
+      "d3x": 52.5,
+      "c3x": 103.7,
+      "d2x": 37.3,
+      "bhNdx": 53.5,
+      "bhGspc": 24.2
+    },
+    {
+      "year": 2024,
+      "d3x": 13.5,
+      "c3x": 57.9,
+      "d2x": 13,
+      "bhNdx": 24.6,
+      "bhGspc": 23.3
+    },
+    {
+      "year": 2025,
+      "d3x": -1,
+      "c3x": -8,
+      "d2x": 3,
+      "bhNdx": 19.9,
+      "bhGspc": 16.4
+    },
+    {
+      "year": 2026,
+      "d3x": -22.5,
+      "c3x": -21.2,
+      "d2x": -10.6,
+      "bhNdx": 10.4,
+      "bhGspc": 8.3
+    }
+  ],
+  "stopFragility": [
+    {
+      "variant": "6% / 60 日",
+      "cagr": 18.2,
+      "maxdd": -59.2,
+      "ui": 28.6,
+      "upiEx": 0.53,
+      "maxUw": 5.7
+    },
+    {
+      "variant": "7% / 60 日",
+      "cagr": 16.2,
+      "maxdd": -64.9,
+      "ui": 33.7,
+      "upiEx": 0.39,
+      "maxUw": 8.1
+    },
+    {
+      "variant": "8% / 60 日（現行）",
+      "cagr": 22.5,
+      "maxdd": -64.5,
+      "ui": 31.9,
+      "upiEx": 0.61,
+      "maxUw": 6,
+      "best": true
+    },
+    {
+      "variant": "9% / 60 日",
+      "cagr": 23.3,
+      "maxdd": -67,
+      "ui": 32.6,
+      "upiEx": 0.62,
+      "maxUw": 6.1
+    },
+    {
+      "variant": "10% / 60 日",
+      "cagr": 20.5,
+      "maxdd": -87.8,
+      "ui": 46.6,
+      "upiEx": 0.37,
+      "maxUw": 13.1
+    },
+    {
+      "variant": "8% / 20 日",
+      "cagr": 22.5,
+      "maxdd": -86.6,
+      "ui": 47.6,
+      "upiEx": 0.41,
+      "maxUw": 13.7
+    },
+    {
+      "variant": "8% / 40 日",
+      "cagr": 26,
+      "maxdd": -65.1,
+      "ui": 31.6,
+      "upiEx": 0.72,
+      "maxUw": 9.7
+    },
+    {
+      "variant": "8% / 90 日",
+      "cagr": 11.9,
+      "maxdd": -70,
+      "ui": 35.5,
+      "upiEx": 0.25,
+      "maxUw": 7.6
+    }
+  ],
+  "bootstrap": [
+    {
+      "label": "D+A2 3×（免稅主力）",
+      "actualMdd": -64.5,
+      "simMddP50": -64.5,
+      "simMddP10": -74.7,
+      "simMddP5": -78,
+      "simMddWorst": -92.3,
+      "pBelow70": 20.3,
+      "pBelow80": 3.1,
+      "simUiP50": 32.4,
+      "simUiP95": 42.4,
+      "simUwP50": 5.2,
+      "simUwP95": 11.3,
+      "simTwrP5": 9.7,
+      "simTwrP50": 22.1,
+      "simTwrP95": 38.5
+    },
+    {
+      "label": "C+A2 3×（應稅・稅前）",
+      "actualMdd": -84.1,
+      "simMddP50": -84.1,
+      "simMddP10": -89.6,
+      "simMddP5": -91.7,
+      "simMddWorst": -99.3,
+      "pBelow70": 84.8,
+      "pBelow80": 74.1,
+      "simUiP50": 44.8,
+      "simUiP95": 63.2,
+      "simUwP50": 7.8,
+      "simUwP95": 15.6,
+      "simTwrP5": 8.4,
+      "simTwrP50": 22.7,
+      "simTwrP95": 40.4
+    },
+    {
+      "label": "C+A2 3×（應稅・稅後）",
+      "actualMdd": -86.2,
+      "simMddP50": -85.2,
+      "simMddP10": -91.4,
+      "simMddP5": -93.2,
+      "simMddWorst": -99.5,
+      "pBelow70": 86.4,
+      "pBelow80": 75,
+      "simUiP50": 46.9,
+      "simUiP95": 66.7,
+      "simUwP50": 8.6,
+      "simUwP95": 16.9,
+      "simTwrP5": 6.5,
+      "simTwrP50": 20.6,
+      "simTwrP95": 37.9
+    },
+    {
+      "label": "D+A2 2×（QLD）",
+      "actualMdd": -46.2,
+      "simMddP50": -46.2,
+      "simMddP10": -55.3,
+      "simMddP5": -58.6,
+      "simMddWorst": -78.2,
+      "pBelow70": 0.1,
+      "pBelow80": 0,
+      "simUiP50": 21.1,
+      "simUiP95": 26.7,
+      "simUwP50": 3.5,
+      "simUwP95": 7.3,
+      "simTwrP5": 9.9,
+      "simTwrP50": 18.6,
+      "simTwrP95": 30.1,
+      "best": true
+    }
+  ],
+  "kelly": [
+    {
+      "lev": 1,
+      "cagr": 12.8,
+      "maxdd": -25.5,
+      "ui": 9.6,
+      "upiEx": 1.02,
+      "cerG2": 12.3,
+      "cerG3": 11.3,
+      "cagr5br": 13.1,
+      "upi5br": 0.98
+    },
+    {
+      "lev": 1.5,
+      "cagr": 15.9,
+      "maxdd": -36.4,
+      "ui": 15.3,
+      "upiEx": 0.83,
+      "cerG2": 14.8,
+      "cerG3": 12.9,
+      "cagr5br": 15.8,
+      "upi5br": 0.78
+    },
+    {
+      "lev": 2,
+      "cagr": 18.9,
+      "maxdd": -46.2,
+      "ui": 20.8,
+      "upiEx": 0.76,
+      "cerG2": 16.8,
+      "cerG3": 13.8,
+      "cagr5br": 18.4,
+      "upi5br": 0.69
+    },
+    {
+      "lev": 2.25,
+      "cagr": 20.1,
+      "maxdd": -50.8,
+      "ui": 23.5,
+      "upiEx": 0.72,
+      "cerG2": 17.4,
+      "cerG3": 13.8,
+      "cagr5br": 19.4,
+      "upi5br": 0.65
+    },
+    {
+      "lev": 2.5,
+      "cagr": 21.1,
+      "maxdd": -55.1,
+      "ui": 26.2,
+      "upiEx": 0.69,
+      "cerG2": 17.8,
+      "cerG3": 13.5,
+      "cagr5br": 20.2,
+      "upi5br": 0.61
+    },
+    {
+      "lev": 2.75,
+      "cagr": 21.9,
+      "maxdd": -59.9,
+      "ui": 29,
+      "upiEx": 0.65,
+      "cerG2": 17.9,
+      "cerG3": 12.9,
+      "cagr5br": 20.8,
+      "upi5br": 0.57
+    },
+    {
+      "lev": 3,
+      "cagr": 22.5,
+      "maxdd": -64.5,
+      "ui": 31.9,
+      "upiEx": 0.61,
+      "cerG2": 17.8,
+      "cerG3": 12.1,
+      "cagr5br": 21.1,
+      "upi5br": 0.54
+    },
+    {
+      "lev": 3.5,
+      "cagr": 23.1,
+      "maxdd": -72.4,
+      "ui": 38.1,
+      "upiEx": 0.52,
+      "cerG2": 16.7,
+      "cerG3": 9.6,
+      "cagr5br": 21.3,
+      "upi5br": 0.45
+    },
+    {
+      "lev": 4,
+      "cagr": 22.8,
+      "maxdd": -79.6,
+      "ui": 45.2,
+      "upiEx": 0.44,
+      "cerG2": 14.7,
+      "cerG3": 6.2,
+      "cagr5br": 20.5,
+      "upi5br": 0.36
+    }
+  ],
+  "blends": [
+    {
+      "label": "50/50 D+A2 & C+A2（3×，稅前）",
+      "cagr": 23.7,
+      "sharpeEx": 0.61,
+      "maxdd": -73.3,
+      "ui": 38.1,
+      "upiEx": 0.54,
+      "maxUw": 10.8,
+      "p5Cagr5y": -4,
+      "cerG2": 17.8,
+      "cerG3": 11.1,
+      "cagr2026": 17.2,
+      "best": true
+    },
+    {
+      "label": "50/50 免稅 D + 應稅 C 稅後（3×）",
+      "cagr": 22.6,
+      "sharpeEx": 0.59,
+      "maxdd": -73.3,
+      "ui": 39.8,
+      "upiEx": 0.49,
+      "maxUw": 12,
+      "p5Cagr5y": -5.8,
+      "cerG2": 16.8,
+      "cerG3": 10.2,
+      "cagr2026": 15.6
+    },
+    {
+      "label": "50/50 免稅 D + 應稅 C 稅後（2.5×）",
+      "cagr": 21.3,
+      "sharpeEx": 0.59,
+      "maxdd": -64.2,
+      "ui": 31.7,
+      "upiEx": 0.57,
+      "maxUw": 10.1,
+      "p5Cagr5y": -2.8,
+      "cerG2": 17.2,
+      "cerG3": 12.3,
+      "cagr2026": 15.7,
+      "best": true
+    },
+    {
+      "label": "50/50 免稅 D + 應稅 C 稅後（2×）",
+      "cagr": 19.1,
+      "sharpeEx": 0.59,
+      "maxdd": -53.4,
+      "ui": 24.2,
+      "upiEx": 0.66,
+      "maxUw": 7.4,
+      "p5Cagr5y": -0.1,
+      "cerG2": 16.4,
+      "cerG3": 13,
+      "cagr2026": 14.8
+    },
+    {
+      "label": "50/50 D+A2 & C+A2（2×，稅前）",
+      "cagr": 20.1,
+      "sharpeEx": 0.61,
+      "maxdd": -53.4,
+      "ui": 22.9,
+      "upiEx": 0.74,
+      "maxUw": 4.3,
+      "p5Cagr5y": 0.3,
+      "cerG2": 17.4,
+      "cerG3": 13.9,
+      "cagr2026": 16.4,
+      "best": true
+    }
+  ],
+  "stopScreen": [
+    {
+      "label": "基準：D+A2（8% / 60 日）",
+      "cagr": 22.5,
+      "maxdd": -64.5,
+      "ui": 31.9,
+      "maxUw": 6,
+      "cagr2026": 8.7,
+      "verdict": "基準（回撤控制高原）",
+      "best": true
+    },
+    {
+      "label": "基準：C+A2（無停損）",
+      "cagr": 23.1,
+      "maxdd": -84.1,
+      "ui": 50.9,
+      "maxUw": 13.6,
+      "cagr2026": 23.8,
+      "verdict": "抗 V 轉，但回撤極深"
+    },
+    {
+      "label": "提前解鎖：站回前高",
+      "cagr": 20.4,
+      "maxdd": -87.2,
+      "ui": 47.3,
+      "maxUw": 13.7,
+      "cagr2026": 15.4,
+      "verdict": "2000 死貓跳破防"
+    },
+    {
+      "label": "提前解鎖：站回 50 日均線",
+      "cagr": 23,
+      "maxdd": -87.7,
+      "ui": 48.6,
+      "maxUw": 13.8,
+      "cagr2026": 22.3,
+      "verdict": "2000 死貓跳破防"
+    },
+    {
+      "label": "波動停損：Chandelier 5×ATR",
+      "cagr": 19.3,
+      "maxdd": -62.9,
+      "ui": 30.7,
+      "maxUw": 5.7,
+      "cagr2026": 7.7,
+      "verdict": "過度交易、報酬下滑"
+    },
+    {
+      "label": "波動停損：Chandelier 6×ATR",
+      "cagr": 20.6,
+      "maxdd": -84.1,
+      "ui": 43.5,
+      "maxUw": 13.6,
+      "cagr2026": 21.4,
+      "verdict": "漏掉 2000 崩盤"
+    },
+    {
+      "label": "冷卻期降檔至 1×",
+      "cagr": 22.7,
+      "maxdd": -66,
+      "ui": 33.5,
+      "maxUw": 11.9,
+      "cagr2026": 13.6,
+      "verdict": "鄰域不穩、水下 11.9 年"
+    }
+  ]
+}

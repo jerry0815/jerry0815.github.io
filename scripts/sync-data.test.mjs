@@ -15,12 +15,12 @@ test('shapeMismatch accepts matching shape with extra keys and rejects missing/w
 test('syncDirs warns on missing datasets and detects unchanged data canonically', () => {
   const dataDir = mkdtempSync(join(tmpdir(), 'site-data-'));
   const expDir = mkdtempSync(join(tmpdir(), 'site-exp-'));
-  for (const name of ['tradebot', 'lowrisk', 'fire', 'fire_allocation']) {
+  for (const name of ['tradebot', 'lowrisk', 'risk_dashboard', 'fire', 'fire_allocation']) {
     writeFileSync(join(dataDir, `${name}.json`), JSON.stringify({ x: 1 }) + '\n');
   }
   writeFileSync(join(dataDir, 'sources.json'), '{}\n');
 
-  // Export only 1 of 4 datasets with identical value (different formatting)
+  // Export only 1 of 5 datasets with identical value (different formatting)
   writeFileSync(
     join(expDir, 'tradebot.json'),
     JSON.stringify({
@@ -34,7 +34,7 @@ test('syncDirs warns on missing datasets and detects unchanged data canonically'
   const res = syncDirs([expDir], { dataDir, strict: true });
   assert.equal(res.updated.length, 1);
   assert.ok(!res.updated[0].includes('(changed)'));
-  assert.equal(res.warnings.length, 3); // 3 missing datasets warned
+  assert.equal(res.warnings.length, 4); // 4 missing datasets warned
   assert.equal(res.failed, true);
   const sources = JSON.parse(readFileSync(join(dataDir, 'sources.json'), 'utf8'));
   assert.equal(sources.tradebot.commit, '1234567890abcdef');

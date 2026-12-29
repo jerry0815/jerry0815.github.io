@@ -1,0 +1,430 @@
+---
+import Base from '../../layouts/Base.astro';
+import Chart from '../../components/Chart.astro';
+import Stat from '../../components/Stat.astro';
+import TradeBotTabs from '../../components/TradeBotTabs.astro';
+import SeriesNav from '../../components/SeriesNav.astro';
+import d from '../../data/risk_dashboard.json';
+
+const pct1 = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
+const sgn1 = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
+const tone = (v: number) => (v < 0 ? 'neg' : v > 0 ? 'pos' : '');
+
+const d3 = d.summary[0];
+const c3Pre = d.summary.find((r) => r.label.includes('應稅・稅前'))!;
+const c3Tax = d.summary.find((r) => r.label.includes('應稅・稅後'))!;
+const d25 = d.summary.find((r) => r.label.includes('2.5×'))!;
+const d2 = d.summary.find((r) => r.label.includes('2×（QLD）'))!;
+const k25 = d.kelly.find((k) => k.lev === 2.5)!;
+const k30 = d.kelly.find((k) => k.lev === 3.0)!;
+const blend3Pre = d.blends[0];
+const blend2Pre = d.blends[d.blends.length - 1];
+const era2010 = d.eras.find((e) => e.era.startsWith('2010'))!;
+const eraRecent = d.eras[d.eras.length - 1];
+const boot3 = d.bootstrap[0];
+const bootC3Tax = d.bootstrap.find((r) => r.label.includes('應稅・稅後'))!;
+const boot2 = d.bootstrap.find((r) => r.label.includes('2×'))!;
+
+const shortLabel: Record<string, string> = {
+  'D+A2 3×（免稅主力）': 'D+A2 3×（免稅）',
+  'C+A2 3×（應稅・稅後）': 'C+A2 3×（稅後）',
+  'D+A2 2.5×（半 TQQQ + 半 QLD）': 'D+A2 2.5×',
+  'D+A2 2×（QLD）': 'D+A2 2×（QLD）',
+  'D+A2 1×（NDX）': 'D+A2 1×（NDX）',
+  'D 1×（S&P 500 低風險）': 'D 1×（S&P）',
+  '買進持有 1×（NDX）': '買進持有 NDX',
+  '買進持有 1×（S&P 500）': '買進持有 S&P',
+};
+const chartStrats = d.summary.filter(
+  (r) => !r.label.includes('不含分批') && !r.label.includes('應稅・稅前') && !(r.bench && r.label.includes('TQQQ')),
+);
+const kellyLabels = d.kelly.map((k) => `${k.lev}×`);
+---
+<Base title="深度風險與槓桿取捨：3×、2.5× 還是 2×？" description="以 4 維度風險儀表板、2,000 條平穩自助法合成尾部、凱利／CRRA 槓桿前沿與 14 種替代停損驗證，評估 TQQQ 3×、2.5×、2× 與 D/C 混搭。">
+  <TradeBotTabs />
+  <header class="page-header">
+    <span class="tag">Trade Bot · 風險研究 · <a href={`${d.source}/blob/main/docs/risk-dashboard-analysis-2026-12.md`}>完整報告</a></span>
+    <h1>深度風險與槓桿取捨：3×、2.5× 還是 2×？</h1>
+    <p class="lead">
+      只看單一最大回撤容易被 2000 年網路泡沫主導，看不出平常有多痛、會套牢幾年或盤整受損多頻繁。
+      以下以 <strong>{d.meta.startDate.slice(0, 4)}–{d.meta.endDate.slice(0, 4)}</strong> 連續日度回測建立「4 維度風險儀表板」、合成尾部模擬與槓桿效用前沿，檢驗 <strong>3×、2.5×、2×</strong> 與<strong>有／無停損策略混搭</strong>的真實取捨。
+    </p>
+    <ul class="toc">
+      <li><a href="#tldr">結論</a></li>
+      <li><a href="#dashboard">4 維度總表</a></li>
+      <li><a href="#regimes">水下與雙巴</a></li>
+      <li><a href="#bootstrap">合成尾部</a></li>
+      <li><a href="#leverage">槓桿前沿</a></li>
+      <li><a href="#stops">替代停損與 D/C 混搭</a></li>
+    </ul>
+  </header>
+
+  <section id="tldr">
+    <div class="card small" style="margin-bottom:1rem">
+      <strong>代號速覽</strong>：<strong>D+A2</strong>＝雙訊號 + 8% 停損 + 分批出場（免稅主力）；<strong>C+A2</strong>＝雙訊號無停損 + 分批出場（美國應稅主力）；<strong>50/50 D/C</strong>＝兩者各半混搭。標的 <strong>NDX / QLD / TQQQ</strong> 分別為 1× / 2× / 3× NASDAQ-100；「<strong>水下</strong>」指淨值低於歷史高點，「<strong>雙巴</strong>」指大盤上漲但策略虧損。
+    </div>
+    <div class="grid grid-4">
+      <Stat value={pct1(d3.mdd5yMed)} label="D+A2 3× 五年典型回撤" note={`腰斬是常態；${d3.dd30.toFixed(0)}% 交易日水下 ≥30%`} />
+      <Stat value={d2.upiEx.toFixed(2)} label="D+A2 2× 痛感效率" note={`三檔槓桿最高（3× 為 ${d3.upiEx.toFixed(2)}），40 年零腰斬`} tone="good" />
+      <Stat value={`${d25.cerG2.toFixed(1)}%`} label="2.5× 風險調整效用" note={`與 3× 打平，最差回撤縮至 ${pct1(d25.maxdd)}`} tone="good" />
+      <Stat value={`${blend3Pre.cagr.toFixed(1)}%`} label="50/50 D/C 混搭年化" note={`3× 稅前；2020–26 拉回 ${blend3Pre.cagr2026.toFixed(1)}%`} tone="good" />
+    </div>
+    <div class="card tldr" style="margin-top:1rem">
+      <h3 style="margin-top:0">核心結論</h3>
+      <ol>
+        <li><strong>對 D+A2 3× 而言，「腰斬（−50%）」是每 3–5 年一次的常態</strong>：40 年間有 {d3.dd30.toFixed(1)}% 交易日低於歷史高點 ≥30%，5 年滾動最大回撤中位數達 {pct1(d3.mdd5yMed)}（即使只看 2010–2026 仍是 {pct1(era2010.d3x.mdd5yMed)}）。</li>
+        <li><strong>真正天敵是橫盤與急跌 V 轉</strong>：8%/60 日停損在 2020–2026 多次鎖在冷卻期錯過反彈，近 7 年年化僅 {eraRecent.d3x.cagr.toFixed(1)}%（無停損 C+A2 稅前為 {eraRecent.c3x.cagr.toFixed(1)}%，但 C+A2 稅後最長套牢 {c3Tax.maxUw.toFixed(1)} 年）。</li>
+        <li><strong>降槓桿是唯一全面改善風險的旋鈕</strong>：<strong>3×</strong> 追求 10 年以上複利最大化；<strong>2.5×</strong>（半 TQQQ + 半 QLD）積極風險效用與 3× 打平且少扛近 10 個百分點回撤；<strong>2×（QLD）</strong>40 年零腰斬、三檔槓桿（2×–3×）中痛感效率最高。</li>
+        <li><strong>14 種替代停損全數出局，零新參數解法是 50/50 D/C 混搭</strong>：所有「冷卻期提前解鎖」都在 2000 年反彈精準接刀；把 D+A2 與 C+A2 各半混搭，即可同時保住 2000 防護與近年 V 轉反彈。</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="dashboard">
+    <h2>1. 4 維度風險儀表板（{d.meta.startDate} → {d.meta.endDate}）</h2>
+    <div class="grid grid-2" style="margin-bottom:1rem">
+      <div class="card small">
+        <strong>① 典型體感與 ② 痛感效率</strong>
+        <p class="muted" style="margin:.35rem 0 0">看 <strong>5 年滾動回撤中位數</strong>（平常進場會遇到多深的跌），以及<strong>痛感指數（Ulcer Index，UI）</strong>——回撤越深、套牢越久越高；<strong>痛感效率（UPI）</strong>=（年化 − 無風險利率 rf）÷ UI，越高代表每扛一單位煎熬換到越多超額報酬。</p>
+      </div>
+      <div class="card small">
+        <strong>③ 忍耐極限與 ④ 短期衝擊</strong>
+        <p class="muted" style="margin:.35rem 0 0">看<strong>最長回本年數</strong>、<strong>水下 ≥30% / ≥50% 交易日占比</strong>與 5 年虧損率（<strong>P5</strong> 指最慘 5% 分位數，95% 情境優於此值）；短期衝擊改用<strong>任意連續 21 交易日最慘 5% 平均跌幅（21 日 CVaR 5%）</strong>，避免日曆月切開 COVID 閃崩造成低估。</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>策略配置</th>
+            <th class="num">年化</th>
+            <th class="num">最大回撤</th>
+            <th class="num">痛感 UI</th>
+            <th class="num">痛感效率 UPI*</th>
+            <th class="num">最長回本</th>
+            <th class="num">水下 ≥30% / ≥50%</th>
+            <th class="num">5 年回撤中位</th>
+            <th class="num">5 年虧損 / P5 年化</th>
+            <th class="num">21 日尾部（最差）</th>
+          </tr>
+        </thead>
+        <tbody>
+          {d.summary.map((r) => (
+            <tr class:list={{ best: r.best }}>
+              <td class:list={{ muted: r.bench }}>{r.best ? <strong>{r.label}</strong> : r.label}</td>
+              <td class="num">{r.cagr.toFixed(1)}%</td>
+              <td class="num neg">{pct1(r.maxdd)}</td>
+              <td class="num">{r.ui.toFixed(1)}%</td>
+              <td class="num">{r.upiEx.toFixed(2)}</td>
+              <td class="num">{r.maxUw.toFixed(1)} 年</td>
+              <td class="num">{r.dd30.toFixed(1)}% / {r.dd50.toFixed(1)}%</td>
+              <td class="num neg">{pct1(r.mdd5yMed)}</td>
+              <td class="num">{r.loss5y.toFixed(1)}% / <span class={tone(r.p5Cagr5y)}>{sgn1(r.p5Cagr5y)}</span></td>
+              <td class="num neg">{pct1(r.cvar21d)}（{pct1(r.worst21d)}）</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="scroll-hint">左右滑動看全表</p>
+    <p class="muted small">
+      隔日開盤成交、依年代融資利率與閒置現金收益（稅後為美國短期 25%／長期 15%）。* 痛感效率 UPI 採扣除無風險利率（rf）之超額報酬口徑（Martin Ratio），避免低波動策略因現金利率被高估。
+    </p>
+
+    <div class="grid grid-2">
+      <Chart
+        title="痛感指數（Ulcer Index，越低越不煎熬）"
+        height={300}
+        spec={{
+          type: 'bar', horizontal: true, format: 'pct1',
+          labels: chartStrats.map((r) => shortLabel[r.label] ?? r.label),
+          datasets: [{ label: 'Ulcer Index', data: chartStrats.map((r) => r.ui), color: 'series-2' }],
+        }}
+      />
+      <Chart
+        title="痛感效率（扣無風險利率 UPI，越高越好）"
+        height={300}
+        spec={{
+          type: 'bar', horizontal: true, format: 'num',
+          labels: chartStrats.map((r) => shortLabel[r.label] ?? r.label),
+          datasets: [{ label: 'UPI（扣 rf）', data: chartStrats.map((r) => r.upiEx), color: 'series-1' }],
+        }}
+      />
+    </div>
+  </section>
+
+  <section id="regimes">
+    <h2>2. 水下事件、時代切分與雙巴痛感</h2>
+    <p>
+      若只按歷史新高切分，<code>C+A2 3×</code> 2000 年一路套牢到 2013 年會把 2008 金融海嘯整個「吞掉」。以下同時檢視 <strong>D+A2 3× 前七大水下事件</strong>與<strong>分時代績效</strong>：
+    </p>
+
+    <h3>D+A2 3× 前七大歷史水下事件</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th class="num">最大深度</th><th>峰值 → 谷底 → 創高</th><th class="num">水下時長</th><th class="text">對應市場情境</th></tr></thead>
+        <tbody>
+          {d.episodes.map((ep) => (
+            <tr class:list={{ best: ep.unrecovered }}>
+              <td>{ep.rank}</td>
+              <td class="num neg">{pct1(ep.depth)}</td>
+              <td class="small">{ep.peak} → {ep.trough} → {ep.unrecovered ? <strong>{ep.recovery}</strong> : ep.recovery}</td>
+              <td class="num">{ep.years.toFixed(2)} 年{ep.unrecovered ? '+' : ''}</td>
+              <td class="text small">{ep.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="scroll-hint">左右滑動看全表</p>
+
+    <h3>時代切分：年化報酬 / 痛感效率 UPI（扣無風險利率）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>時代區間</th><th class="num">D+A2 3×</th><th class="num">C+A2 3×（稅前）</th><th class="num">D+A2 2×（QLD）</th><th class="num">買進持有 1× NDX</th></tr>
+        </thead>
+        <tbody>
+          {d.eras.map((er, i) => (
+            <tr class:list={{ best: i === d.eras.length - 1 }}>
+              <td>{er.era}</td>
+              <td class="num">{er.d3x.cagr.toFixed(1)}% <span class="muted small">/ {er.d3x.upiEx.toFixed(2)}</span></td>
+              <td class="num">{er.c3x.cagr.toFixed(1)}% <span class="muted small">/ {er.c3x.upiEx.toFixed(2)}</span></td>
+              <td class="num">{er.d2x.cagr.toFixed(1)}% <span class="muted small">/ {er.d2x.upiEx.toFixed(2)}</span></td>
+              <td class="num">{er.bhNdx.cagr.toFixed(1)}% <span class="muted small">/ {er.bhNdx.upiEx.toFixed(2)}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">
+      {d.whipsaw.totalYears} 個完整日曆年中，D+A2 3× 有 <strong>{d.whipsaw.d3xYears} 年（{d.whipsaw.d3xPct.toFixed(0)}%）</strong>出現「NASDAQ-100 上漲但策略虧損」的雙巴年（C+A2 為 {d.whipsaw.c3xYears} 年），包含 2004–2005 橫盤磨損與 2025–2026 震盪。
+    </p>
+
+    <h3>近年逐年報酬（2018–2026）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>年份</th><th class="num">D+A2 3×</th><th class="num">C+A2 3×（稅前）</th><th class="num">D+A2 2×</th><th class="num">NDX 1×</th><th class="num">S&amp;P 500 1×</th></tr></thead>
+        <tbody>
+          {d.recentYears.map((y) => (
+            <tr>
+              <td>{y.year}</td>
+              <td class:list={['num', tone(y.d3x)]}>{sgn1(y.d3x)}</td>
+              <td class:list={['num', tone(y.c3x)]}>{sgn1(y.c3x)}</td>
+              <td class:list={['num', tone(y.d2x)]}>{sgn1(y.d2x)}</td>
+              <td class:list={['num', tone(y.bhNdx)]}>{sgn1(y.bhNdx)}</td>
+              <td class:list={['num', tone(y.bhGspc)]}>{sgn1(y.bhGspc)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <strong>解讀：</strong>2004–2006 年 S&amp;P 500 沒跌破停損，但 NDX 高波動橫盤把 3× 磨掉 −62%、套牢近 6 年；2020–2026 年 8%/60 日停損數次被急跌 V 轉反彈甩下車，使近 7 年年化落後 C+A2 與 1× NDX——這正是高頻 V 轉市況的結構代價。
+    </div>
+  </section>
+
+  <section id="bootstrap">
+    <h2>3. 合成尾部風險（{d.meta.bootstrapPaths.toLocaleString('en-US')} 條 {d.meta.bootstrapHorizon} 年模擬路徑）</h2>
+    <p>
+      歷史只發生過一次，不能保證未來最差回撤不會更深。以平穩自助法（Stationary Bootstrap，每段平均 {d.meta.blockDays} 交易日／約 6 年以保留危機聚集性）重組 {d.meta.bootstrapPaths.toLocaleString('en-US')} 條 {d.meta.bootstrapHorizon} 年路徑（<strong>P5</strong> 為最慘 5% 報酬／回撤門檻；水下時長越長越糟，故最慘 5% 記為 <strong>P95</strong>）：
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>策略</th>
+            <th class="num">歷史最差</th>
+            <th class="num">合成回撤（中位 / P5 / 最慘）</th>
+            <th class="num">跌破 −70% / −80% 機率</th>
+            <th class="num">合成最長水下（中位 / P95）</th>
+            <th class="num">合成 {d.meta.bootstrapHorizon} 年年化（P5 / 中位）</th>
+          </tr>
+        </thead>
+        <tbody>
+          {d.bootstrap.map((b) => (
+            <tr class:list={{ best: b.best }}>
+              <td>{b.best ? <strong>{b.label}</strong> : b.label}</td>
+              <td class="num neg">{pct1(b.actualMdd)}</td>
+              <td class="num neg">{pct1(b.simMddP50)} / {pct1(b.simMddP5)} / {pct1(b.simMddWorst)}</td>
+              <td class="num">{b.pBelow70.toFixed(1)}% / {b.pBelow80.toFixed(1)}%</td>
+              <td class="num">{b.simUwP50.toFixed(1)} 年 / {b.simUwP95.toFixed(1)} 年</td>
+              <td class="num">{b.simTwrP5.toFixed(1)}% / {b.simTwrP50.toFixed(1)}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="scroll-hint">左右滑動看全表</p>
+    <div class="callout">
+      <strong>關鍵對比：</strong>D+A2 3× 有 <strong>{boot3.pBelow70.toFixed(1)}%</strong> 機率跌破 −70%（最慘 5% 路徑達 {pct1(boot3.simMddP5)}、水下 {boot3.simUwP95.toFixed(1)} 年）；C+A2 3× 稅後更有 <strong>{bootC3Tax.pBelow80.toFixed(0)}%</strong> 跌破 −80%。
+      反觀 <strong>D+A2 2×（QLD）</strong>跌破 −70% 機率僅 <strong>{boot2.pBelow70.toFixed(1)}%</strong>，且最慘 5% 路徑的 {d.meta.bootstrapHorizon} 年年化（<strong>{boot2.simTwrP5.toFixed(1)}%</strong>）甚至高於 3×（{boot3.simTwrP5.toFixed(1)}%）。
+    </div>
+  </section>
+
+  <section id="leverage">
+    <h2>4. 槓桿怎麼選？凱利前沿與風險調整效用</h2>
+    <p>
+      單看年化一定偏愛 3×，單看回撤一定偏愛 1×。為回答「多扛一檔回撤值不值得」，下方同時檢視<strong>經驗凱利前沿</strong>（找出長期複利成長頂點，超過後波動耗損反拖累報酬，並測試 5% 常態借貸利率）與<strong>風險調整等效年化（CRRA 確定等價報酬 CER）</strong>——把深回撤與左尾風險折價後的「等效無風險年化」，<code>γ = 2</code> 代表積極投資人、<code>γ = 3</code> 代表穩健長期投資人：
+    </p>
+    <div class="grid grid-2">
+      <Chart
+        title="槓桿 1× → 4×：年化報酬 vs 風險調整效用（CER）"
+        subtitle="2.5×–2.75× 積極效用進入平頂（17.8%–17.9%）；3× 以上風險陡升"
+        height={290}
+        spec={{
+          type: 'line', format: 'pct1', labels: kellyLabels, xTitle: '槓桿倍數（D+A2）',
+          datasets: [
+            { label: '歷史年化', data: d.kelly.map((k) => k.cagr), color: 'series-1' },
+            { label: '5% 利率壓力測試年化', data: d.kelly.map((k) => k.cagr5br), color: 'series-3' },
+            { label: '積極效用 CER（γ=2）', data: d.kelly.map((k) => k.cerG2), color: 'series-2' },
+            { label: '穩健效用 CER（γ=3）', data: d.kelly.map((k) => k.cerG3), color: 'series-4' },
+          ],
+        }}
+      />
+      <Chart
+        title="槓桿 1× → 4×：最大回撤幅度與痛感指數"
+        subtitle="數值越高越痛，兩項風險隨槓桿持續惡化"
+        height={290}
+        spec={{
+          type: 'bar', format: 'pct1', yMin: 0, labels: kellyLabels, xTitle: '槓桿倍數（D+A2）',
+          datasets: [
+            { label: '最大回撤幅度', data: d.kelly.map((k) => Math.abs(k.maxdd)), color: 'series-2' },
+            { label: '痛感指數 UI', data: d.kelly.map((k) => k.ui), color: 'series-4' },
+          ],
+        }}
+      />
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>槓桿</th><th class="num">歷史年化</th><th class="num">5% 利率年化</th><th class="num">最大回撤</th><th class="num">痛感 UI</th><th class="num">UPI（扣 rf）</th><th class="num">積極效用（γ=2）</th><th class="num">穩健效用（γ=3）</th></tr>
+        </thead>
+        <tbody>
+          {d.kelly.map((k) => (
+            <tr class:list={{ best: k.lev === 2.0 || k.lev === 2.5 || k.lev === 3.0 }}>
+              <td><strong>{k.lev}×</strong></td>
+              <td class="num">{k.cagr.toFixed(1)}%</td>
+              <td class="num">{k.cagr5br.toFixed(1)}%</td>
+              <td class="num neg">{pct1(k.maxdd)}</td>
+              <td class="num">{k.ui.toFixed(1)}%</td>
+              <td class="num">{k.upiEx.toFixed(2)}</td>
+              <td class="num">{k.cerG2.toFixed(1)}%</td>
+              <td class="num">{k.cerG3.toFixed(1)}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="scroll-hint">左右滑動看全表</p>
+
+    <div class="grid grid-3" style="margin-top:1rem">
+      <div class="card">
+        <h3 style="margin-top:0">3×（TQQQ）</h3>
+        <p class="small"><strong>純複利最大化</strong>：10 年滾動視窗勝過 2× 達 94%。適合資金鎖定 ≥10 年、心理能把 −50% 當常態者。</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">2.5×（半 TQQQ + 半 QLD）</h3>
+        <p class="small"><strong>積極風險報酬甜點</strong>：積極效用（{d25.cerG2.toFixed(1)}%）與 3× 完全打平，在 5% 利率下年化只少 {(k30.cagr5br - k25.cagr5br).toFixed(1)} 個百分點，卻少扛 {Math.abs(k30.maxdd - k25.maxdd).toFixed(1)} 個百分點回撤、最長回本縮至 {d25.maxUw.toFixed(1)} 年。</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">2×（QLD）</h3>
+        <p class="small"><strong>效率與零腰斬</strong>：40 年從未跌破 −50%，5 年最慘 5% 年化翻正（{sgn1(d2.p5Cagr5y)}）、三檔槓桿中痛感效率 UPI 最高（{d2.upiEx.toFixed(2)}），適合不想承受腰斬的長期累積。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="stops">
+    <h2>5. 停損敏感度、替代停損與 D/C 混搭</h2>
+
+    <h3>停損參數：回撤高原 vs 單邊懸崖</h3>
+    <p class="muted small">6%–9%（配 60 日冷卻）都能把回撤壓在 −59%～−67% 高原；但放寬到 10% 或縮短冷卻到 20 日會立刻墜崖至 −87%、水下 13 年以上；報酬對單一參數敏感，規劃勿把 8%/60 日的 {d3.cagr.toFixed(1)}% 當保證值：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>停損參數（D+A2 3×）</th><th class="num">年化</th><th class="num">最大回撤</th><th class="num">痛感 UI</th><th class="num">UPI（扣 rf）</th><th class="num">最長回本</th></tr></thead>
+        <tbody>
+          {d.stopFragility.map((r) => (
+            <tr class:list={{ best: r.best }}>
+              <td>{r.best ? <strong>{r.variant}</strong> : r.variant}</td>
+              <td class="num">{r.cagr.toFixed(1)}%</td>
+              <td class="num neg">{pct1(r.maxdd)}</td>
+              <td class="num">{r.ui.toFixed(1)}%</td>
+              <td class="num">{r.upiEx.toFixed(2)}</td>
+              <td class="num">{r.maxUw.toFixed(1)} 年</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3>14 種替代停損（負面驗證）</h3>
+    <p>
+      D 策略 86% 出場由 8% 停損觸發，每 3 次停損就有 2 次在 60 日內被 V 轉反彈甩下車。實測 4 大類、14 種僅用收盤前已知資料（無前視偏差）的替代規則——包括冷卻期站回前高／50 日均線／20 日指數均線（EMA20）提前解鎖、吊燈波動停損（Chandelier ATR：自高點回落數倍平均波幅即停損）、以及冷卻期降檔至 1×——<strong>全部落敗</strong>：
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>代表候選（3× 稅前）</th><th class="num">全期年化</th><th class="num">最大回撤</th><th class="num">痛感 UI</th><th class="num">最長回本</th><th class="num">2020–26 年化</th><th class="text">判定</th></tr></thead>
+        <tbody>
+          {d.stopScreen.map((s) => (
+            <tr class:list={{ best: s.best }}>
+              <td>{s.best ? <strong>{s.label}</strong> : s.label}</td>
+              <td class="num">{s.cagr.toFixed(1)}%</td>
+              <td class="num neg">{pct1(s.maxdd)}</td>
+              <td class="num">{s.ui.toFixed(1)}%</td>
+              <td class="num">{s.maxUw.toFixed(1)} 年</td>
+              <td class="num">{s.cagr2026.toFixed(1)}%</td>
+              <td class="text small">{s.verdict}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="scroll-hint">左右滑動看全表</p>
+    <p class="muted small">
+      提前解鎖雖能救回 2020–2026，但 2000 年 4 月停損後 S&amp;P 走了長達 4 個月的強勢反彈（死貓跳），所有提前解鎖規則都在主跌段前精準接刀、回撤崩回 −85%～−90%——因為事前不可能分辨死貓跳與真 V 轉。
+    </p>
+
+    <h3>零新參數解法：50/50 D/C 混搭（月再平衡）</h3>
+    <p>
+      既然單一規則無法同時兼顧「2000 防死貓跳」與「2020–26 抗 V 轉」，不新增任何參數的解法是將<strong>有停損（D+A2）與無停損（C+A2）各半混搭</strong>（對美股投資人而言，免稅帳戶跑 D+A2、應稅帳戶跑 C+A2 原本就自然形成此結構）：
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>混搭配置（月再平衡）</th><th class="num">年化</th><th class="num">最大回撤</th><th class="num">痛感 UI</th><th class="num">UPI（扣 rf）</th><th class="num">最長回本</th><th class="num">2020–26 年化</th><th class="num">效用 γ=2 / γ=3</th></tr></thead>
+        <tbody>
+          {d.blends.map((b) => (
+            <tr class:list={{ best: b.best }}>
+              <td>{b.best ? <strong>{b.label}</strong> : b.label}</td>
+              <td class="num">{b.cagr.toFixed(1)}%</td>
+              <td class="num neg">{pct1(b.maxdd)}</td>
+              <td class="num">{b.ui.toFixed(1)}%</td>
+              <td class="num">{b.upiEx.toFixed(2)}</td>
+              <td class="num">{b.maxUw.toFixed(1)} 年</td>
+              <td class="num">{b.cagr2026.toFixed(1)}%</td>
+              <td class="num">{b.cerG2.toFixed(1)}% / {b.cerG3.toFixed(1)}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="scroll-hint">左右滑動看全表</p>
+    <div class="callout">
+      <strong>結論：</strong>3× 稅前 50/50 D/C 混搭年化達 <strong>{blend3Pre.cagr.toFixed(1)}%</strong>（同時高於純 D 的 {d3.cagr.toFixed(1)}% 與純 C 的 {c3Pre.cagr.toFixed(1)}%），且把 2020–26 年化從 {eraRecent.d3x.cagr.toFixed(1)}% 拉回 <strong>{blend3Pre.cagr2026.toFixed(1)}%</strong>；2× 稅前混搭則拿下全場最高穩健效用（CER γ=3 = <strong>{blend2Pre.cerG3.toFixed(1)}%</strong>，最長回本僅 {blend2Pre.maxUw.toFixed(1)} 年）。如果連 2× 都太重、準備過渡到退休提領，下一篇看<strong>1 倍低風險版本</strong>。
+    </div>
+  </section>
+
+  <SeriesNav
+    prev={{ href: '/trade-bot/research/', label: '上一篇', title: '為什麼最後選 SMA？' }}
+    next={{ href: '/trade-bot/low-risk/', label: '下一篇', title: '低風險版本：保留訊號、拿掉槓桿' }}
+  />
+
+  <p class="disclaimer">
+    以上數據源自 1986–2026 歷史模擬與自助法重抽樣，不構成投資建議；實際績效受融資利率、稅負與追蹤誤差影響。
+  </p>
+</Base>
+
+<style>
+  .tldr ol { padding-left: 1.2rem; margin: 0; }
+  .tldr li { margin: .4rem 0; }
+</style>
