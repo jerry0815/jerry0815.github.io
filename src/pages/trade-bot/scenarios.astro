@@ -61,11 +61,11 @@ const ddBh = [tqqqBh.dd, qqq.bh.dd, vt.full.maxdd];
     <div class="grid grid-3">
       <div class="card">
         <h3 style="margin-top:0">進場</h3>
-        <p class="small">收盤價 &gt; SMA200 + 2.5×ATR。</p>
+        <p class="small">收盤價 &gt; 200 日均線（SMA 200）+ 2.5×平均波幅（ATR）。</p>
       </div>
       <div class="card">
         <h3 style="margin-top:0">出場</h3>
-        <p class="small">收盤價 &lt; SMA200 − 2.5×ATR，轉現金或美債。</p>
+        <p class="small">收盤價 &lt; SMA 200 − 2.5×ATR，轉現金或美債。</p>
       </div>
       <div class="card">
         <h3 style="margin-top:0">中間</h3>
@@ -73,7 +73,7 @@ const ddBh = [tqqqBh.dd, qqq.bh.dd, vt.full.maxdd];
       </div>
     </div>
     <p>
-      ATR 緩衝隨波動自動縮放，約 70% 時間在場內（VT 採 14 日收盤價平均波幅 ATRc）。美股版另需 NASDAQ-100 與 S&amp;P 500 訊號一致（實盤含 A2 分批出場），詳見 <a href={`${base}/trade-bot/`}>策略簡介</a>。
+      ATR 緩衝隨波動自動縮放，約 70% 時間在場內（VT 改採 14 日收盤價平均波幅替代 ATR）。美股版另需 NASDAQ-100 與 S&amp;P 500 訊號一致（實盤含分批出場），詳見 <a href={`${base}/trade-bot/`}>策略簡介</a>。
     </p>
   </section>
 
@@ -82,7 +82,7 @@ const ddBh = [tqqqBh.dd, qqq.bh.dd, vt.full.maxdd];
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>情境</th><th class="text">趨勢策略（不含 A2）</th><th class="num">年化</th><th class="num">買進持有年化</th><th class="num">最差回撤</th><th class="num">買進持有回撤</th><th class="num">年均進出回合</th></tr>
+          <tr><th>情境</th><th class="text">趨勢策略（基礎版）</th><th class="num">年化</th><th class="num">買進持有年化</th><th class="num">最差回撤</th><th class="num">買進持有回撤</th><th class="num">年均進出回合</th></tr>
         </thead>
         <tbody>
           <tr>
@@ -101,7 +101,7 @@ const ddBh = [tqqqBh.dd, qqq.bh.dd, vt.full.maxdd];
           </tr>
           <tr>
             <td><strong>保守</strong><div class="muted small">VT 1×</div></td>
-            <td class="text small">VT 自身均線帶，出場放動能閘美債</td>
+            <td class="text small">VT 自身均線帶，出場轉強勢美債或現金</td>
             <td class="num pos">{p1(g2.full.cagr)}</td><td class="num">{p1(vt.full.cagr)}</td>
             <td class="num neg">{p0(g2.full.maxdd)}</td><td class="num neg">{p0(vt.full.maxdd)}</td>
             <td class="num">約 0.9 回合</td>
@@ -111,7 +111,7 @@ const ddBh = [tqqqBh.dd, qqq.bh.dd, vt.full.maxdd];
     </div>
     <p class="scroll-hint">左右滑動看全表</p>
     <p class="muted small">
-      TQQQ / QQQ 為 172 個 26 年滾動視窗（1986–2000 起始，^NDX 價格指數不含股息、稅前）；VT 為 1992–2026 單一路徑（含息並扣 30% 預扣稅）。請橫向對比策略與買進持有。
+      TQQQ / QQQ 為 172 個 26 年滾動視窗（1986–2000 起始，NASDAQ-100 價格指數不含股息、稅前）；VT 為 1992–2026 單一路徑（含息並扣 30% 預扣稅；強勢美債指近半年動能為正才持中期美債，否則留現金）。本頁 Sharpe 皆不扣無風險利率（rf = 0）；請橫向對比策略與買進持有。
     </p>
     <div class="grid grid-2">
       <Chart
@@ -142,14 +142,14 @@ const ddBh = [tqqqBh.dd, qqq.bh.dd, vt.full.maxdd];
       <Stat value={p1(tqqqD.avg)} label="趨勢策略平均年化" note={`買進持有 ${p1(tqqqBh.avg)}`} tone="good" />
       <Stat value={p0(tqqqD.dd)} label="最差回撤" note={`買進持有 ${p0(tqqqBh.dd)}`} />
       <Stat value={`~${tqqqD.trades}`} label="26 年進出回合" note="每年不到 1 回合" />
-      <Stat value={`${tb.headline.singlePath.sharpe}`} label="Sharpe（rf = 0）" note={`1990–2026 年化 ${stagedD ? p1(stagedD.cagrFull) : `${tb.headline.singlePath.cagr}%`}`} />
+      <Stat value={`${tb.headline.singlePath.sharpe}`} label="Sharpe（不扣無風險利率）" note={`1990–2026 年化 ${stagedD ? p1(stagedD.cagrFull) : `${tb.headline.singlePath.cagr}%`}`} />
     </div>
     <p>
       3× ETF 在大熊市幾乎歸零（網路泡沫 −99.95%、2008 年 −95%），買進持有 26 年平均年化僅 {p1(tqqqBh.avg)}。
       趨勢策略提前離場，把年化拉到約 {Math.round(tqqqD.avg)}%；最差回撤仍有約 {p0(tqqqD.dd)}，這是 3× 槓桿的結構下限。
     </p>
     <div class="callout">
-      <strong>適合：</strong>累積期長、能承受腰斬回撤。美國應稅帳戶拿掉停損後稅後年化反勝有停損（23.6% vs 19.8%，最差回撤 −88%）；台灣居民海外所得逾 750 萬才課 AMT，不必然需拿掉停損。
+      <strong>適合：</strong>累積期長、能承受腰斬回撤。美國應稅帳戶拿掉停損後稅後年化反勝有停損（23.6% vs 19.8%，最差回撤 −88%）；台灣居民海外所得逾 750 萬才課最低稅負制（AMT），不必然需拿掉停損。
     </div>
   </section>
 
@@ -162,7 +162,7 @@ const ddBh = [tqqqBh.dd, qqq.bh.dd, vt.full.maxdd];
       <Stat value={`~${qqq.dual.trades}`} label="26 年進出回合" note="約 3 年 1 回合" />
     </div>
     <p>
-      不加槓桿時報酬與風險同時勝出：年化多約 {(qqq.dual.avg - qqq.bh.avg).toFixed(1)}pp、最差回撤由 {p0(qqq.bh.dd)} 縮至 {p0(qqq.dual.dd)}，且 26 年僅約 {qqq.dual.trades} 回合。
+      不加槓桿時報酬與風險同時勝出：年化多約 {(qqq.dual.avg - qqq.bh.avg).toFixed(1)} 個百分點（pp）、最差回撤由 {p0(qqq.bh.dd)} 縮至 {p0(qqq.dual.dd)}，且 26 年僅約 {qqq.dual.trades} 回合。
     </p>
     <div class="table-wrap">
       <table>
@@ -175,28 +175,28 @@ const ddBh = [tqqqBh.dd, qqq.bh.dd, vt.full.maxdd];
       </table>
     </div>
     <div class="callout">
-      <strong>適合：</strong>長期累積、不用槓桿但想避開 {p0(qqq.bh.dd)} 深跌。加上停損可把回撤壓到 {p0(qqq.dualStop.dd)}，代價是年化少 {(qqq.dual.avg - qqq.dualStop.avg).toFixed(1)}pp、回合數加倍。
+      <strong>適合：</strong>長期累積、不用槓桿但想避開 {p0(qqq.bh.dd)} 深跌。加上停損可把回撤壓到 {p0(qqq.dualStop.dd)}，代價是年化少 {(qqq.dual.avg - qqq.dualStop.avg).toFixed(1)} 個百分點、回合數加倍。
     </div>
   </section>
 
   <section id="vt">
     <h2>情境三 保守：VT（全球股市）</h2>
     <div class="grid grid-4">
-      <Stat value={g2.full.sharpe.toFixed(2)} label="Sharpe（rf = 0）" note={`買進持有 ${vt.full.sharpe.toFixed(2)}`} tone="good" />
+      <Stat value={g2.full.sharpe.toFixed(2)} label="Sharpe（不扣無風險利率）" note={`買進持有 ${vt.full.sharpe.toFixed(2)}`} tone="good" />
       <Stat value={p0(g2.full.maxdd)} label="最大回撤" note={`買進持有 ${p0(vt.full.maxdd)}`} tone="good" />
       <Stat value={p1(g2.full.cagr)} label="年化（1992–2026）" note={`買進持有 ${p1(vt.full.cagr)}`} />
       <Stat value={p1(g2.oos.cagr)} label="2008 年後年化" note={`買進持有 ${p1(vt.oos.cagr)}`} />
     </div>
     <p>
-      以 VT 自身 200 日均線帶判斷，出場轉中期美債（126 日動能為正才持有，否則現金）：
+      以 VT 自身 200 日均線帶判斷，出場轉中期美債（半年動能為正才持有，否則現金）：
     </p>
     <ul>
       <li><strong>回撤剩約三分之一</strong>：{p0(g2.full.maxdd)} vs {p0(vt.full.maxdd)}；2008 年小賺、2022 年約 −3%。</li>
-      <li><strong>報酬接近</strong>：全期 {p1(g2.full.cagr)} vs {p1(vt.full.cagr)}；2008 年後（真實 VT）{p1(g2.oos.cagr)} vs {p1(vt.oos.cagr)}。</li>
-      <li><strong>Sharpe（rf = 0）明顯勝出</strong>：全期 {g2.full.sharpe.toFixed(2)} vs {vt.full.sharpe.toFixed(2)}；2008 年後 {g2.oos.sharpe.toFixed(2)} vs {vt.oos.sharpe.toFixed(2)}。</li>
+      <li><strong>報酬接近</strong>：全期 {p1(g2.full.cagr)} vs {p1(vt.full.cagr)}；2008 年後（VT 上市後實績）{p1(g2.oos.cagr)} vs {p1(vt.oos.cagr)}。</li>
+      <li><strong>Sharpe（不扣無風險利率）明顯勝出</strong>：全期 {g2.full.sharpe.toFixed(2)} vs {vt.full.sharpe.toFixed(2)}；2008 年後 {g2.oos.sharpe.toFixed(2)} vs {vt.oos.sharpe.toFixed(2)}。</li>
     </ul>
     <div class="callout">
-      <strong>適合：</strong>接近或已達 FIRE。3000 萬起、20 年模擬中從未跌破 2000 萬（VT 買進持有有 65–83% 機率跌破，視年開銷 50–100 萬，見 <a href={`${base}/fire/#allocation`}>FIRE 配置研究</a>）。<strong>1× VT 不要加停損</strong>，詳見 <a href={`${base}/trade-bot/low-risk/`}>低風險版本</a>。
+      <strong>適合：</strong>接近或已達 FIRE。3000 萬起、20 年提領模擬中從未跌破 2000 萬（VT 買進持有有 65–83% 機率跌破，視年開銷 50–100 萬，見 <a href={`${base}/fire/#allocation`}>FIRE 配置研究</a>）。<strong>1× VT 不要加停損</strong>，詳見 <a href={`${base}/trade-bot/low-risk/`}>低風險版本</a>。
     </div>
   </section>
 

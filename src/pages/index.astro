@@ -21,7 +21,7 @@ const tradeBotArticles = [
     step: '02',
     href: '/trade-bot/scenarios/',
     title: '三種情境比較：TQQQ / QQQ / VT',
-    desc: '高收益、穩定累積與保守配置，報酬或 Sharpe 皆優於單純買進持有。',
+    desc: '高收益、穩定累積與保守配置，報酬或風險調整報酬（Sharpe）皆優於單純買進持有。',
   },
   {
     step: '03',
@@ -33,7 +33,7 @@ const tradeBotArticles = [
     step: '04',
     href: '/trade-bot/low-risk/',
     title: '低風險版本：保留訊號、拿掉槓桿',
-    desc: '1 倍 S&P 500 / VT 搭配動能閘美債，回撤降至約 −15%。',
+    desc: '1 倍 S&P 500 / VT，空手改持強勢美債或現金，回撤降至約 −15%。',
   },
 ];
 ---
@@ -50,10 +50,10 @@ const tradeBotArticles = [
           <span class="arrow">→</span>
         </div>
         <h2>Trade Bot 趨勢策略</h2>
-        <p class="muted small">雙指數 SMA 200 + ATR、S&amp;P 8% 停損、A2 分批出場。</p>
+        <p class="muted small">雙指數 200 日均線搭配波幅緩衝、S&amp;P 8% 停損與分批出場。</p>
         <div class="metrics">
-          <div><strong>{recHead.avg.toFixed(1)}%</strong><span class="muted small">26 年年化（D 基準）</span></div>
-          <div><strong>−{Math.round(Math.abs(recHead.dd))}%</strong><span class="muted small">最差回撤（不含 A2）</span></div>
+          <div><strong>{recHead.avg.toFixed(1)}%</strong><span class="muted small">26 年年化（基礎版）</span></div>
+          <div><strong>−{Math.round(Math.abs(recHead.dd))}%</strong><span class="muted small">最差回撤（基礎版）</span></div>
           <div><strong>~{recHead.trades} 回合</strong><span class="muted small">26 年進出回合</span></div>
         </div>
       </a>
@@ -63,7 +63,7 @@ const tradeBotArticles = [
           <span class="arrow">→</span>
         </div>
         <h2>台灣 FIRE 計畫研究</h2>
-        <p class="muted small">現金帳篷、雙觸發護欄、互動本金試算與 30× 退休配置。</p>
+        <p class="muted small">3 年現金緩衝、動態提領護欄、互動本金試算與 30 倍年支出配置。</p>
         <div class="metrics">
           <div><strong>{(tpB.swr * 100).toFixed(1)}%</strong><span class="muted small">安全提領率（不兼職）</span></div>
           <div><strong>{wan(tpB.capital)}</strong><span class="muted small">單身・台北本金</span></div>
