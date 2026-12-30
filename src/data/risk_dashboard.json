@@ -921,5 +921,354 @@
       "cagr2026": 13.6,
       "verdict": "鄰域不穩、水下 11.9 年"
     }
-  ]
+  ],
+  "v2Research": {
+    "v2Compare": [
+      {
+        "label": "V2.0（0 滑價理想值）",
+        "cagr": 23.8,
+        "sharpeEx": 0.66,
+        "maxdd": -51.6,
+        "ui": 23.2,
+        "upiEx": 0.89,
+        "maxUw": 3.4,
+        "cagr2026": 41.8,
+        "etf2010Cagr": 33.9,
+        "etf2010Mdd": -51.8,
+        "pBelow70": 0.4,
+        "turnover": "14.4"
+      },
+      {
+        "label": "V2.0（扣 0.1% 滑價）",
+        "cagr": 22,
+        "sharpeEx": 0.62,
+        "maxdd": -52.9,
+        "ui": 24,
+        "upiEx": 0.79,
+        "maxUw": 3.4,
+        "cagr2026": 40.1,
+        "etf2010Cagr": 32,
+        "etf2010Mdd": -52.9,
+        "pBelow70": 0.6,
+        "turnover": "14.4"
+      },
+      {
+        "label": "50/50 D+A2 + V2.0（扣 0.1% 滑價）",
+        "cagr": 23.9,
+        "sharpeEx": 0.65,
+        "maxdd": -51.9,
+        "ui": 24.7,
+        "upiEx": 0.84,
+        "maxUw": 3.5,
+        "cagr2026": 24.7,
+        "etf2010Cagr": 29.6,
+        "etf2010Mdd": -45.4,
+        "pBelow70": 1.2,
+        "turnover": "50% 倉 14.4",
+        "best": true
+      },
+      {
+        "label": "對照：D+A2 3×（免稅主力）",
+        "cagr": 22.5,
+        "sharpeEx": 0.6,
+        "maxdd": -64.5,
+        "ui": 31.9,
+        "upiEx": 0.61,
+        "maxUw": 6,
+        "cagr2026": 8.7,
+        "etf2010Cagr": 24.8,
+        "etf2010Mdd": -50.9,
+        "pBelow70": 20.3,
+        "turnover": "~1.5",
+        "bench": true
+      },
+      {
+        "label": "對照：C+A2 3×（稅前無停損）",
+        "cagr": 23.1,
+        "sharpeEx": 0.6,
+        "maxdd": -84.1,
+        "ui": 50.9,
+        "upiEx": 0.39,
+        "maxUw": 13.6,
+        "cagr2026": 23.8,
+        "etf2010Cagr": 29,
+        "etf2010Mdd": -69.9,
+        "pBelow70": 84.8,
+        "turnover": "~0.8",
+        "bench": true
+      }
+    ],
+    "v2Delay": [
+      {
+        "scenario": "嚴格隔日開盤（零拖延）",
+        "soloCagr": 22,
+        "soloMdd": -52.9,
+        "soloUpi": 0.79,
+        "blendCagr": 23.9,
+        "blendMdd": -51.9,
+        "blendUpi": 0.84,
+        "best": true
+      },
+      {
+        "scenario": "晚 1 天換倉",
+        "soloCagr": 18.8,
+        "soloMdd": -58.7,
+        "soloUpi": 0.57,
+        "blendCagr": 22.1,
+        "blendMdd": -55.1,
+        "blendUpi": 0.73
+      },
+      {
+        "scenario": "只看週末（週一開盤換倉）",
+        "soloCagr": 19,
+        "soloMdd": -57.1,
+        "soloUpi": 0.6,
+        "blendCagr": 22.3,
+        "blendMdd": -53.3,
+        "blendUpi": 0.75
+      }
+    ],
+    "deleveraging": [
+      {
+        "family": "基準",
+        "rule": "D+A2 3.0×（8%/60 日）",
+        "cagr": "24.8%",
+        "maxdd": "−62.9%",
+        "ui": "30.7%",
+        "upiEx": "0.72",
+        "maxUw": "6.0 年",
+        "turnover": "1.5",
+        "reason": "V 轉鎖死",
+        "bench": true
+      },
+      {
+        "family": "基準",
+        "rule": "C+A2 2.0×（靜態 QLD）",
+        "cagr": "23.2%",
+        "maxdd": "−65.2%",
+        "ui": "28.2%",
+        "upiEx": "0.73",
+        "maxUw": "10.0 年",
+        "turnover": "0.8",
+        "reason": "效率最高、零新參數",
+        "best": true,
+        "bench": true
+      },
+      {
+        "family": "① 中期均線",
+        "rule": "NDX < SMA50 / EMA20<50",
+        "cagr": "18.3–21.4%",
+        "maxdd": "−69%～−83%",
+        "ui": "37–50%",
+        "upiEx": "0.31–0.50",
+        "maxUw": "13.6–14.9 年",
+        "turnover": "4.3–14.5",
+        "reason": "震盪狂洗＋2000 死貓跳接刀"
+      },
+      {
+        "family": "② VIX 恐慌",
+        "rule": "VIX > 28（≤22 加回） / 相對均線",
+        "cagr": "17.9–22.3%",
+        "maxdd": "−74%～−87%",
+        "ui": "38–52%",
+        "upiEx": "0.34–0.46",
+        "maxUw": "12.2–14.6 年",
+        "turnover": "1.8–6.3",
+        "reason": "專在恐慌底降檔、反彈後加回"
+      },
+      {
+        "family": "③ 相對波動",
+        "rule": "20/120 日波動比 > 1.5（≤1.1 加回）",
+        "cagr": "26.2%",
+        "maxdd": "−76.6%",
+        "ui": "39.3%",
+        "upiEx": "0.60",
+        "maxUw": "13.1 年",
+        "turnover": "1.8",
+        "reason": "2000 長高波分母墊高→誤判接刀"
+      },
+      {
+        "family": "④ 信用利差",
+        "rule": "BAA10Y > SMA60 + 0.25%",
+        "cagr": "26.4%",
+        "maxdd": "−66.4%",
+        "ui": "33.8%",
+        "upiEx": "0.70",
+        "maxUw": "9.7 年",
+        "turnover": "1.3",
+        "reason": "補入 1987 後全 20 組崩至最大回撤 −78%～−87%"
+      },
+      {
+        "family": "⑤ 泡沫乖離",
+        "rule": "NDX > 1.35 × SMA200",
+        "cagr": "26.9%",
+        "maxdd": "−75.8%",
+        "ui": "39.5%",
+        "upiEx": "0.61",
+        "maxUw": "13.1 年",
+        "turnover": "1.6",
+        "reason": "擋不住 2000/2008 主跌段"
+      },
+      {
+        "family": "⑥ 動能 / RSI",
+        "rule": "S&P 500 63 日動能 < 0 / RSI14<45",
+        "cagr": "19.8–23.8%",
+        "maxdd": "−76%～−79%",
+        "ui": "35–41%",
+        "upiEx": "0.42–0.61",
+        "maxUw": "10.0–13.6 年",
+        "turnover": "10–18",
+        "reason": "高換手、回撤未收斂"
+      },
+      {
+        "family": "⑦ 跨資產比率",
+        "rule": "NDX / VUSTX < SMA100",
+        "cagr": "23.8%",
+        "maxdd": "−68.1%",
+        "ui": "34.3%",
+        "upiEx": "0.61",
+        "maxUw": "10.0 年",
+        "turnover": "10.8",
+        "reason": "高換手、效率輸靜態 2×"
+      },
+      {
+        "family": "⑧ 絕對波動 / 動態回撤階梯",
+        "rule": "C + 20/30 日波動 < 30%（含 1987）；回撤階梯 / 目標波動 40%",
+        "cagr": "17.5–21.4%",
+        "maxdd": "−66%～−90%",
+        "ui": "28–51%",
+        "upiEx": "0.30–0.52",
+        "maxUw": "7.8–14.4 年",
+        "turnover": "2–22",
+        "reason": "慢指標漏接 1987 閃崩；回撤階梯低賣高買"
+      }
+    ],
+    "cA2Recent20y": [
+      {
+        "label": "C+A2 3×（全 TQQQ）",
+        "cagr20y": 25.7,
+        "cagr15y": 32.4,
+        "etf2010Cagr": 29,
+        "etf2010Mdd": -69.9,
+        "mdd20y": -70,
+        "covid22d": -69.1,
+        "y2022": -57,
+        "y2026PeakDd": -53.5,
+        "y2026Full": -21.2,
+        "daysLt10": 44,
+        "dd40Pct": 18.7
+      },
+      {
+        "label": "C+A2 2.5×（半 TQQQ + 半 QLD）",
+        "cagr20y": 23.6,
+        "cagr15y": 29.3,
+        "etf2010Cagr": 26.4,
+        "etf2010Mdd": -61.6,
+        "mdd20y": -61.5,
+        "covid22d": -60.6,
+        "y2022": -49.3,
+        "y2026PeakDd": -45.8,
+        "y2026Full": -14.8,
+        "daysLt10": 25,
+        "dd40Pct": 13.7,
+        "best": true
+      },
+      {
+        "label": "C+A2 2×（全 QLD）",
+        "cagr20y": 20.6,
+        "cagr15y": 25.3,
+        "etf2010Cagr": 23,
+        "etf2010Mdd": -51.7,
+        "mdd20y": -51.7,
+        "covid22d": -50.8,
+        "y2022": -40.6,
+        "y2026PeakDd": -37.4,
+        "y2026Full": -9,
+        "daysLt10": 9,
+        "dd40Pct": 0.3
+      }
+    ],
+    "cA2Tax40y": [
+      {
+        "account": "免稅",
+        "tier": "3×",
+        "label": "免稅 3×",
+        "cagr": 23.1,
+        "diffVs3x": null,
+        "maxdd": -84.1,
+        "ui": 50.9,
+        "upiEx": 0.39,
+        "cerG2": 15.8,
+        "cerG3": 7.2,
+        "maxUw": 13.6
+      },
+      {
+        "account": "免稅",
+        "tier": "2.5×",
+        "label": "免稅 2.5×",
+        "cagr": 22.4,
+        "diffVs3x": -0.61,
+        "maxdd": -76,
+        "ui": 41.2,
+        "upiEx": 0.47,
+        "cerG2": 17.2,
+        "cerG3": 11,
+        "maxUw": 13.1,
+        "best": true
+      },
+      {
+        "account": "免稅",
+        "tier": "2×",
+        "label": "免稅 2×",
+        "cagr": 20.6,
+        "diffVs3x": -2.45,
+        "maxdd": -65.2,
+        "ui": 31.2,
+        "upiEx": 0.56,
+        "cerG2": 17.2,
+        "cerG3": 13,
+        "maxUw": 10
+      },
+      {
+        "account": "美國應稅（稅後）",
+        "tier": "3×",
+        "label": "美國應稅（稅後） 3×",
+        "cagr": 20.8,
+        "diffVs3x": null,
+        "maxdd": -86.2,
+        "ui": 54,
+        "upiEx": 0.33,
+        "cerG2": 13.9,
+        "cerG3": 5.5,
+        "maxUw": 13.9
+      },
+      {
+        "account": "美國應稅（稅後）",
+        "tier": "2.5×",
+        "label": "美國應稅（稅後） 2.5×",
+        "cagr": 20.3,
+        "diffVs3x": -0.57,
+        "maxdd": -77.8,
+        "ui": 45,
+        "upiEx": 0.38,
+        "cerG2": 15.3,
+        "cerG3": 9.2,
+        "maxUw": 13.6,
+        "best": true
+      },
+      {
+        "account": "美國應稅（稅後）",
+        "tier": "2×",
+        "label": "美國應稅（稅後） 2×",
+        "cagr": 18.6,
+        "diffVs3x": -2.27,
+        "maxdd": -68.2,
+        "ui": 35.2,
+        "upiEx": 0.44,
+        "cerG2": 15.3,
+        "cerG3": 11.2,
+        "maxUw": 13.1
+      }
+    ]
+  }
 }

@@ -8,6 +8,7 @@ import d from '../../data/risk_dashboard.json';
 
 const pct1 = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
 const sgn1 = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
+const sgn2 = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}`;
 const tone = (v: number) => (v < 0 ? 'neg' : v > 0 ? 'pos' : '');
 
 const d3 = d.summary[0];
@@ -39,15 +40,24 @@ const chartStrats = d.summary.filter(
   (r) => !r.label.includes('不含分批') && !r.label.includes('應稅・稅前') && !(r.bench && r.label.includes('TQQQ')),
 );
 const kellyLabels = d.kelly.map((k) => `${k.lev}×`);
+const v2 = d.v2Research;
+const v2Solo10 = v2.v2Compare[1];
+const v2Blend10 = v2.v2Compare[2];
+const v2DelayT2 = v2.v2Delay[1];
+const ca2ExRows = v2.cA2Tax40y.filter((r) => r.account === '免稅');
+const ca2TxRows = v2.cA2Tax40y.filter((r) => r.account !== '免稅');
+const ca2Ex25 = ca2ExRows.find((r) => r.tier === '2.5×')!;
+const ca2Tx25 = ca2TxRows.find((r) => r.tier === '2.5×')!;
+const ca220y25 = v2.cA2Recent20y[1];
 ---
-<Base title="深度風險與槓桿取捨：3×、2.5× 還是 2×？" description="以 4 維度風險儀表板、2,000 條平穩自助法合成尾部、凱利／CRRA 槓桿前沿與 14 種替代停損驗證，評估 TQQQ 3×、2.5×、2× 與 D/C 混搭。">
+<Base title="深度風險與槓桿取捨：3×、2.5× 還是 2×？" description="以 4 維度風險儀表板、2,000 條平穩自助法合成尾部、凱利／CRRA 槓桿前沿、C+A2 2.5× 定案與高頻 V2.0／替代降槓桿驗證，評估 TQQQ 3×、2.5×、2× 與 D/C 混搭。">
   <TradeBotTabs />
   <header class="page-header">
-    <span class="tag">Trade Bot · 風險研究 · <a href={`${d.source}/blob/main/docs/risk-dashboard-analysis-2026-12.md`}>完整報告</a></span>
+    <span class="tag">Trade Bot · 風險研究 · <a href={`${d.source}/blob/main/docs/risk-dashboard-analysis-2026-12.md`}>儀表板報告</a> · <a href={`${d.source}/blob/main/docs/v2-ema-vol-and-c-a2-research-2026-12.md`}>V2.0 與 C+A2 2.5× 報告</a></span>
     <h1>深度風險與槓桿取捨：3×、2.5× 還是 2×？</h1>
     <p class="lead">
       只看單一最大回撤容易被 2000 年網路泡沫主導，看不出平常有多痛、會套牢幾年或盤整受損多頻繁。
-      以下以 <strong>{d.meta.startDate.slice(0, 4)}–{d.meta.endDate.slice(0, 4)}</strong> 連續日度回測建立「4 維度風險儀表板」、合成尾部模擬與槓桿效用前沿，檢驗 <strong>3×、2.5×、2×</strong> 與<strong>有／無停損策略混搭</strong>的真實取捨。
+      以下以 <strong>{d.meta.startDate.slice(0, 4)}–{d.meta.endDate.slice(0, 4)}</strong> 連續日度回測建立「4 維度風險儀表板」、合成尾部模擬、槓桿效用前沿與高頻／降槓桿延伸驗證，找出 <strong>3×、2.5×、2×</strong> 與 <strong>C+A2 2.5×</strong> 的真實取捨。
     </p>
     <ul class="toc">
       <li><a href="#tldr">結論</a></li>
@@ -56,12 +66,14 @@ const kellyLabels = d.kelly.map((k) => `${k.lev}×`);
       <li><a href="#bootstrap">合成尾部</a></li>
       <li><a href="#leverage">槓桿前沿</a></li>
       <li><a href="#stops">替代停損與 D/C 混搭</a></li>
+      <li><a href="#c-a2-25x">C+A2 2.5× 定案</a></li>
+      <li><a href="#v2-screen">V2.0 與降槓桿指標</a></li>
     </ul>
   </header>
 
   <section id="tldr">
     <div class="card small" style="margin-bottom:1rem">
-      <strong>代號速覽</strong>：<strong>D+A2</strong>＝雙訊號 + 8% 停損 + 分批出場（免稅主力）；<strong>C+A2</strong>＝雙訊號無停損 + 分批出場（美國應稅主力）；<strong>50/50 D/C</strong>＝兩者各半混搭。標的 <strong>NDX / QLD / TQQQ</strong> 分別為 1× / 2× / 3× NASDAQ-100；「<strong>水下</strong>」指淨值低於歷史高點，「<strong>雙巴</strong>」指大盤上漲但策略虧損。
+      <strong>代號速覽</strong>：<strong>D+A2</strong>＝雙訊號 + 8% 停損 + 分批出場（免稅主力）；<strong>C+A2</strong>＝雙訊號無停損 + 分批出場（美國應稅主力）；<strong>50/50 D/C</strong>＝兩者各半混搭。標的 <strong>NDX（對應 ETF：QQQ）/ QLD / TQQQ</strong> 分別為 1× / 2× / 3× NASDAQ-100；「<strong>水下</strong>」指淨值低於歷史高點，「<strong>雙巴</strong>」指大盤上漲但策略虧損。
     </div>
     <div class="grid grid-4">
       <Stat value={pct1(d3.mdd5yMed)} label="D+A2 3× 五年典型回撤" note={`腰斬是常態；${d3.dd30.toFixed(0)}% 交易日水下 ≥30%`} />
@@ -75,7 +87,8 @@ const kellyLabels = d.kelly.map((k) => `${k.lev}×`);
         <li><strong>對 D+A2 3× 而言，「腰斬（−50%）」是每 3–5 年一次的常態</strong>：40 年間有 {d3.dd30.toFixed(1)}% 交易日低於歷史高點 ≥30%，5 年滾動最大回撤中位數達 {pct1(d3.mdd5yMed)}（即使只看 2010–2026 仍是 {pct1(era2010.d3x.mdd5yMed)}）。</li>
         <li><strong>真正天敵是橫盤與急跌 V 轉</strong>：8%/60 日停損在 2020–2026 多次鎖在冷卻期錯過反彈，近 7 年年化僅 {eraRecent.d3x.cagr.toFixed(1)}%（無停損 C+A2 稅前為 {eraRecent.c3x.cagr.toFixed(1)}%，但 C+A2 稅後最長套牢 {c3Tax.maxUw.toFixed(1)} 年）。</li>
         <li><strong>降槓桿是唯一全面改善風險的旋鈕</strong>：<strong>3×</strong> 追求 10 年以上複利最大化；<strong>2.5×</strong>（半 TQQQ + 半 QLD）積極風險效用與 3× 打平且少扛近 10 個百分點回撤；<strong>2×（QLD）</strong>40 年零腰斬、三檔槓桿（2×–3×）中痛感效率最高。</li>
-        <li><strong>14 種替代停損全數出局，零新參數解法是 50/50 D/C 混搭</strong>：所有「冷卻期提前解鎖」都在 2000 年反彈精準接刀；把 D+A2 與 C+A2 各半混搭，即可同時保住 2000 防護與近年 V 轉反彈。</li>
+        <li><strong>14 種替代停損與 8 大類（30+ 種）降槓桿指標全數出局</strong>：單一規則無法兼顧 2000 死貓跳與近年 V 轉；零新參數解法是 <strong>50/50 D/C 混搭</strong>，或直接以 <strong>C+A2 2.5×</strong> 作為極簡低頻預設（免稅與應稅相較 3× 皆僅少約 0.6 個百分點年化，卻大幅降低痛感）。</li>
+        <li><strong>實驗策略 V2.0（高頻指數均線 EMA 5/15/30 + 波動濾網）勝在回撤但敗在執行門檻</strong>：嚴格隔日開盤與 D+A2 各半混搭表現亮眼（{v2Blend10.cagr.toFixed(1)}% / {pct1(v2Blend10.maxdd)}），但 V2.0 單獨年換手達 {v2Solo10.turnover} 次、晚 1 天換倉即掉 {(v2Solo10.cagr - v2DelayT2.soloCagr).toFixed(1)} 個百分點（混搭亦掉 {(v2Blend10.cagr - v2DelayT2.blendCagr).toFixed(1)} 個百分點），不適合作手動低頻預設。</li>
       </ol>
     </div>
   </section>
@@ -410,7 +423,209 @@ const kellyLabels = d.kelly.map((k) => `${k.lev}×`);
     </div>
     <p class="scroll-hint">左右滑動看全表</p>
     <div class="callout">
-      <strong>結論：</strong>3× 稅前 50/50 D/C 混搭年化達 <strong>{blend3Pre.cagr.toFixed(1)}%</strong>（同時高於純 D 的 {d3.cagr.toFixed(1)}% 與純 C 的 {c3Pre.cagr.toFixed(1)}%），且把 2020–26 年化從 {eraRecent.d3x.cagr.toFixed(1)}% 拉回 <strong>{blend3Pre.cagr2026.toFixed(1)}%</strong>；2× 稅前混搭則拿下全場最高穩健效用（CER γ=3 = <strong>{blend2Pre.cerG3.toFixed(1)}%</strong>，最長回本僅 {blend2Pre.maxUw.toFixed(1)} 年）。如果連 2× 都太重、準備過渡到退休提領，下一篇看<strong>1 倍低風險版本</strong>。
+      <strong>結論：</strong>3× 稅前 50/50 D/C 混搭年化達 <strong>{blend3Pre.cagr.toFixed(1)}%</strong>（同時高於純 D 的 {d3.cagr.toFixed(1)}% 與純 C 的 {c3Pre.cagr.toFixed(1)}%），且把 2020–26 年化從 {eraRecent.d3x.cagr.toFixed(1)}% 拉回 <strong>{blend3Pre.cagr2026.toFixed(1)}%</strong>；2× 稅前混搭則拿下全場最高穩健效用（CER γ=3 = <strong>{blend2Pre.cerG3.toFixed(1)}%</strong>，最長回本僅 {blend2Pre.maxUw.toFixed(1)} 年）。
+    </div>
+  </section>
+
+  <section id="c-a2-25x">
+    <h2>6. 極簡低頻定案：C+A2 2.5×（半 TQQQ + 半 QLD）</h2>
+    <p>
+      若希望維持極低頻紀律（20 年含分批出場總共僅動手 <strong>25 次</strong>／9 輪進出，平均 ~1.25 次/年）、避開 8%/60 日停損在近年 V 轉反彈的鎖死，且能承受短期深蹲，<strong>C+A2 2.5×（進場配置 50% TQQQ + 50% QLD）</strong>在免稅與美國應稅帳戶皆落在性價比最佳區間。
+    </p>
+
+    <h3>C+A2 近 20 年實盤體感（2007–2026，免稅、隔日開盤）</h3>
+    <p class="muted small">未遇 2000 級別長熊時，近 20 年最長水下僅 2.1–2.2 年；主要痛感來自無停損下的短期深跌（2020 COVID 22 日與 2025–2026 震盪）：</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>檔位</th>
+            <th class="num">近 20 年年化</th>
+            <th class="num">近 15 年年化</th>
+            <th class="num">真實 ETF 2010–26（回撤）</th>
+            <th class="num">近 20 年最差（COVID 22 日）</th>
+            <th class="num">2022 熊市</th>
+            <th class="num">2026 波段回撤（全年）</th>
+            <th class="num">單日 &lt;−10%</th>
+            <th class="num">水下 ≥40%</th>
+          </tr>
+        </thead>
+        <tbody>
+          {v2.cA2Recent20y.map((r) => (
+            <tr class:list={{ best: r.best }}>
+              <td>{r.best ? <strong>{r.label}</strong> : r.label}</td>
+              <td class="num">{r.cagr20y.toFixed(1)}%</td>
+              <td class="num">{r.cagr15y.toFixed(1)}%</td>
+              <td class="num">{r.etf2010Cagr.toFixed(1)}% <span class="neg small">({pct1(r.etf2010Mdd)})</span></td>
+              <td class="num neg">{pct1(r.mdd20y)}（{pct1(r.covid22d)}）</td>
+              <td class="num neg">{pct1(r.y2022)}</td>
+              <td class="num neg">{pct1(r.y2026PeakDd)}（{pct1(r.y2026Full)}）</td>
+              <td class="num">{r.daysLt10} 天</td>
+              <td class="num">{r.dd40Pct.toFixed(1)}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="scroll-hint">左右滑動看全表</p>
+
+    <h3>免稅 vs 美國應稅（稅後）40 年完整比較（1986–2026）</h3>
+    <div class="grid grid-2">
+      <Chart
+        title="免稅 C+A2：40 年年化 vs 積極效用（CER γ=2）"
+        subtitle={`3× → 2.5× 年化僅少 ${Math.abs(ca2Ex25.diffVs3x!).toFixed(2)} 個百分點，積極效用反而大幅跳升`}
+        height={240}
+        spec={{
+          type: 'bar', format: 'pct1', yMin: 0,
+          labels: ca2ExRows.map((r) => r.tier),
+          datasets: [
+            { label: '40 年年化', data: ca2ExRows.map((r) => r.cagr), color: 'series-1' },
+            { label: '積極效用 CER（γ=2）', data: ca2ExRows.map((r) => r.cerG2), color: 'series-2' },
+          ],
+        }}
+      />
+      <Chart
+        title="美國應稅（稅後）C+A2：40 年年化 vs 積極效用"
+        subtitle={`稅後結構完全相同：2.5× 以 ${sgn2(ca2Tx25.diffVs3x!)} 個百分點換掉深左尾`}
+        height={240}
+        spec={{
+          type: 'bar', format: 'pct1', yMin: 0,
+          labels: ca2TxRows.map((r) => r.tier),
+          datasets: [
+            { label: '40 年稅後年化', data: ca2TxRows.map((r) => r.cagr), color: 'series-1' },
+            { label: '積極效用 CER（γ=2）', data: ca2TxRows.map((r) => r.cerG2), color: 'series-2' },
+          ],
+        }}
+      />
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>帳戶與檔位</th><th class="num">40 年年化</th><th class="num">相對 3× 差</th><th class="num">最大回撤</th><th class="num">痛感 UI</th><th class="num">UPI（扣 rf）</th><th class="num">效用 γ=2 / γ=3</th><th class="num">最長回本</th></tr>
+        </thead>
+        <tbody>
+          {v2.cA2Tax40y.map((r) => (
+            <tr class:list={{ best: r.best }}>
+              <td>{r.best ? <strong>{r.label}</strong> : r.label}</td>
+              <td class="num">{r.cagr.toFixed(1)}%</td>
+              <td class="num">{r.diffVs3x === null ? '基準' : `${sgn2(r.diffVs3x)} 個百分點`}</td>
+              <td class="num neg">{pct1(r.maxdd)}</td>
+              <td class="num">{r.ui.toFixed(1)}%</td>
+              <td class="num">{r.upiEx.toFixed(2)}</td>
+              <td class="num">{r.cerG2.toFixed(1)}% / {r.cerG3.toFixed(1)}%</td>
+              <td class="num">{r.maxUw.toFixed(1)} 年</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="scroll-hint">左右滑動看全表</p>
+    <p class="muted small">註：「相對 3× 差」為未四捨五入前的精確年化差值。</p>
+    <div class="callout">
+      <strong>落地做法與前提：</strong>沿用現有自動通知程式（<code>bot.py</code>）的 <code>C+A2</code> 雙訊號，每次進場配置 <strong>50% TQQQ + 50% QLD</strong>；平時不需頻繁再平衡，待下次出場變現、重新進場時自然重置回 50/50（應稅零額外課稅事件）。免稅年化 <strong>{ca2Ex25.cagr.toFixed(1)}%</strong>（近 20 年 {ca220y25.cagr20y.toFixed(1)}%）、美國稅後 <strong>{ca2Tx25.cagr.toFixed(1)}%</strong>。前提是資金須鎖定 <strong>≥10–15 年不動用</strong>；距用錢或退休剩 5–7 年時，沿同一訊號平滑降檔至 <strong>2×（QLD）</strong>或 <strong>1×</strong>。
+    </div>
+  </section>
+
+  <section id="v2-screen">
+    <h2>7. 延伸驗證：高頻 V2.0 輪動、替代降槓桿指標與停損警戒線</h2>
+
+    <h3>A. 高頻輪動 V2.0（TQQQ EMA 5/15/30 + QQQ 20 日波動率 &lt; 30%）</h3>
+    <p>
+      測試將低頻 200 日均線換成高頻三態全倉輪動：TQQQ 5 日指數均線上穿 15 日買 TQQQ、跌破 30 日（或在 30 日下方跌回 15 日以下）改持 1× QQQ；當 QQQ 20 日年化波動率超過 30% 時全倉轉短期美國國債避險（實盤對應 ETF：BIL；1986–2026 免稅、隔日開盤；「0.1% 滑價」指單次換倉價差與成交誤差）：
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>策略配置（V2.0 門檻：波動率 &lt; 30%）</th><th class="num">40 年年化</th><th class="num">最大回撤</th><th class="num">痛感 UI</th><th class="num">UPI（扣 rf）</th><th class="num">最長回本</th><th class="num">2020–26 年化</th><th class="num">真實 ETF 2010–26（回撤）</th><th class="num">自助法跌破 −70%</th><th class="num">換手/年</th></tr>
+        </thead>
+        <tbody>
+          {v2.v2Compare.map((r) => (
+            <tr class:list={{ best: r.best }}>
+              <td class:list={{ muted: r.bench }}>{r.best ? <strong>{r.label}</strong> : r.label}</td>
+              <td class="num">{r.cagr.toFixed(1)}%</td>
+              <td class="num neg">{pct1(r.maxdd)}</td>
+              <td class="num">{r.ui.toFixed(1)}%</td>
+              <td class="num">{r.upiEx.toFixed(2)}</td>
+              <td class="num">{r.maxUw.toFixed(1)} 年</td>
+              <td class="num">{r.cagr2026.toFixed(1)}%</td>
+              <td class="num">{r.etf2010Cagr.toFixed(1)}% <span class="neg small">({pct1(r.etf2010Mdd)})</span></td>
+              <td class="num">{r.pBelow70.toFixed(1)}%</td>
+              <td class="num">{r.turnover}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="scroll-hint">左右滑動看全表</p>
+
+    <div class="table-wrap" style="margin-top:.75rem">
+      <table>
+        <thead><tr><th>執行延遲壓力測試（V2.0，扣 0.1% 滑價）</th><th class="num">單獨 V2.0（年化 / 回撤 / UPI）</th><th class="num">50/50 D+A2 + V2.0（年化 / 回撤 / UPI）</th></tr></thead>
+        <tbody>
+          {v2.v2Delay.map((r) => (
+            <tr class:list={{ best: r.best }}>
+              <td>{r.best ? <strong>{r.scenario}</strong> : r.scenario}</td>
+              <td class="num">{r.soloCagr.toFixed(1)}% / <span class="neg">{pct1(r.soloMdd)}</span> / {r.soloUpi.toFixed(2)}</td>
+              <td class="num">{r.blendCagr.toFixed(1)}% / <span class="neg">{pct1(r.blendMdd)}</span> / {r.blendUpi.toFixed(2)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">
+      <strong>為何不當低頻手動預設：</strong>V2.0 在嚴格隔日開盤（零拖延）下確實在回撤、痛感與合成尾部全面勝過 D+A2 3×，但年換手達 14.4 次（單月最高 8 次）、每 0.1% 滑價即吃掉 1.78 個百分點/年、<strong>只要晚 1 天換倉年化就從 {v2Solo10.cagr.toFixed(1)}% 掉到 {v2DelayT2.soloCagr.toFixed(1)}%</strong>；且在 2011–2018 低中波慢牛曾連 8 年僅 11.3%/年、30% 波動門檻亦對時代波動中樞敏感（36% 起即破防）。僅適合全自動零延遲的免稅帳戶做混搭研究。
+    </p>
+
+    <h3>B. 8 大類（30+ 種）替代降槓桿指標全數落敗</h3>
+    <p>
+      若在無停損的 <code>C</code> 策略上改用其他指標觸發「暫時降檔至 1× QQQ」取代 8% 停損（因恐慌指數 VIX 自 1990 年起才有資料，下表以 1990–2026、扣 0.1% 滑價篩選，故基準年化略異於 1986 起點全表），結果<strong>無任何單一指標能在完整 40 年長週期（補入 1987）同時打敗 D+A2 3× 或靜態 2×（C+A2 2.0×）</strong>：
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>指標家族</th><th>代表規則</th><th class="num">年化</th><th class="num">最大回撤</th><th class="num">痛感 UI</th><th class="num">UPI（扣 rf）</th><th class="num">最長回本</th><th class="num">換手/年</th><th class="text">結論／失敗主因</th></tr></thead>
+        <tbody>
+          {v2.deleveraging.map((r) => (
+            <tr class:list={{ best: r.best }}>
+              <td class:list={{ muted: r.bench && !r.best }}>{r.best ? <strong>{r.family}</strong> : r.family}</td>
+              <td class="small">{r.best ? <strong>{r.rule}</strong> : r.rule}</td>
+              <td class="num">{r.cagr}</td>
+              <td class="num neg">{r.maxdd}</td>
+              <td class="num">{r.ui}</td>
+              <td class="num">{r.upiEx}</td>
+              <td class="num">{r.maxUw}</td>
+              <td class="num">{r.turnover}</td>
+              <td class="text small">{r.reason}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="scroll-hint">左右滑動看全表</p>
+    <p class="muted small">指標代號：<code>SMA</code>＝簡單均線、<code>EMA</code>＝指數均線、<code>VIX</code>＝恐慌指數、<code>RSI</code>＝相對強弱指標、<code>BAA10Y</code>＝公司債與 10 年美債信用利差、<code>VUSTX</code>＝長天期美債基金。</p>
+
+    <h3>C. D+A2 3× 停損失效監控警戒線</h3>
+    <p class="muted small">
+      40 年共觸發 25 次 8% 停損：1986–2009 年均 0.5 次（4/12 次在 2000/2008 救命），2020–2026 頻率翻倍至 1.0 次/年且 7 次有 6 次遭 V 轉甩下車。由於單靠報酬統計檢定需近 9 年才達顯著，實盤改以歷史邊界設立監控線：
+    </p>
+    <div class="grid grid-2">
+      <div class="card small">
+        <strong>黃燈警戒（檢視是否切換至 C+A2 2.5× 或混搭）</strong>
+        <ul style="margin:.4rem 0 0;padding-left:1.2rem">
+          <li>最大回撤跌破 −65% 或水下超過 6.0 年</li>
+          <li>連續 3 年雙巴（2025–26 已連 2 年追平 40 年紀錄，<strong>2027 為關鍵觀察點</strong>）</li>
+          <li>連續 5 年跑輸 NDX 1×（2022–26 剛觸及）或滾動 5 年落後 ≥10 個百分點/年</li>
+        </ul>
+      </div>
+      <div class="card small">
+        <strong>紅燈停用線（機制失效）</strong>
+        <ul style="margin:.4rem 0 0;padding-left:1.2rem">
+          <li>長熊市（NDX 逾 6 個月跌超 40%）中核心趨勢未出場，且回撤貫穿 −75%～−78%</li>
+          <li>滾動 10 年年化跑輸 NDX 1× 超過 3 個百分點/年</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:1rem">
+      <strong>下一步：</strong>如果連 2×（QLD）都偏重、準備過渡到退休提領期，下一篇看完全拿掉槓桿的<strong>1 倍低風險版本</strong>。
     </div>
   </section>
 
@@ -420,7 +635,7 @@ const kellyLabels = d.kelly.map((k) => `${k.lev}×`);
   />
 
   <p class="disclaimer">
-    以上數據源自 1986–2026 歷史模擬與自助法重抽樣，不構成投資建議；實際績效受融資利率、稅負與追蹤誤差影響。
+    以上數據源自 1986–2026 歷史模擬、2010–2026 真實 ETF 交叉驗證與自助法重抽樣，不構成投資建議；實際績效受融資利率、滑價、稅負與追蹤誤差影響。
   </p>
 </Base>
 
